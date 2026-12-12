@@ -23,7 +23,7 @@ button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visib
 .pri{background:var(--ac);color:#1a0d07}
 .ghost{background:transparent;border:1px solid var(--ln)}
 button:disabled{opacity:.4;cursor:default}
-input[type=text],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
+input[type=text],input[type=email],input[type=password],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
 textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260px}
 .card{background:var(--pn);border-radius:16px;padding:18px}
 .mu{color:var(--mu)}.sm{font-size:14px}
@@ -262,12 +262,62 @@ const K='ecosim:v2:';
 const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
 const store={
  responses:id=>ls.get('resp:'+id,[]),
- submit(id,r){const a=store.responses(id);a.push(r);ls.set('resp:'+id,a)},
- clear(id){ls.del('resp:'+id)},
- closed:id=>ls.get('closed:'+id,false),setClosed:(id,v)=>ls.set('closed:'+id,v),
- reveal:id=>ls.get('reveal:'+id,false),setReveal:(id,v)=>ls.set('reveal:'+id,v)
+ submit(id,r,soloLocale){const a=store.responses(id);a.push(r);ls.set('resp:'+id,a);if(SB_ON&&!soloLocale)sb.queue(id,r)},
+ clear(id){ls.del('resp:'+id);if(sb.online())sb.clear(id).catch(sb.fail)},
+ closed:id=>ls.get('closed:'+id,false),setClosed:(id,v)=>{ls.set('closed:'+id,v);sb.pushSoon(id)},
+ reveal:id=>ls.get('reveal:'+id,false),setReveal:(id,v)=>{ls.set('reveal:'+id,v);sb.pushSoon(id)}
 };
-const cases=()=>ls.get('cases',null)||DEFAULT_CASES;
+/* ================= SUPABASE (risposte in tempo reale; schema e regole in supabase/schema.sql) =================
+   Senza libreria: chiamate REST con fetch. La chiave "publishable" è pubblica per costruzione: le regole (RLS)
+   lasciano al partecipante solo l'invio. Il docente entra con email e password (utente creato nel pannello Supabase).
+   ?locale=1 (prima del #) spegne tutto: i dati restano su questo dispositivo, come nel primo prototipo. */
+const SB_URL='https://hdileaolinhvyapkzfrh.supabase.co',SB_KEY='sb_publishable_VjMg-cNVpH6_PwUAsyeoCg_0W149bW-';
+const SB_ON=!/[?&]locale=1\b/.test(location.search)&&location.protocol!=='file:';
+const sb={
+ busy:false,err:'',_t:{},
+ ses:()=>ls.get('sb',null),
+ online:()=>SB_ON&&!!sb.ses(),
+ fail:e=>{sb.err=(e&&e.message)||'errore';console.warn('Supabase:',sb.err)},
+ async call(path,opt={},auth=false,retry=false){
+  const s=auth?sb.ses():null,h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
+  if(s)h.Authorization='Bearer '+s.access_token;
+  const r=await fetch(SB_URL+path,{...opt,headers:h});
+  if(r.status===401&&s&&!retry&&await sb.refresh())return sb.call(path,opt,auth,true);
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
+  const x=await r.text();return x?JSON.parse(x):null;
+ },
+ async auth(grant,body){return fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})},
+ async login(email,password){
+  const r=await sb.auth('password',{email,password});
+  if(!r.ok)throw new Error(r.status===400?'Email o password non corretti.':'Accesso non riuscito ('+r.status+').');
+  const j=await r.json();ls.set('sb',{access_token:j.access_token,refresh_token:j.refresh_token,email});sb.err='';
+ },
+ async refresh(){
+  const s=sb.ses();if(!s||!s.refresh_token)return false;
+  try{const r=await sb.auth('refresh_token',{refresh_token:s.refresh_token});if(!r.ok){if(r.status<500)ls.del('sb');return false}
+   const j=await r.json();ls.set('sb',{...s,access_token:j.access_token,refresh_token:j.refresh_token});return true}catch(e){return false}
+ },
+ logout(){ls.del('sb')},
+ /* partecipante: le risposte passano da una coda, così un attimo senza rete non le fa perdere */
+ queue(id,r){const q=ls.get('outbox',[]);q.push({id,r});ls.set('outbox',q);sb.flush()},
+ pending:id=>ls.get('outbox',[]).some(x=>x.id===id),
+ async flush(){
+  if(!SB_ON||sb.busy)return;sb.busy=true;
+  try{for(;;){const q=ls.get('outbox',[]);if(!q.length)break;const{id,r}=q[0];
+   try{await sb.call('/rest/v1/responses',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:id,anon_id:r.id||null,payload:r})})}
+   catch(e){if([400,401,403,409,413].includes(e.status))ls.set('rejected:'+id,true);/* caso già chiuso o riga rifiutata: inutile riprovare */else break}
+   ls.set('outbox',ls.get('outbox',[]).slice(1))}}
+  finally{sb.busy=false;dispatchEvent(new Event('ecosim-sync'))}
+ },
+ async pullState(id){
+  try{const a=await sb.call('/rest/v1/case_state?case_id=eq.'+encodeURIComponent(id)+'&select=closed,reveal'),s=(a&&a[0])||{closed:false,reveal:false};
+   const ch=ls.get('closed:'+id,false)!==s.closed||ls.get('reveal:'+id,false)!==s.reveal;ls.set('closed:'+id,s.closed);ls.set('reveal:'+id,s.reveal);return ch}catch(e){return false}
+ },
+ pushSoon(id){if(!sb.online())return;clearTimeout(sb._t[id]);sb._t[id]=setTimeout(()=>sb.call('/rest/v1/case_state?on_conflict=case_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify({case_id:id,closed:ls.get('closed:'+id,false),reveal:ls.get('reveal:'+id,false),updated_at:new Date().toISOString()})},true).then(()=>{sb.err=''},sb.fail),40)},
+ async pullResponses(id){const a=await sb.call('/rest/v1/responses?case_id=eq.'+encodeURIComponent(id)+'&select=payload&order=created_at',{},true);ls.set('resp:'+id,a.map(x=>x.payload));sb.err=''},
+ clear:id=>sb.call('/rest/v1/responses?case_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}},true)
+};const cases=()=>ls.get('cases',null)||DEFAULT_CASES;
 const getCase=id=>cases().find(c=>c.id===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(a,b)=>b?Math.round(a*100/b):0;
@@ -445,7 +495,19 @@ function student(id){
  S=ls.get('draft:'+id,null)||{id,step:'intro',useId:false,anon:'',w:{},d:null,c:null};
  if(ls.get('sent:'+id,false))S.step='inviato';
  renderStudent();
+ if(SB_ON){
+  /* stato del caso (chiuso/aperto) dal server e nuovo tentativo di invio se la rete era mancata */
+  const tick=async()=>{sb.flush();if(await sb.pullState(id)&&S&&S.id===id&&location.hash.slice(1)===id)renderStudent()};
+  tick();poll=setInterval(tick,6000);
+ }
 }
+function syncMsg(id){
+ if(!SB_ON)return'';
+ if(sb.pending(id))return'Invio in corso… tieni aperta questa pagina finché non compare la conferma.';
+ if(ls.get('rejected:'+id,false))return'Il caso era già stato chiuso dal docente: queste risposte non sono state registrate.';
+ return'Risposte registrate.';
+}
+addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.id)});
 const saveDraft=()=>ls.set('draft:'+S.id,S);
 function header(c){return `<div class="top"><div><span class="chip">${esc(c.protocollo)}</span></div><span class="mu sm">Risposte anonime</span></div>`}
 function renderStudent(){
@@ -498,9 +560,9 @@ function renderStudent(){
   };
   return;
  }
- app.innerHTML=`${header(c)}<div class="card" style="text-align:center;padding:32px 18px"><h1>Risposte inviate</h1><p class="mu">Grazie. Il docente mostrerà i risultati aggregati e discuterà la soluzione del caso.</p>${S.useId&&S.anon?`<p>Il tuo ID per la classifica: <b>${esc(S.anon)}</b></p>`:''}</div>
- <p class="demo" style="margin-top:16px">Solo nel prototipo: <button class="ghost" id="again">Nuovo tentativo su questo dispositivo</button></p>`;
- document.getElementById('again').onclick=()=>{ls.del('sent:'+S.id);ls.del('draft:'+S.id);student(S.id)};
+ app.innerHTML=`${header(c)}<div class="card" style="text-align:center;padding:32px 18px"><h1>Risposte inviate</h1><p class="mu">Grazie. Il docente mostrerà i risultati aggregati e discuterà la soluzione del caso.</p>${S.useId&&S.anon?`<p>Il tuo ID per la classifica: <b>${esc(S.anon)}</b></p>`:''}<p class="mu sm" id="sync" role="status">${esc(syncMsg(S.id))}</p></div>
+ ${!SB_ON||isLocal()?'<p class="demo" style="margin-top:16px">Solo in prova: <button class="ghost" id="again">Nuovo tentativo su questo dispositivo</button></p>':''}`;
+ const ag=document.getElementById('again');if(ag)ag.onclick=()=>{ls.del('sent:'+S.id);ls.del('draft:'+S.id);ls.del('rejected:'+S.id);clearInterval(poll);student(S.id)};
 }
 /* ================= MODALITÀ SONDA (prova, si attiva con ?sonda=1 prima del #) =================
    Niente punti fissi: si trascina una sonda sul tronco. Quando è entro R da una finestra del caso compare la sua clip
@@ -630,14 +692,38 @@ function fake(c,n){
    const g=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
    w[f.id]={g,a:g==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(ALT[k])):null}}
   const pick=(q,p)=>Math.random()<p?q.corretta:Math.floor(Math.random()*q.opzioni.length);
-  store.submit(c.id,{t:Date.now(),id:Math.random()<.4?String(1000+Math.floor(Math.random()*9000)):null,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
+  store.submit(c.id,{t:Date.now(),id:Math.random()<.4?String(1000+Math.floor(Math.random()*9000)):null,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)},true);
  }
 }
 function teacher(){
  const cs=cases();if(!tCase||!getCase(tCase))tCase=ls.get('tcase',cs[0].id);
  if(!getCase(tCase))tCase=cs[0].id;
+ if(SB_ON&&!sb.ses())return teacherLogin();
  renderTeacher();
- poll=setInterval(()=>{const el=document.getElementById('cnt');if(el){const n=store.responses(tCase).length;if(+el.textContent!==n)renderTeacher()}},1500);
+ let giro=false;
+ const tick=async()=>{
+  let cambiato=false;
+  if(sb.online()&&!giro){giro=true;const id=tCase,e0=sb.err;
+   try{const[ch]=await Promise.all([sb.pullState(id),sb.pullResponses(id)]);cambiato=ch}catch(e){sb.fail(e)}
+   giro=false;if(location.hash!=='#docente')return;if(!sb.ses())return teacher();if(sb.err!==e0)cambiato=true}
+  const el=document.getElementById('cnt');if(el&&(cambiato||+el.textContent!==store.responses(tCase).length))renderTeacher();
+ };
+ tick();poll=setInterval(tick,2000);
+}
+/* accesso del docente: senza accesso le risposte dei telefoni non si possono leggere */
+function teacherLogin(){
+ app.innerHTML=`<div class="top"><h2 style="margin:0">Console docente</h2><a class="btn ghost" href="#">Home</a></div>
+ <form class="card" id="lg" style="max-width:460px"><h3>Accesso del docente</h3>
+  <p class="mu sm">Serve per vedere le risposte dei partecipanti e chiudere i casi. I partecipanti non devono accedere.</p>
+  <p style="margin:10px 0 4px"><label for="lgE">Email</label></p><input type="email" id="lgE" autocomplete="username" required style="width:100%">
+  <p style="margin:10px 0 4px"><label for="lgP">Password</label></p><input type="password" id="lgP" autocomplete="current-password" required style="width:100%">
+  <p id="lgM" class="sm" role="alert" style="color:var(--ac);min-height:1.4em;margin:8px 0"></p>
+  <button class="pri" style="width:100%">Entra</button>
+  <p class="sm mu" style="margin-top:12px"><a href="?locale=1#docente" style="color:inherit">Prova senza accesso</a>: i dati restano solo su questo dispositivo.</p></form>`;
+ const fm=document.getElementById('lg');
+ fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('button'),m=document.getElementById('lgM');b.disabled=true;m.textContent='';
+  try{await sb.login(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value);teacher()}
+  catch(err){m.textContent=/fetch|network/i.test(err.message)?'Collegamento non riuscito: controlla la rete.':err.message;b.disabled=false}};
 }
 addEventListener('storage',e=>{if(location.hash==='#docente'&&e.key&&e.key.startsWith(K))renderTeacher()});
 function renderTeacher(){
@@ -653,8 +739,9 @@ function renderTeacher(){
     <button class="pri" id="close">${closed?'Riapri il caso':'Chiudi il caso'}</button>
     ${closed?`<button id="rev">${rev?'Nascondi soluzione':'Mostra soluzione'}</button>`:''}
    </div>
-   <div class="row" style="margin-top:10px"><button class="ghost" id="sim">Simula 25 risposte</button><button class="ghost" id="clr">Azzera</button></div>
-   <p class="demo" style="margin-top:10px">Prototipo: risposte salvate su questo browser. "Simula" genera partecipanti fittizi.</p>
+   <div class="row" style="margin-top:10px">${sb.online()?'':'<button class="ghost" id="sim">Simula 25 risposte</button>'}<button class="ghost" id="clr">Azzera</button>${sb.online()?'<button class="ghost" id="esci">Esci</button>':''}</div>
+   ${sb.online()?`<p class="sm mu" style="margin-top:10px">${sb.err?'<b style="color:var(--ac)">Collegamento non riuscito, riprovo…</b> ':'In tempo reale dai telefoni. '}Accesso: ${esc(sb.ses().email||'')}</p>`
+    :'<p class="demo" style="margin-top:10px">Senza collegamento: risposte salvate solo su questo browser. "Simula" genera partecipanti fittizi.</p>'}
   </div>
   <div class="card"><span class="chip">${esc(c.protocollo)}</span><h2 style="margin-top:8px">${esc(c.titolo)}</h2><p>${esc(c.scenario)}</p>
    <div class="vit">${c.parametri.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
@@ -677,7 +764,8 @@ function renderTeacher(){
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tCase=b.dataset.c;ls.set('tcase',tCase);renderTeacher()});
  document.getElementById('close').onclick=()=>{store.setClosed(c.id,!closed);if(closed)store.setReveal(c.id,false);renderTeacher()};
  const rv=document.getElementById('rev');if(rv)rv.onclick=()=>{store.setReveal(c.id,!rev);renderTeacher()};
- document.getElementById('sim').onclick=()=>{fake(c,25);renderTeacher()};
+ const sm=document.getElementById('sim');if(sm)sm.onclick=()=>{fake(c,25);renderTeacher()};
+ const lo=document.getElementById('esci');if(lo)lo.onclick=()=>{sb.logout();clearInterval(poll);teacher()};
  document.getElementById('clr').onclick=e=>{if(e.currentTarget.dataset.s){store.clear(c.id);store.setClosed(c.id,false);store.setReveal(c.id,false);renderTeacher()}else{e.currentTarget.dataset.s=1;e.currentTarget.textContent='Conferma azzeramento'}};
  document.getElementById('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);document.getElementById('vid').innerHTML=`<video src="${vidURL}" controls></video>`};
  document.getElementById('saveBase').onclick=()=>{ls.set('base',document.getElementById('base').value.trim().replace(/#.*$/,''));renderTeacher()};

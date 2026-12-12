@@ -17,7 +17,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BASE = (process.argv[2] || 'http://127.0.0.1:8811/').replace(/#.*$/, '');
+const ARG = process.argv.slice(2), ONLINE = ARG.includes('--online');
+const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').replace(/#.*$/, '');
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate');
 mkdirSync(OUT, { recursive: true });
@@ -59,8 +60,10 @@ async function js(expr) {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
-async function apri(percorso) {
+async function apri(percorso, online = false) {
   await cdp('Page.navigate', { url: 'about:blank' });
+  /* le prove normali usano ?locale=1: niente dati sul database vero. Con online=true si usa il collegamento reale. */
+  if (!online) percorso = /^\?/.test(percorso) ? percorso.replace('?', '?locale=1&') : '?locale=1' + percorso;
   await cdp('Page.navigate', { url: BASE + percorso });
   for (let i = 0; i < 100; i++) { await pausa(100); if (await js('document.readyState==="complete"&&!!document.querySelector("#app")&&document.querySelector("#app").children.length>0').catch(() => false)) break; }
   await pausa(300);
@@ -180,6 +183,20 @@ try {
   verifica('tutte le clip si caricano', clip.length > 0 && !rotte.length, clip.length + ' clip' + (rotte.length ? ', non caricate: ' + rotte.join(', ') : ''));
   verifica('nessuna clip WebM o GIF rimasta', !clip.some((c) => /\.(webm|gif)$/i.test(c[0])), clip.filter((c) => /\.mp4$/i.test(c[0])).length + ' in MP4');
   verifica('nessun avviso "non si apre"', await js('!document.querySelector(".us .err")'));
+  /* --- 6. collegamento vero a Supabase (solo con --online: lascia UNA risposta di prova sul caso 1) --- */
+  if (ONLINE) {
+    console.log('\n6. Collegamento a Supabase (risposta di prova sul caso 1)');
+    await apri('', true); await pulisci();
+    await apri('#docente', true);
+    verifica('la console chiede l\'accesso del docente', await js('!!document.querySelector("#lg #lgP")'));
+    await apri('#caso-1', true);
+    await tocca('#go'); await tocca('#next'); await tocca('input[name=d]'); await tocca('input[name=c]'); await tocca('#send'); await tocca('#yes');
+    let msg = ''; for (let i = 0; i < 40; i++) { msg = await js('(document.querySelector("#sync")||{}).textContent||""'); if (/registrate/.test(msg)) break; await pausa(250); }
+    verifica('la risposta arriva al database', /Risposte registrate/.test(msg), msg);
+    verifica('la coda di invio è vuota', await js('JSON.parse(localStorage.getItem("ecosim:v2:outbox")||"[]").length===0'));
+    await foto('6-inviato-online');
+  }
+
   console.log('\nErrori JavaScript durante la prova: ' + (errori.length ? '\n  ' + errori.join('\n  ') : 'nessuno'));
   if (errori.length) falliti++;
 } catch (e) {
