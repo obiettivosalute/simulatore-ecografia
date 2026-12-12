@@ -1,0 +1,39 @@
+# Fonti delle clip ecografiche (cartella `clip/`)
+
+Le clip sono copiate dal progetto ALS_IRC (`../ALS_IRC/programma/assets/esami/eco/`), dove la licenza è stata verificata file per file il 21/11/2026 (pagina del file su Wikimedia Commons, campi `UsageTerms`/`LicenseShortName`; per The POCUS Atlas la licenza dichiarata dal sito). Registro completo e candidati non ancora scaricati: `../ALS_IRC/programma/assets/esami/FONTI.md`.
+
+**Regole d'uso**
+- CC BY e CC BY-SA: citare a schermo autore e licenza (il simulatore lo fa sotto ogni clip e nella pagina `#crediti`). CC BY-SA: le versioni modificate vanno ridistribuite con la stessa licenza.
+- CC BY-NC 4.0 (The POCUS Atlas): solo uso non commerciale. Il corso è gratuito e senza scopo di lucro, quindi è ammesso; se diventasse a pagamento o sponsorizzato queste clip vanno tolte o sostituite.
+- Nessuna clip è del paziente dei casi: sono esempi didattici. Reperti da validare con la docente.
+- Le clip sono state guardate nel progetto ALS_IRC: nessun dato identificativo di pazienti (alcune riportano loghi, data dell'esame, ringraziamenti dell'autore).
+
+| codice (campo `clip`) | file | reperto | autore | licenza | pagina di origine |
+|---|---|---|---|---|---|
+| polmone-sliding | polmone_normale_scivolamento.gif | Sliding pleurico presente | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Lung Slide») |
+| polmone-mmode-normale | polmone_m-mode_riva-del-mare.jpg | M-mode, riva del mare (fissa) | Tinss | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sea_shore_sign_on_a_lung_ultrasound.jpg |
+| polmone-linee-b | polmone_linee-b_edema-polmonare.webm | Linee B multiple (edema) | Ben Smith (Ultrasound of the Week) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_48_-_Ultrasound_of_the_Week_3.webm |
+| polmone-pnx | polmone_pnx.webm | Sliding assente (PNX) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_6_-_Ultrasound_of_the_Week_1.webm |
+| polmone-consolidamento | polmone_polmonite.webm | Consolidamento (polmonite) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_34_-_Ultrasound_of_the_Week_1.webm |
+| polmone-versamento | polmone_versamento-pleurico_dietro-il-cuore.webm | Versamento pleurico | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_23_-_Ultrasound_of_the_Week_1.webm |
+| qsd-normale | fast_morison_normale.webm | Morison senza liquido | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_18_-_Ultrasound_of_the_Week_1.webm |
+| qsd-liquido | fast_morison_liquido-libero.jpg | Morison con liquido libero (fissa) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_9_-_Ultrasound_of_the_Week_2.jpg |
+| qss-normale | fast_perisplenico_normale.jpg | Spleno-renale normale (fissa, scritta «SPLEEN») | Ptrump16 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Abdominal_Ultrasound_Full_Exam_55.jpg |
+| qss-liquido | fast_perisplenico_liquido-libero.webm | Spleno-renale con liquido libero | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_46_-_Ultrasound_of_the_Week_3.webm |
+| pelvi-normale | fast_pelvi_normale_senza-scritta.webm | Pelvi senza liquido (MODIFICATA: coperta la scritta «Left», GIF→WebM) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Normal FAST - Pelvis - Transverse») |
+| pelvi-liquido | fast_pelvi_liquido-libero.gif | Pelvi con liquido libero | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Positive FAST - Pelvis Transverse») |
+| cuore-normale | cuore_normale_sottocostale.webm | Sottocostale normale | I.A.C. van der Bilt, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Subcostal_normal_(CardioNetworks_ECHOpedia).webm |
+| cuore-versamento | cuore_versamento-pericardico_sottocostale.webm | Versamento pericardico | CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pericardial_effusion_E00675_(CardioNetworks_ECHOpedia).webm |
+| cuore-tamponamento | cuore_tamponamento_echopedia.webm | Tamponamento | AMC Echolab, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tamponade_E00167_(CardioNetworks_ECHOpedia).webm |
+| cuore-ipercinetico | cuore_ipercinetico.gif | Cuore ipercinetico (PLAX) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Hyperdynamic State (Long)») |
+| vci-normale | vci_normale_variabilita-respiratoria.gif | VCI normale | Tinss | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Inferior_vena_cava_ultrasound.gif |
+| vci-collassata | vci_collassa_ipovolemia.webm | VCI collassabile (ipovolemia) | Gillman L, Ball C, Panebianco N, Al-Kadi A, Kirkpatrick A | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S8.ogv |
+| vci-dilatata | vci_dilatata_non-collassa_tamponamento.webm | VCI dilatata (tamponamento) | Ben Smith | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:UltrasoundCardiacTamponade.webm |
+
+## Candidati già verificati in ALS_IRC, non ancora copiati qui (utili per i casi)
+- FAST positiva Morison **in movimento** (oggi abbiamo solo un'immagine fissa): Gillman et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S1.ogv
+- PNX, doppio lung point: Volpicelli et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Unusual-new-signs-of-pneumothorax-at-lung-ultrasound-2036-7902-5-10-S1.ogv
+- PNX M-mode codice a barre: pubblico dominio, https://commons.wikimedia.org/wiki/File:Barcode-Zeichen.jpg
+- Linee B da contusione: Ami Kurzweil, CC BY 4.0, https://commons.wikimedia.org/wiki/File:B_Lines_on_that_Flail_MV_case_crop-pmcvs_normal_(edited).webm
+- Linee B / code di cometa, consolidamento, versamento pleurico: Gillman & Kirkpatrick, CC BY 2.0 (Scand J Trauma Resusc Emerg Med 2012;20:18, filmati S3, S5, S7)
+- Tamponamento parasternale / collasso atrio destro: Ben Smith, CC BY 4.0 (`Uotw78.webm`, `Uotw78b_(convert-video-online.com).webm`)

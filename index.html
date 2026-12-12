@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulatore ecografico FAST</title>
+<meta name="claude:search" content="Prototipo di simulatore ecografico interattivo per un corso in aula: il partecipante apre un caso clinico dal QR code, tocca le finestre FAST, eFAST o polmonari su un manichino 2D, guarda clip reali in loop (archivi a licenza libera, con autore e licenza a schermo) e giudica normale o alterato, poi sceglie diagnosi e decisione clinica. Una console docente per il proiettore mostra QR, conteggio delle risposte, chiusura del caso, risultati aggregati anonimi, classifica facoltativa e soluzione.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1416;--pn:#182125;--pn2:#212c31;--ln:#2e3b41;--ink:#eef2f3;--mu:#9fb0b6;--ac:#ff6b3d;--ok:#5ec4b6;--nv:#4a5960;--no:#8fa3c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 .8em}
+a{color:var(--ok)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pn2);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);color:#1a0d07}
+.ghost{background:transparent;border:1px solid var(--ln)}
+button:disabled{opacity:.4;cursor:default}
+input[type=text],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260px}
+.card{background:var(--pn);border-radius:16px;padding:18px}
+.mu{color:var(--mu)}.sm{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo{font-size:13px;color:var(--mu);border-left:3px solid var(--ac);padding-left:10px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pn2)}
+.chip.on{background:var(--ok);color:#06201c}.chip.off{background:var(--ac);color:#1a0d07}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:20px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.steps div{background:var(--pn);border-radius:12px;padding:12px;font-size:14px}
+.steps b{display:block;color:var(--ac);font-size:22px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
+.cases a{display:block;background:var(--pn);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;border:1px solid transparent}
+.cases a:hover{border-color:var(--ac)}
+/* student */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 12px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}
+.vit div{background:var(--pn2);border-radius:10px;padding:8px 10px}
+.vit small{display:block;color:var(--mu);font-size:13px}.vit b{font-size:18px}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.manq{background:radial-gradient(circle at 50% 40%,#22323a,#121a1d 70%);border-radius:16px;padding:8px}
+.manq svg{display:block;width:100%;max-height:72vh}
+.manq svg.pz{border-radius:10px}
+.pz-lat{font:800 20px Figtree,sans-serif;fill:#cfe0e6;text-anchor:middle;paint-order:stroke;stroke:#0d1518;stroke-width:4px}
+.pz-br{transform-origin:434px 430px;animation:pzbr var(--br,3.75s) ease-in-out infinite}
+.pz-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pzblink 6s 2.4s infinite}
+.pz-wake .pz-lid{animation:pzopen 2.4s ease-out both,pzblink 6s 2.4s infinite}
+@keyframes pzbr{0%,100%{transform:scale(1)}42%{transform:scale(1.024,1.016)}}
+@keyframes pzopen{0%,55%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+@keyframes pzblink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.pz-br,.pz-lid,.pz-wake .pz-lid{animation:none}}.pb{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pb-scr{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
+.pb-scr .us .scr{aspect-ratio:16/10;max-height:34vh;width:100%;transition:opacity .12s}
+.pb-scr .us .ft{display:none}
+.pb-hint{color:#7f9a95;font:600 13px/1.4 ui-monospace,Menlo,monospace;text-align:center;padding:0 24px;margin:0}
+.manq svg.pb-svg{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;max-height:none}.pb-svg.drag{cursor:grabbing}
+.pb-z{opacity:0;pointer-events:none;transition:opacity .25s}.pb-z.seen{opacity:.75}.pb-z.on{opacity:1}
+.pb-z circle{fill:rgba(255,107,61,.16);stroke:var(--ac);stroke-width:2.5;stroke-dasharray:6 5}
+.pb-z.done circle{fill:rgba(60,200,170,.3);stroke:var(--ok);stroke-dasharray:none}
+.pb-z text{font:800 14px Figtree,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+#pbProbe{pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.pb-body{fill:#eef2f3;stroke:#4d5b61;stroke-width:1.6}.pb-foot{fill:#2b363b}.pb-mark{fill:var(--ac)}
+.pb-cable{fill:none;stroke:#39454a;stroke-width:5;stroke-linecap:round}
+.pb-gel{fill:rgba(160,220,255,.28)}
+.pb-credit{font-size:12px;line-height:1.35;margin:4px 0 0}.pb-credit a{color:inherit}
+.pb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pb-chips span{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--pn2);color:var(--mu)}
+.pb-chips span.seen{color:var(--ac)}.pb-chips span.done{color:var(--ok);font-weight:700}
+@media(min-width:821px){.pb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pb-man{grid-column:1;grid-row:1/span 2}.pb-scr{grid-column:2;position:static}.pb-scr .us .scr{max-height:44vh}.pb-side{grid-column:2}}
+.hs{cursor:pointer}
+.hs circle.r{fill:rgba(255,107,61,.28);stroke:var(--ac);stroke-width:3.5}
+.hs.done circle.r{fill:var(--ok);stroke:#bff0e8}
+.hs text{font:800 17px Figtree,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.hs.done text{fill:#06201c}
+.hs circle.p{fill:none;stroke:var(--ac);stroke-width:3;animation:pu 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.hs.done circle.p{display:none}
+.hs:focus{outline:none}.hs:focus-visible circle.r{stroke:#fff;stroke-width:5}
+@keyframes pu{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.wl{display:grid;gap:8px}
+.wl button{justify-content:space-between;text-align:left;width:100%;font-weight:500}
+.wl button span:last-child{font-size:13px;color:var(--mu);flex:none}
+.wl button.done span:last-child{color:var(--ok);font-weight:700}
+.prog{height:8px;background:var(--pn2);border-radius:9px;overflow:hidden;margin:8px 0 14px}
+.prog i{display:block;height:100%;background:var(--ok)}
+.opts{display:grid;gap:8px;margin:8px 0 18px}
+.opts label{display:flex;gap:10px;align-items:center;background:var(--pn2);border-radius:10px;padding:12px;min-height:44px;cursor:pointer;border:2px solid transparent}
+.opts label:has(input:checked){border-color:var(--ac)}
+.opts input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg button.sel{background:var(--ac);color:#1a0d07}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--pn);width:min(600px,100%);max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 20px}
+@media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:18px}}
+/* schermo da ecografo */
+.us{background:#07090a;border:2px solid #2a3338;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
+.us .hd{display:flex;justify-content:space-between;gap:8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#8fd4c8;background:#0d1214;padding:6px 10px;border-bottom:1px solid #1c2428;letter-spacing:.02em}
+.us .hd b{color:#e8f0ee;font-weight:700}
+.us .scr{position:relative;background:#000;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.us .scr img,.us .scr video,.us .scr canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}
+.us .dp{position:absolute;right:6px;top:8%;bottom:8%;width:14px;display:flex;flex-direction:column;justify-content:space-between;font:600 9px ui-monospace,monospace;color:#7f9a95;pointer-events:none;text-align:right}
+.us .dp i{display:block;height:1px;background:#7f9a95;width:6px;margin-left:auto}
+.us .rec{position:absolute;left:8px;top:6px;font:700 10px ui-monospace,monospace;color:#ff8a65;pointer-events:none}
+.us .err{color:var(--mu);font-size:14px;text-align:center;padding:20px}
+.us .ft{font-size:12px;color:var(--mu);padding:6px 10px;background:#0d1214;border-top:1px solid #1c2428;line-height:1.35}
+.us .ft a{color:var(--mu)}
+/* teacher */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tabs button.sel{background:var(--ac);color:#1a0d07}
+.tgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;margin-top:14px}
+.qr{background:#fff;border-radius:12px;padding:12px;aspect-ratio:1;display:grid;place-items:center}
+.qr svg,.qr img{width:100%;height:100%}
+.qr p{color:#222;text-align:center;font-size:14px}
+.big{font-size:64px;font-weight:800;line-height:1}
+.url{font-size:13px;word-break:break-all;color:var(--mu)}
+.vid{background:#000;border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;color:var(--mu);text-align:center;padding:12px}
+.vid video{width:100%;height:100%}
+.res{display:grid;gap:14px}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--pn2);font-size:13px;font-weight:700}
+.bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b1215}
+.bN{background:var(--no)}.bA{background:var(--ac)}.bV{background:var(--nv);color:#dfe6e8!important}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wr{background:var(--pn2);border-radius:12px;padding:12px}
+.wr h3{font-size:16px;margin-bottom:8px}
+.ans{font-size:14px;margin-top:6px;color:var(--ok);font-weight:700}
+.alts{font-size:13px;color:var(--mu);margin-top:6px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;align-items:center;margin:6px 0}
+.hb .t{font-size:15px}
+.hb .tr{grid-column:1/-1;height:12px;background:var(--pn2);border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--no)}
+.hb.ok .t{color:var(--ok);font-weight:800}.hb.ok .tr i{background:var(--ok)}
+.hb b{text-align:right}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+details{background:var(--pn);border-radius:14px;padding:14px 16px;margin-top:16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.gal code{font-size:13px;color:var(--ac)}
+@media(max-width:820px){.hero,.exam,.tgrid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:48px}}
+@media(prefers-reduced-motion:reduce){.hs circle.p{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<main id="app"><p class="mu">Caricamento…</p></main>
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="shT" id="shIn"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=function(){dispatchEvent(new Event('hashchange'))};document.head.appendChild(s)"></script>
+<script>
+{
+/* modalità sonda (prova): si attiva aggiungendo ?sonda=1 prima del # */
+const SONDA=/[?&]sonda=1\b/.test(location.search);
+/* ================= FINESTRE ECOGRAFICHE (posizione in pixel su img/paziente.jpg) ================= */
+const WIN={
+ r1:{n:'Polmone destro – anteriore superiore',t:'R1',k:'lung',x:366,y:338},
+ r2:{n:'Polmone destro – anteriore inferiore',t:'R2',k:'lung',x:356,y:432},
+ r3:{n:'Polmone destro – laterale (PLAPS)',t:'R3',k:'lung',x:312,y:462},
+ l1:{n:'Polmone sinistro – anteriore superiore',t:'L1',k:'lung',x:502,y:338},
+ l2:{n:'Polmone sinistro – anteriore inferiore',t:'L2',k:'lung',x:512,y:432},
+ l3:{n:'Polmone sinistro – laterale (PLAPS)',t:'L3',k:'lung',x:556,y:462},
+ pr:{n:'Torace anteriore destro',t:'TD',k:'lung',x:366,y:345},
+ pl:{n:'Torace anteriore sinistro',t:'TS',k:'lung',x:502,y:345},
+ sxf:{n:'Sottoxifoidea (pericardio)',t:'SX',k:'card',x:434,y:464},
+ ivc:{n:'Vena cava inferiore',t:'VCI',k:'ivc',x:428,y:520},
+ ruq:{n:'Quadrante superiore destro (Morison)',t:'QSD',k:'abd',x:326,y:522},
+ luq:{n:'Quadrante superiore sinistro (spleno-renale)',t:'QSS',k:'abd',x:544,y:514},
+ pel:{n:'Sovrapubica (pelvi)',t:'SP',k:'pel',x:434,y:642}
+};
+/* impostazioni "da ecografo" mostrate sopra la clip, per tipo di finestra */
+const PROBE={lung:['Lineare','Polmone','6 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm']};
+const ALT={
+ lung:['Assenza di sliding pleurico','B-lines multiple (sindrome interstiziale)','Consolidamento','Versamento pleurico','Lung point'],
+ abd:['Liquido libero','Lesione parenchimale','Idronefrosi'],
+ pel:['Liquido libero','Globo vescicale'],
+ card:['Versamento pericardico','Tamponamento (collasso camere destre)','Ipocinesia globale','Ipercinesia / cuore "vuoto"','Dilatazione ventricolo destro'],
+ ivc:['VCI piccola e collassabile','VCI dilatata, non collassabile']
+};
+
+/* ================= LIBRERIA CLIP REALI (cartella clip/, fonti in FONTI.md) =================
+   Ogni clip: file, autore, licenza, titolo e indirizzo della pagina di origine.
+   CC BY / CC BY-SA: autore e licenza vanno mostrati a schermo (lo fa la barra sotto la clip).
+   CC BY-NC (The POCUS Atlas): ammessa solo per uso non commerciale (corso gratuito). */
+const CM='https://commons.wikimedia.org/wiki/File:';
+const PA='https://www.thepocusatlas.com';
+const LIB={
+ 'polmone-sliding':{f:'polmone_normale_scivolamento.gif',d:'Polmone: sliding pleurico presente',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Lung Slide»',u:PA},
+ 'polmone-mmode-normale':{f:'polmone_m-mode_riva-del-mare.jpg',d:'Polmone: M-mode, segno della riva del mare (immagine fissa)',a:'Tinss',l:'CC BY-SA 4.0',o:'Sea shore sign on a lung ultrasound.jpg',u:CM+'Sea_shore_sign_on_a_lung_ultrasound.jpg'},
+ 'polmone-linee-b':{f:'polmone_linee-b_edema-polmonare.webm',d:'Polmone: linee B multiple (edema polmonare)',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 48 - Ultrasound of the Week 3.webm',u:CM+'UOTW_48_-_Ultrasound_of_the_Week_3.webm'},
+ 'polmone-pnx':{f:'polmone_pnx.webm',d:'Polmone: sliding assente (pneumotorace)',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 6 - Ultrasound of the Week 1.webm',u:CM+'UOTW_6_-_Ultrasound_of_the_Week_1.webm'},
+ 'polmone-consolidamento':{f:'polmone_polmonite.webm',d:'Polmone: consolidamento (polmonite)',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 34 - Ultrasound of the Week 1.webm',u:CM+'UOTW_34_-_Ultrasound_of_the_Week_1.webm'},
+ 'polmone-versamento':{f:'polmone_versamento-pleurico_dietro-il-cuore.webm',d:'Versamento pleurico (visto dietro il cuore)',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 23 - Ultrasound of the Week 1.webm',u:CM+'UOTW_23_-_Ultrasound_of_the_Week_1.webm'},
+ 'qsd-normale':{f:'fast_morison_normale.webm',d:'QSD (Morison): nessun liquido libero',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 18 - Ultrasound of the Week 1.webm',u:CM+'UOTW_18_-_Ultrasound_of_the_Week_1.webm'},
+ 'qsd-liquido':{f:'fast_morison_liquido-libero.jpg',d:'QSD (Morison): liquido libero (immagine fissa)',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 9 - Ultrasound of the Week 2.jpg',u:CM+'UOTW_9_-_Ultrasound_of_the_Week_2.jpg'},
+ 'qss-normale':{f:'fast_perisplenico_normale.jpg',d:'QSS (spleno-renale): nessun liquido libero (immagine fissa, scritta «SPLEEN»)',a:'Ptrump16',l:'CC BY-SA 4.0',o:'Abdominal Ultrasound Full Exam 55.jpg',u:CM+'Abdominal_Ultrasound_Full_Exam_55.jpg'},
+ 'qss-liquido':{f:'fast_perisplenico_liquido-libero.webm',d:'QSS (spleno-renale): liquido libero',a:'Ben Smith (Ultrasound of the Week)',l:'CC BY-SA 4.0',o:'UOTW 46 - Ultrasound of the Week 3.webm',u:CM+'UOTW_46_-_Ultrasound_of_the_Week_3.webm'},
+ 'pelvi-normale':{f:'fast_pelvi_normale_senza-scritta.webm',d:'Pelvi trasversale: nessun liquido libero',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Normal FAST - Pelvis - Transverse» (modificata: coperta la scritta «Left», convertita in filmato)',u:PA},
+ 'pelvi-liquido':{f:'fast_pelvi_liquido-libero.gif',d:'Pelvi trasversale: liquido libero',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Positive FAST - Pelvis Transverse»',u:PA},
+ 'cuore-normale':{f:'cuore_normale_sottocostale.webm',d:'Sottocostale: cuore normale, nessun versamento',a:'I.A.C. van der Bilt, CardioNetworks ECHOpedia',l:'CC BY-SA 3.0',o:'Subcostal normal (CardioNetworks ECHOpedia).webm',u:CM+'Subcostal_normal_(CardioNetworks_ECHOpedia).webm'},
+ 'cuore-versamento':{f:'cuore_versamento-pericardico_sottocostale.webm',d:'Sottocostale: versamento pericardico',a:'CardioNetworks ECHOpedia',l:'CC BY-SA 3.0',o:'Pericardial effusion E00675 (CardioNetworks ECHOpedia).webm',u:CM+'Pericardial_effusion_E00675_(CardioNetworks_ECHOpedia).webm'},
+ 'cuore-tamponamento':{f:'cuore_tamponamento_echopedia.webm',d:'Tamponamento cardiaco',a:'AMC Echolab, CardioNetworks ECHOpedia',l:'CC BY-SA 3.0',o:'Tamponade E00167 (CardioNetworks ECHOpedia).webm',u:CM+'Tamponade_E00167_(CardioNetworks_ECHOpedia).webm'},
+ 'cuore-ipercinetico':{f:'cuore_ipercinetico.gif',d:'Cuore ipercinetico (parasternale asse lungo)',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Hyperdynamic State (Long)»',u:PA},
+ 'vci-normale':{f:'vci_normale_variabilita-respiratoria.gif',d:'VCI normale con variabilità respiratoria',a:'Tinss',l:'CC BY-SA 4.0',o:'Inferior vena cava ultrasound.gif',u:CM+'Inferior_vena_cava_ultrasound.gif'},
+ 'vci-collassata':{f:'vci_collassa_ipovolemia.webm',d:'VCI che collassa completamente (ipovolemia)',a:'Gillman L, Ball C, Panebianco N, Al-Kadi A, Kirkpatrick A',l:'CC BY 2.0',o:'Scand J Trauma Resusc Emerg Med 2009;17:34, filmato S8',u:CM+'Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S8.ogv'},
+ 'vci-dilatata':{f:'vci_dilatata_non-collassa_tamponamento.webm',d:'VCI dilatata, non collassabile (tamponamento)',a:'Ben Smith',l:'CC BY 4.0',o:'UltrasoundCardiacTamponade.webm',u:CM+'UltrasoundCardiacTamponade.webm'}
+};
+const CLIP_DIR='clip/';
+const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
+
+/* ================= CASI DIMOSTRATIVI (da validare con la docente) ================= */
+const DEFAULT_CASES=[
+{id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare (6 zone)',
+ scenario:'Uomo, 74 anni, portato in PS per dispnea ingravescente da 2 giorni e ortopnea. Anamnesi: cardiopatia ischemica, ipertensione arteriosa. Crepitii bibasali.',
+ parametri:[['FR','32/min'],['SpO₂','86% aa'],['PA','168/95'],['FC','112 bpm'],['T','36,8 °C']],
+ finestre:[
+  {id:'r1',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
+  {id:'r2',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
+  {id:'r3',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
+  {id:'l1',clip:'polmone-sliding',giudizio:'normale'},
+  {id:'l2',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
+  {id:'l3',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'}],
+ diagnosi:{opzioni:['Polmonite lobare destra','Edema polmonare acuto cardiogeno','Pneumotorace','Riacutizzazione di BPCO','Embolia polmonare'],corretta:1},
+ decisione:{opzioni:['Ossigeno e rivalutazione','Nitrati, diuretico e CPAP','Drenaggio toracico','Broncodilatatori e steroide','Angio-TC prima di ogni terapia'],corretta:1},
+ spiegazione:'Pattern B bilaterale diffuso con sliding conservato in paziente iperteso e ortopnoico: quadro compatibile con edema polmonare cardiogeno.'},
+{id:'caso-2',titolo:'Trauma addominale chiuso',protocollo:'eFAST',
+ scenario:'Motociclista, 32 anni, caduta ad alta velocità. Dolore in ipocondrio destro, cute pallida e sudata. GCS 14.',
+ parametri:[['PA','82/50'],['FC','128 bpm'],['FR','26/min'],['SpO₂','95%'],['GCS','14']],
+ finestre:[
+  {id:'ruq',clip:'qsd-liquido',giudizio:'alterato',alterazione:'Liquido libero'},
+  {id:'luq',clip:'qss-normale',giudizio:'normale'},
+  {id:'sxf',clip:'cuore-normale',giudizio:'normale'},
+  {id:'pel',clip:'pelvi-liquido',giudizio:'alterato',alterazione:'Liquido libero'},
+  {id:'pr',clip:'polmone-sliding',giudizio:'normale'},
+  {id:'pl',clip:'polmone-sliding',giudizio:'normale'}],
+ diagnosi:{opzioni:['Emoperitoneo da trauma','Tamponamento cardiaco','Pneumotorace iperteso','Nessuna lesione evidente'],corretta:0},
+ decisione:{opzioni:['TC total body prima di decidere','Attivazione sala operatoria / controllo emorragico','Osservazione e FAST seriate','Pericardiocentesi'],corretta:1},
+ spiegazione:'eFAST positiva per liquido libero (Morison e pelvi) in paziente instabile: indicazione a controllo emorragico immediato.'},
+{id:'caso-3',titolo:'Trauma toracico e ipotensione',protocollo:'eFAST',
+ scenario:'Donna, 45 anni, investita da auto. Dolore toracico sinistro, dispnea crescente, turgore giugulare.',
+ parametri:[['PA','78/45'],['FC','135 bpm'],['FR','34/min'],['SpO₂','84%'],['GCS','15']],
+ finestre:[
+  {id:'pr',clip:'polmone-sliding',giudizio:'normale'},
+  {id:'pl',clip:'polmone-pnx',giudizio:'alterato',alterazione:'Assenza di sliding pleurico'},
+  {id:'sxf',clip:'cuore-normale',giudizio:'normale'},
+  {id:'ruq',clip:'qsd-normale',giudizio:'normale'},
+  {id:'luq',clip:'qss-normale',giudizio:'normale'},
+  {id:'pel',clip:'pelvi-normale',giudizio:'normale'}],
+ diagnosi:{opzioni:['Tamponamento cardiaco','Pneumotorace iperteso sinistro','Emoperitoneo','Contusione polmonare'],corretta:1},
+ decisione:{opzioni:['Decompressione / drenaggio toracico sinistro immediato','TC torace urgente','Pericardiocentesi','Intubazione e attesa'],corretta:0},
+ spiegazione:'Assenza di sliding a sinistra con sliding presente a destra, ipotensione e turgore giugulare: pneumotorace iperteso fino a prova contraria.'}
+];
+const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3};
+
+/* ================= STORAGE (adapter: in produzione sostituire con Supabase) ================= */
+const K='ecosim:v2:';
+const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
+const store={
+ responses:id=>ls.get('resp:'+id,[]),
+ submit(id,r){const a=store.responses(id);a.push(r);ls.set('resp:'+id,a)},
+ clear(id){ls.del('resp:'+id)},
+ closed:id=>ls.get('closed:'+id,false),setClosed:(id,v)=>ls.set('closed:'+id,v),
+ reveal:id=>ls.get('reveal:'+id,false),setReveal:(id,v)=>ls.set('reveal:'+id,v)
+};
+const cases=()=>ls.get('cases',null)||DEFAULT_CASES;
+const getCase=id=>cases().find(c=>c.id===id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=(a,b)=>b?Math.round(a*100/b):0;
+const app=document.getElementById('app');
+/* fonti delle clip usate in un caso, ricavate dalla libreria */
+const caseSources=c=>[...new Set(c.finestre.map(f=>LIB[f.clip]?credit(LIB[f.clip]):(f.video?'Clip caricata dal docente: '+f.video:'Clip simulata dal prototipo (segnaposto)')))];
+
+/* ================= CLIP SIMULATE (segnaposto procedurali, usate solo se manca una clip reale) ================= */
+const CW=192,CH=144,NZ=new Float32Array(512*512);
+for(let i=0;i<NZ.length;i++){const r=Math.random();NZ[i]=r*r*1.7}
+for(let i=1;i<NZ.length-1;i++)NZ[i]=(NZ[i-1]+NZ[i]*2+NZ[i+1])/4;
+const ns=(x,y)=>NZ[(((y|0)&511)<<9)|((x|0)&511)];
+const geos={};
+function geo(linear){
+ const key=linear?'L':'S';if(geos[key])return geos[key];
+ const g=[];
+ for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){
+  if(linear){g.push([y*CW+x,x/CW*2-1,y/CH,x,y]);continue}
+  const dx=x-CW/2,dy=y+14,r=Math.hypot(dx,dy),a=Math.atan2(dx,dy);
+  if(Math.abs(a)<.62&&r>16&&r<CH+12)g.push([y*CW+x,a/.62,(r-16)/(CH-4),a*180+256,r]);
+ }
+ return geos[key]=g;
+}
+const lung=(slide,B,A)=>(x,y,t,S)=>{
+ const pl=.3,sh=slide?Math.sin(t*2.6)*5:0;
+ for(const rx of[-.66,.66]){const dx=x-rx;if(Math.abs(dx)<.22){const top=.24+dx*dx*1.2;if(Math.abs(y-top)<.02)return .6+.5*S(0,0);if(y>top)return .04*S(0,0)}}
+ if(y<pl-.016)return(.26+.1*Math.sin(y*70))*S(0,0)+.04;
+ if(y<pl+.014)return .7+.3*S(sh,0);
+ let v=.11*S(sh,0);
+ if(A)for(const k of[2,3]){if(Math.abs(y-pl*k)<.013)v+=.75/k}
+ if(B)for(const b of B){const bx=b+sh/96,w=.022+.012*y;if(Math.abs(x-bx)<w)v=Math.max(v,.75*(1-y*.25)+.2*S(sh,0))}
+ return v;
+};
+const abd=fl=>(x,y,t,S)=>{
+ const b=.035*Math.sin(t*1.5),oy=b*CH;
+ if(y<.07)return .5*S(0,0)+.1;
+ const kx=(x-.12)/.5,ky=(y-.64-b)/.2,d=Math.hypot(kx,ky);
+ if(fl&&d>1&&d<1.3&&ky<.3&&x<.7)return .03*S(0,oy);
+ if(d<.45)return .65*S(0,oy)+.25;
+ if(d<1)return .2*S(0,oy)+.03;
+ if(d<1.06)return .6*S(0,oy)+.2;
+ if(x<-.2&&Math.abs((x+.9)**2+(y-.32-b)**2*1.5-.25)<.022)return .95;
+ return .36*S(0,oy)+.06;
+};
+const pel=fl=>(x,y,t,S)=>{
+ if(y<.07)return .5*S(0,0)+.1;
+ const bx=x/.55,by=(y-.42)/.24,d=bx*bx+by*by;
+ if(d<1)return .025*S(0,0);
+ if(d<1.15)return .6*S(0,0)+.15;
+ if(fl){const fx=(x-.12)/.55,fy=(y-.82)/.08;if(fx*fx+fy*fy<1)return .03*S(0,0)}
+ if(y>.66&&Math.abs(x)<.5)return .55*S(0,0)+.1;
+ return .32*S(0,0)+.05;
+};
+const card=eff=>(x,y,t,S)=>{
+ const ph=(t*1.2)%1,beat=Math.max(0,Math.sin(ph*Math.PI*2))**2*.07;
+ if(y<.06)return .5*S(0,0)+.1;
+ if(y<.28)return .36*S(0,0)+.06;
+ if(y<.305)return .8+.2*S(0,0);
+ const hx=(x+.05)/.78,hy=(y-.63)/.3,d=Math.hypot(hx,hy);
+ const rin=eff?1.18:1,rout=eff?1.24:1.05;
+ if(d>1&&d<rin)return .03*S(0,0);
+ if(d>=rin&&d<rout)return .75+.25*S(0,0);
+ if(d<=1){const s=1-beat*3;
+  for(const[cx,cy,rx,ry]of[[-.35,.55,.28,.13],[.3,.57,.32,.15],[-.3,.77,.22,.09],[.28,.77,.25,.09]]){const ex=(x-cx)/(rx*s),ey=(y-cy)/(ry*s);if(ex*ex+ey*ey<1)return .04*S(0,0)}
+  return .5*S(0,0)+.1}
+ return .3*S(0,0)+.05;
+};
+const CLIPS={
+ 'lung-a':{f:lung(true,null,true),lin:true},
+ 'lung-b':{f:lung(true,[-.3,.05,.32],false),lin:true},
+ 'lung-ptx':{f:lung(false,null,true),lin:true},
+ 'abd':{f:abd(false)},'abd-fluid':{f:abd(true)},
+ 'pel':{f:pel(false)},'pel-fluid':{f:pel(true)},
+ 'card':{f:card(false)},'card-eff':{f:card(true)}
+};
+let raf=0;
+function playClip(cv,kind){
+ cancelAnimationFrame(raf);
+ const C=CLIPS[kind]||CLIPS['lung-a'],g=geo(!!C.lin),ctx=cv.getContext('2d'),img=ctx.createImageData(CW,CH),d=img.data,t0=performance.now();
+ const loop=now=>{
+  const t=(now-t0)/1000;d.fill(0);for(let i=3;i<d.length;i+=4)d[i]=255;
+  for(const[i,nx,ny,sx,sy]of g){
+   let v=C.f(nx,ny,t,(ox,oy)=>ns(sx+ox,sy+oy))*(1-.3*ny)+(Math.random()-.5)*.03;
+   v=Math.max(0,Math.min(1,v))**.9*255;const p=i*4;d[p]=v;d[p+1]=v;d[p+2]=v*1.02;
+  }
+  ctx.putImageData(img,0,0);
+  raf=requestAnimationFrame(loop);
+ };
+ raf=requestAnimationFrame(loop);
+}
+const SIM_FOR={lung:'lung-a',card:'card',ivc:'abd',abd:'abd',pel:'pel'};
+
+/* ================= SCHERMO DA ECOGRAFO: clip reale, URL del docente o segnaposto ================= */
+function usScreen(f,w,opt={}){
+ const lib=LIB[f.clip],src=lib?CLIP_DIR+lib.f:(f.video||'');
+ const pr=PROBE[w.k]||PROBE.abd;
+ const isVid=/\.(webm|mp4|ogv|mov)(\?|$)/i.test(src);
+ let media;
+ if(src&&isVid)media=`<video src="${esc(src)}" autoplay loop muted playsinline ${opt.controls?'controls':''} preload="auto"></video>`;
+ else if(src)media=`<img src="${esc(src)}" alt="Immagine ecografica della finestra ${esc(w.n)}">`;
+ else media=`<canvas width="${CW}" height="${CH}" data-sim="${esc(CLIPS[f.clip]?f.clip:SIM_FOR[w.k])}"></canvas>`;
+ const ft=lib?`Clip di esempio, non del paziente simulato: ${esc(lib.a)} · <a href="${esc(lib.u)}" target="_blank" rel="noopener">${esc(lib.l)}</a> · ${esc(lib.o)}`
+  :(src?'Clip caricata dal docente':'Clip simulata (segnaposto): da sostituire con una clip reale');
+ return `<div class="us"><div class="hd"><span><b>${esc(w.t)}</b> · ${esc(pr[0])}</span><span>${esc(pr[1])} · Prof. ${esc(pr[2])}</span></div>
+ <div class="scr">${media}<span class="rec">${src&&!isVid&&!/\.gif(\?|$)/i.test(src)?'❚❚ FREEZE':'● LIVE'}</span></div>
+ <div class="ft">${ft}</div></div>`;
+}
+/* attiva canvas segnaposto e gestisce clip non riproducibili (es. WebM su iPhone vecchi) */
+function wireScreen(root){
+ root.querySelectorAll('canvas[data-sim]').forEach(cv=>playClip(cv,cv.dataset.sim));
+ root.querySelectorAll('.us video,.us img').forEach(m=>{
+  m.addEventListener('error',()=>{m.outerHTML='<div class="err">Questa clip non si apre su questo dispositivo.<br>Prova con un altro browser o avvisa il docente.</div>'},{once:true});
+  if(m.tagName==='VIDEO'){const p=m.play();if(p&&p.catch)p.catch(()=>{m.controls=true})}
+ });
+}
+
+/* ================= PAZIENTE 2D (immagine generata con Figma AI: img/paziente.jpg, 864x1536) =================
+   Coordinate di WIN in pixel dell'immagine. Respiro: copia del tronco con maschera sfumata che si dilata
+   al ritmo della FR del caso. Occhi: palpebre disegnate sopra gli occhi aperti (si aprono all'inizio, poi battono). */
+function mannequin(c,ev){
+ const hs=c.finestre.map(f=>{const w=WIN[f.id];if(!w)return'';const dn=ev[f.id]?' done':'';
+  return `<g class="hs${dn}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}"><circle class="p" cx="${w.x}" cy="${w.y}" r="25"/><circle class="r" cx="${w.x}" cy="${w.y}" r="25"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
+ const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),n=fr?parseFloat(fr[1]):NaN,br=(60/(n>=6&&n<=60?n:16)).toFixed(2);
+ const wake=Object.keys(ev||{}).length?'':' pz-wake';
+ return `<svg class="pz${wake}" style="--br:${br}s" viewBox="142 0 580 880" role="img" aria-label="Paziente supino sulla barella, vista dall'alto">
+ <defs><radialGradient id="pzg"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <mask id="pzm" maskUnits="userSpaceOnUse" x="142" y="0" width="580" height="880"><ellipse cx="434" cy="440" rx="175" ry="215" fill="url(#pzg)"/></mask>
+ <filter id="pzb"><feGaussianBlur stdDeviation="1"/></filter></defs>
+ <image href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/>
+ <g mask="url(#pzm)"><image class="pz-br" href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/></g>
+ <g filter="url(#pzb)"><g class="pz-lid"><ellipse cx="408" cy="131.5" rx="13" ry="7.5" fill="#b08672"/><path d="M396 134 Q408 140 420 134" fill="none" stroke="#4a3228" stroke-width="2"/></g>
+ <g class="pz-lid"><ellipse cx="458" cy="131.5" rx="13" ry="7.5" fill="#b48b78"/><path d="M446 134 Q458 140 470 134" fill="none" stroke="#4a3228" stroke-width="2"/></g></g>
+ <text class="pz-lat" x="226" y="306">DX</text><text class="pz-lat" x="642" y="306">SX</text>
+ ${hs}</svg>`;
+}
+/* ================= ROUTER ================= */
+let S=null,tCase=null,poll=0,vidURL=null;
+function route(){
+ clearInterval(poll);cancelAnimationFrame(raf);closeSheet();
+ const h=location.hash.slice(1);
+ if(h==='docente')return teacher();
+ if(h==='crediti')return credits();
+ if(getCase(h))return student(h);
+ home();
+}
+addEventListener('hashchange',route);
+
+/* ================= HOME ================= */
+function home(){
+ app.innerHTML=`<section class="hero"><div>
+ <h1>Simulatore ecografico in aula</h1>
+ <p class="mu">Il docente presenta il caso al proiettore, i partecipanti inquadrano il QR e valutano le finestre ecografiche sul proprio telefono. Nessun feedback immediato: la soluzione arriva in plenaria.</p>
+ <div class="row"><a class="btn pri" href="#docente">Apri la console docente</a><a class="btn ghost" href="#crediti">Clip e licenze</a>${SONDA?`<a class="btn ghost" href="${location.pathname}#">Torna ai punti fissi</a>`:'<a class="btn ghost" href="?sonda=1#caso-2">Prova la modalità sonda</a>'}</div>
+ <p class="demo" style="margin-top:14px">Prototipo: le risposte restano su questo dispositivo. Apri console e caso in due schede dello stesso browser per vedere il conteggio aggiornarsi.</p>
+ </div><div class="manq">${mannequin(cases()[1],{})}</div></section>
+ <div class="steps"><div><b>1</b>Video introduttivo e anamnesi al proiettore</div><div><b>2</b>QR del caso, accesso dal telefono</div><div><b>3</b>Esame finestre, diagnosi e decisione</div><div><b>4</b>Chiusura, risultati anonimi e soluzione</div></div>
+ <h2>Apri un caso come partecipante</h2>
+ <div class="cases">${cases().map(c=>`<a href="#${esc(c.id)}"><span class="chip">${esc(c.protocollo)}</span><h3 style="margin-top:8px">${esc(c.titolo)}</h3><span class="mu sm">${c.finestre.length} finestre</span></a>`).join('')}</div>
+ <p class="demo" style="margin-top:16px">Casi e risposte corrette sono esempi dimostrativi da validare con la docente. Le clip sono esempi reali da archivi a licenza libera, non del paziente del caso.</p>`;
+ bindHS(()=>{});
+}
+
+/* ================= CREDITI / GALLERIA CLIP ================= */
+function credits(){
+ const used={};for(const c of cases())for(const f of c.finestre)(used[f.clip]=used[f.clip]||[]).push(c.id);
+ app.innerHTML=`<div class="top"><h2 style="margin:0">Clip disponibili e licenze</h2><a class="btn ghost" href="#">Home</a></div>
+ <p class="mu">Clip ecografiche di esempio da archivi a licenza libera, verificate file per file (vedi FONTI.md). Nessuna è del paziente dei casi. Le licenze CC BY e CC BY-SA richiedono di citare autore e licenza, che compaiono sotto ogni clip. Le clip CC BY-NC (The POCUS Atlas) sono ammesse solo per uso non commerciale: vanno tolte se il corso diventasse a pagamento. Reperti da validare con la docente.</p>
+ <div class="gal">${Object.entries(LIB).map(([k,c])=>`<div class="card" style="padding:12px">${usScreen({clip:k},{t:k,n:c.d,k:k.startsWith('polmone')?'lung':k.startsWith('cuore')?'card':k.startsWith('vci')?'ivc':k.startsWith('pelvi')?'pel':'abd'},{controls:false})}
+  <p style="margin:8px 0 2px"><b>${esc(c.d)}</b></p><p class="sm mu" style="margin:0">Codice per il JSON: <code>${esc(k)}</code>${used[k]?' · usata in '+used[k].map(esc).join(', '):''}</p></div>`).join('')}</div>`;
+ wireScreen(app);
+}
+
+/* ================= STUDENTE ================= */
+function student(id){
+ S=ls.get('draft:'+id,null)||{id,step:'intro',useId:false,anon:'',w:{},d:null,c:null};
+ if(ls.get('sent:'+id,false))S.step='inviato';
+ renderStudent();
+}
+const saveDraft=()=>ls.set('draft:'+S.id,S);
+function header(c){return `<div class="top"><div><span class="chip">${esc(c.protocollo)}</span></div><span class="mu sm">Risposte anonime</span></div>`}
+function renderStudent(){
+ const c=getCase(S.id);if(!c)return home();
+ if(store.closed(c.id)&&S.step!=='inviato'){app.innerHTML=`${header(c)}<div class="card"><h2>Caso chiuso</h2><p class="mu">Il docente ha chiuso la raccolta delle risposte. Segui la discussione in aula.</p></div>`;return}
+ const vit=`<div class="vit">${c.parametri.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
+ if(S.step==='intro'){
+  app.innerHTML=`${header(c)}<h1>${esc(c.titolo)}</h1><p>${esc(c.scenario)}</p>${vit}
+  <div class="card"><h3>Come funziona</h3><p class="mu sm">Tocca le finestre ecografiche sul paziente, guarda la clip e indica se è normale o alterata. Le finestre che non apri risultano "non valutate". Alla fine scegli diagnosi e decisione clinica. Non vedrai la soluzione: il docente la discuterà in aula.</p>
+  <label class="row" style="margin:8px 0;cursor:pointer"><input type="checkbox" id="useId" ${S.useId?'checked':''} style="width:22px;height:22px;accent-color:var(--ac)"> Voglio comparire in classifica con un ID anonimo</label>
+  <div id="idBox" ${S.useId?'':'hidden'}><input type="text" id="anon" maxlength="12" placeholder="Es. 2741 o Eco-Volpe" value="${esc(S.anon)}" autocomplete="off"><p class="mu sm" style="margin-top:6px">Scegli un numero o un nickname che conosci solo tu. Non inserire nome o cognome.</p></div>
+  <button class="pri" id="go" style="width:100%;margin-top:8px">Inizia l'esame</button></div>`;
+  const u=document.getElementById('useId');u.onchange=()=>{S.useId=u.checked;document.getElementById('idBox').hidden=!u.checked};
+  document.getElementById('go').onclick=()=>{S.anon=(document.getElementById('anon').value||'').trim().slice(0,12);if(S.useId&&!S.anon){document.getElementById('anon').focus();return}S.step='esame';saveDraft();renderStudent();scrollTo(0,0)};
+  return;
+ }
+ if(S.step==='esame'){
+  if(SONDA){renderProbe(c,vit);return}
+  const n=c.finestre.filter(f=>S.w[f.id]).length;
+  app.innerHTML=`${header(c)}<h2>${esc(c.titolo)}</h2>
+  <div class="exam"><div class="manq">${mannequin(c,S.w)}</div><div>
+  <p class="mu sm" style="margin:0">${n} di ${c.finestre.length} finestre valutate</p><div class="prog"><i style="width:${pct(n,c.finestre.length)}%"></i></div>
+  <div class="wl">${c.finestre.map(f=>{const r=S.w[f.id];return `<button data-w="${f.id}" class="${r?'done':''}"><span>${esc(WIN[f.id]?.t)} · ${esc(WIN[f.id]?.n)}</span><span>${r?(r.g==='normale'?'Normale':'Alterata'):'Da valutare'}</span></button>`}).join('')}</div>
+  <details class="sm" style="margin-top:12px;background:var(--pn2)"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vit}</details>
+  <button class="pri" id="next" style="width:100%;margin-top:14px">Procedi a diagnosi e decisione</button></div></div>`;
+  bindHS(w=>openWindow(c,w));
+  app.querySelectorAll('.wl button').forEach(b=>b.onclick=()=>openWindow(c,b.dataset.w));
+  document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent();scrollTo(0,0)};
+  return;
+ }
+ if(S.step==='diagnosi'){
+  const nv=c.finestre.filter(f=>!S.w[f.id]);
+  const q=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
+  app.innerHTML=`${header(c)}<h2>Diagnosi e decisione</h2>
+  ${nv.length?`<p class="demo">Finestre non valutate: ${nv.map(f=>esc(WIN[f.id]?.t)).join(', ')}. Puoi tornare indietro per esaminarle.</p>`:''}
+  <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${q('d',c.diagnosi.opzioni,S.d)}
+  <h3>Qual è la decisione clinica successiva?</h3>${q('c',c.decisione.opzioni,S.c)}
+  <div id="conf"></div>
+  <div class="row"><button class="ghost" id="back">Torna alle finestre</button><button class="pri" id="send">Invia le risposte</button></div>`;
+  app.querySelectorAll('input[name=d]').forEach(i=>i.onchange=()=>{S.d=+i.value;saveDraft()});
+  app.querySelectorAll('input[name=c]').forEach(i=>i.onchange=()=>{S.c=+i.value;saveDraft()});
+  document.getElementById('back').onclick=()=>{S.step='esame';saveDraft();renderStudent()};
+  document.getElementById('send').onclick=()=>{
+   const miss=[S.d==null&&'diagnosi',S.c==null&&'decisione'].filter(Boolean);
+   document.getElementById('conf').innerHTML=`<div class="card" style="margin-bottom:12px;border:2px solid var(--ac)"><p><b>Confermi l'invio?</b> Dopo l'invio non potrai modificare le risposte.${miss.length?' Mancano: '+miss.join(' e ')+'.':''}</p><div class="row"><button class="ghost" id="no">Annulla</button><button class="pri" id="yes">Sì, invia</button></div></div>`;
+   document.getElementById('no').onclick=()=>document.getElementById('conf').innerHTML='';
+   document.getElementById('yes').onclick=()=>{
+    store.submit(c.id,{t:Date.now(),id:S.useId?S.anon:null,w:S.w,d:S.d,c:S.c});
+    ls.set('sent:'+c.id,true);S.step='inviato';saveDraft();renderStudent();scrollTo(0,0)};
+  };
+  return;
+ }
+ app.innerHTML=`${header(c)}<div class="card" style="text-align:center;padding:32px 18px"><h1>Risposte inviate</h1><p class="mu">Grazie. Il docente mostrerà i risultati aggregati e discuterà la soluzione del caso.</p>${S.useId&&S.anon?`<p>Il tuo ID per la classifica: <b>${esc(S.anon)}</b></p>`:''}</div>
+ <p class="demo" style="margin-top:16px">Solo nel prototipo: <button class="ghost" id="again">Nuovo tentativo su questo dispositivo</button></p>`;
+ document.getElementById('again').onclick=()=>{ls.del('sent:'+S.id);ls.del('draft:'+S.id);student(S.id)};
+}
+/* ================= MODALITÀ SONDA (prova, si attiva con ?sonda=1 prima del #) =================
+   Niente punti fissi: si trascina una sonda sul tronco. Quando è entro R da una finestra del caso compare la sua clip
+   (più ci si allontana dal centro, più l'immagine si spegne). Il giudizio si dà sotto, senza aprire schede. */
+function renderProbe(c,vit){
+ const fin=c.finestre.filter(f=>WIN[f.id]),R=46,seen={};
+ const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),nf=fr?parseFloat(fr[1]):NaN,br=(60/(nf>=6&&nf<=60?nf:16)).toFixed(2);
+ app.innerHTML=`${header(c)}<h2>${esc(c.titolo)} <span class="chip">modalità sonda · prova</span></h2>
+ <div class="pb">
+  <div class="pb-scr" id="pbScr">
+   <div class="us" id="pbIdle"><div class="hd"><span><b>--</b> · sonda non a contatto utile</span><span>Nessuna immagine</span></div><div class="scr"><p class="pb-hint">Trascina la sonda sul torace o sull'addome del paziente</p></div></div>
+   ${fin.map(f=>`<div data-us="${f.id}" hidden>${usScreen(f,WIN[f.id])}</div>`).join('')}
+  </div>
+  <div class="manq pb-man"><svg class="pz pb-svg" style="--br:${br}s" viewBox="214 236 440 480" role="img" aria-label="Tronco del paziente: trascina la sonda">
+   <defs><radialGradient id="pbg"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   <mask id="pbm" maskUnits="userSpaceOnUse" x="142" y="0" width="580" height="880"><ellipse cx="434" cy="440" rx="175" ry="215" fill="url(#pbg)"/></mask></defs>
+   <image href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/>
+   <g mask="url(#pbm)"><image class="pz-br" href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/></g>
+   <text class="pz-lat" x="240" y="262">DX</text><text class="pz-lat" x="628" y="262">SX</text>
+   ${fin.map(f=>{const w=WIN[f.id];return `<g class="pb-z" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="24"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('')}
+   <g id="pbProbe" transform="translate(585 676)"><ellipse class="pb-gel" cx="0" cy="0" rx="30" ry="11"/>
+    <path class="pb-cable" d="M0 -92 C-6 -130 40 -150 70 -190"/>
+    <path class="pb-body" d="M-24 -4 Q-24 -16 -19 -24 L-13 -44 Q-12 -50 -12 -58 L-12 -86 Q-12 -96 0 -96 Q12 -96 12 -86 L12 -58 Q12 -50 13 -44 L19 -24 Q24 -16 24 -4 Q24 3 17 3 L-17 3 Q-24 3 -24 -4 Z"/>
+    <rect class="pb-foot" x="-21" y="-3" width="42" height="6" rx="3"/><circle class="pb-mark" cx="-17" cy="-20" r="2.6"/></g>
+  </svg></div>
+  <div class="pb-side"><div id="pbForm"></div>
+   <p class="mu sm" id="pbN" style="margin:10px 0 0"></p><div class="prog"><i id="pbBar"></i></div>
+   <div class="pb-chips" id="pbChips"></div>
+   <details class="sm" style="margin-top:12px;background:var(--pn2)"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vit}</details>
+   <button class="pri" id="next" style="width:100%;margin-top:14px">Procedi a diagnosi e decisione</button></div>
+ </div>`;
+ wireScreen(app);
+ const svg=app.querySelector('.pb-svg'),pr=app.querySelector('#pbProbe'),idle=app.querySelector('#pbIdle'),form=app.querySelector('#pbForm');
+ const scr={};app.querySelectorAll('[data-us]').forEach(el=>scr[el.dataset.us]=el);
+ let act=null,drag=false,pend=null;
+ const status=()=>{
+  const n=fin.filter(f=>S.w[f.id]).length;
+  app.querySelector('#pbN').textContent=`${n} di ${fin.length} finestre valutate`;app.querySelector('#pbBar').style.width=pct(n,fin.length)+'%';
+  app.querySelector('#pbChips').innerHTML=fin.map(f=>{const r=S.w[f.id];return `<span class="${r?'done':seen[f.id]?'seen':''}">${esc(WIN[f.id].t)} · ${r?(r.g==='normale'?'normale':'alterata'):seen[f.id]?'trovata':'da trovare'}</span>`}).join('');
+  app.querySelectorAll('.pb-z').forEach(g=>{const id=g.dataset.z;g.classList.toggle('seen',!!seen[id]||!!S.w[id]);g.classList.toggle('done',!!S.w[id]);g.classList.toggle('on',id===act)});
+ };
+ const drawForm=()=>{
+  if(!act){form.innerHTML='<p class="mu sm" style="margin:8px 0 0">Muovi la sonda sul paziente: quando trovi una finestra utile compare l\'immagine e qui sotto puoi giudicarla. Le finestre che non giudichi risultano "non valutate".</p>';return}
+  const w=WIN[act],sv=S.w[act],g=pend&&pend.id===act?pend.g:(sv?sv.g:null),a=sv?sv.a:null,ft=scr[act].querySelector('.ft');
+  form.innerHTML=`<p style="margin:8px 0 0"><b>${esc(w.n)}</b></p><p class="mu pb-credit">${ft?ft.innerHTML:''}</p>
+  <div class="seg"><button data-g="normale" class="${g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${g==='alterato'?'sel':''}">Alterato</button></div>
+  ${g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(x=>`<label><input type="radio" name="alt" value="${esc(x)}" ${a===x?'checked':''}>${esc(x)}</label>`).join('')}</div>`:''}
+  ${sv?'<button class="ghost" id="rm" style="width:100%">Rimuovi giudizio (torna "non valutata")</button>':''}`;
+  const id=act;
+  form.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
+   if(b.dataset.g==='normale'){pend=null;S.w[id]={g:'normale',a:null};saveDraft()}
+   else if(!(S.w[id]&&S.w[id].g==='alterato')){pend={id,g:'alterato'}}
+   status();drawForm()});
+  form.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{pend=null;S.w[id]={g:'alterato',a:i.value};saveDraft();status();drawForm()});
+  const rm=form.querySelector('#rm');if(rm)rm.onclick=()=>{delete S.w[id];pend=null;saveDraft();status();drawForm()};
+ };
+ const setActive=(f,d)=>{
+  const id=f?f.id:null;
+  if(id!==act){
+   act=id;idle.hidden=!!id;for(const k in scr)scr[k].hidden=k!==id;
+   if(id){seen[id]=true;const v=scr[id].querySelector('video');if(v){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+    const cv=scr[id].querySelector('canvas[data-sim]');if(cv)playClip(cv,cv.dataset.sim)}
+   status();drawForm();
+  }
+  if(id){const s=scr[id].querySelector('.scr');if(s)s.style.opacity=d<R*.5?1:Math.max(.3,1-(d-R*.5)/(R*.5)*.7)}
+ };
+ const move=e=>{
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const x=Math.max(222,Math.min(646,p.x)),y=Math.max(246,Math.min(708,p.y-(e.pointerType==='touch'?42:0)));
+  pr.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  let best=null,bd=R;for(const f of fin){const w=WIN[f.id],d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f}}
+  setActive(best,bd);
+ };
+ svg.addEventListener('pointerdown',e=>{drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');move(e);e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(drag)move(e)});
+ const up=()=>{drag=false;svg.classList.remove('drag')};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent();scrollTo(0,0)};
+ status();drawForm();
+ if(/[?&]demo=([a-z0-9]+)/.test(location.search)){const w=WIN[RegExp.$1];if(w){const m=svg.getScreenCTM(),q=new DOMPoint(w.x+8,w.y+6).matrixTransform(m);move({clientX:q.x,clientY:q.y,pointerType:'mouse'})}}
+}
+function bindHS(fn){app.querySelectorAll('.hs').forEach(g=>{g.onclick=()=>fn(g.dataset.w);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(g.dataset.w)}}})}
+
+const sheet=document.getElementById('sheet'),shIn=document.getElementById('shIn');
+let lastFocus=null;
+function closeSheet(){cancelAnimationFrame(raf);if(!sheet.hidden){sheet.hidden=true;shIn.innerHTML='';lastFocus?.focus?.()}}
+sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function openWindow(c,wid){
+ const f=c.finestre.find(x=>x.id===wid),w=WIN[wid];if(!f||!w)return;
+ lastFocus=document.activeElement;
+ const cur=S.w[wid]?{...S.w[wid]}:{g:null,a:null};
+ let built=false;
+ const draw=()=>{
+  /* lo schermo si costruisce una volta sola: cambiare giudizio non fa ripartire la clip */
+  if(!built){shIn.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 id="shT" style="margin:0">${esc(w.n)}</h3><button class="ghost" id="x" aria-label="Chiudi">Chiudi</button></div>
+   ${usScreen(f,w)}<div id="form"></div>`;
+   wireScreen(shIn);shIn.querySelector('#x').onclick=closeSheet;built=true}
+  const fm=shIn.querySelector('#form');
+  fm.innerHTML=`<p style="margin:14px 0 0"><b>Il reperto è:</b></p>
+  <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
+  ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
+  <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Salva giudizio</button>
+  ${S.w[wid]?'<button class="ghost" id="rm" style="width:100%;margin-top:8px">Rimuovi giudizio (torna "non valutata")</button>':''}`;
+  fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;draw()});
+  fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;fm.querySelector('#ok').disabled=false});
+  fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a};saveDraft();closeSheet();renderStudent()};
+  const rm=fm.querySelector('#rm');if(rm)rm.onclick=()=>{delete S.w[wid];saveDraft();closeSheet();renderStudent()};
+ };
+ sheet.hidden=false;draw();shIn.querySelector('#x').focus();
+}
+
+/* ================= DOCENTE ================= */
+/* link pubblico: quello salvato, altrimenti l'indirizzo attuale della pagina */
+const ARTIFACT_URL='https://claude.ai/artifact/F4EgFKQ6zZojUwWRBPbV7R';
+function baseURL(){const s=ls.get('base','');if(s)return s;if(/claudeusercontent\.com$|claude\.ai$/.test(location.hostname))return ARTIFACT_URL;return /^https?:/.test(location.protocol)?location.origin+location.pathname:''}
+const isLocal=()=>/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:';
+function scoreOf(c,r){
+ let s=0;for(const f of c.finestre){const a=r.w[f.id];if(!a)continue;if(a.g===f.giudizio){s+=SCORE.giudizio;if(f.giudizio==='alterato'&&a.a===f.alterazione)s+=SCORE.alterazione}}
+ if(r.d===c.diagnosi.corretta)s+=SCORE.diagnosi;if(r.c===c.decisione.corretta)s+=SCORE.decisione;return s;
+}
+const maxScore=c=>c.finestre.reduce((s,f)=>s+SCORE.giudizio+(f.giudizio==='alterato'?SCORE.alterazione:0),0)+SCORE.diagnosi+SCORE.decisione;
+function fake(c,n){
+ const rnd=a=>a[Math.floor(Math.random()*a.length)];
+ for(let i=0;i<n;i++){
+  const w={};
+  for(const f of c.finestre){if(Math.random()<.15)continue;const k=WIN[f.id].k;
+   const g=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
+   w[f.id]={g,a:g==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(ALT[k])):null}}
+  const pick=(q,p)=>Math.random()<p?q.corretta:Math.floor(Math.random()*q.opzioni.length);
+  store.submit(c.id,{t:Date.now(),id:Math.random()<.4?String(1000+Math.floor(Math.random()*9000)):null,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
+ }
+}
+function teacher(){
+ const cs=cases();if(!tCase||!getCase(tCase))tCase=ls.get('tcase',cs[0].id);
+ if(!getCase(tCase))tCase=cs[0].id;
+ renderTeacher();
+ poll=setInterval(()=>{const el=document.getElementById('cnt');if(el){const n=store.responses(tCase).length;if(+el.textContent!==n)renderTeacher()}},1500);
+}
+addEventListener('storage',e=>{if(location.hash==='#docente'&&e.key&&e.key.startsWith(K))renderTeacher()});
+function renderTeacher(){
+ const c=getCase(tCase),R=store.responses(c.id),closed=store.closed(c.id),rev=store.reveal(c.id),url=(baseURL()||'')+'#'+c.id;
+ app.innerHTML=`<div class="top"><h2 style="margin:0">Console docente</h2><div class="row"><a class="btn ghost" href="#crediti">Clip e licenze</a><a class="btn ghost" href="#">Home</a></div></div>
+ <div class="tabs" role="tablist">${cases().map(x=>`<button role="tab" aria-selected="${x.id===c.id}" data-c="${esc(x.id)}" class="${x.id===c.id?'sel':''}">${esc(x.titolo)}</button>`).join('')}</div>
+ <div class="tgrid">
+  <div class="card"><div class="qr" id="qr"></div>
+   <p class="url" style="margin-top:8px">${baseURL()?esc(url):'Imposta il link pubblico in "Impostazioni" per generare il QR.'}</p>
+   ${isLocal()&&!ls.get('base','')?'<p class="demo">Stai usando un indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico (vedi Impostazioni).</p>':''}
+   <div class="row" style="justify-content:space-between;margin-top:8px"><div><div class="big" id="cnt">${R.length}</div><span class="mu">risposte ricevute</span></div><span class="chip ${closed?'off':'on'}">${closed?'Caso chiuso':'Raccolta aperta'}</span></div>
+   <div class="row" style="margin-top:14px">
+    <button class="pri" id="close">${closed?'Riapri il caso':'Chiudi il caso'}</button>
+    ${closed?`<button id="rev">${rev?'Nascondi soluzione':'Mostra soluzione'}</button>`:''}
+   </div>
+   <div class="row" style="margin-top:10px"><button class="ghost" id="sim">Simula 25 risposte</button><button class="ghost" id="clr">Azzera</button></div>
+   <p class="demo" style="margin-top:10px">Prototipo: risposte salvate su questo browser. "Simula" genera partecipanti fittizi.</p>
+  </div>
+  <div class="card"><span class="chip">${esc(c.protocollo)}</span><h2 style="margin-top:8px">${esc(c.titolo)}</h2><p>${esc(c.scenario)}</p>
+   <div class="vit">${c.parametri.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+   <div class="vid" id="vid">${vidURL?`<video src="${vidURL}" controls></video>`:(c.video?`<video src="${esc(c.video)}" controls></video>`:'<div><b>Video introduttivo</b><br><span class="sm">Carica il video prodotto con Figma per proiettarlo da qui</span></div>')}</div>
+   <label class="btn ghost" style="margin-top:10px">Carica video (.mp4)<input type="file" id="vf" accept="video/*" hidden></label>
+  </div>
+ </div>
+ <section id="out" style="margin-top:16px"></section>
+ <details><summary>Impostazioni e configurazione del caso</summary>
+  <p class="sm mu" style="margin-top:10px">Link pubblico del simulatore (il QR punta a questo indirizzo + #id-caso). Lascia vuoto per usare l'indirizzo attuale della pagina.</p>
+  <div class="row"><input type="text" id="base" value="${esc(ls.get('base',''))}" placeholder="https://…" style="flex:1 1 260px"><button id="saveBase">Salva link</button></div>
+  <p class="sm mu" style="margin-top:14px">Configurazione dei casi in JSON: finestre, clip, risposte corrette, opzioni di diagnosi e decisione. Il docente la modifica senza toccare il codice.</p>
+  <textarea id="json" spellcheck="false">${esc(JSON.stringify(cases(),null,1))}</textarea>
+  <div class="row" style="margin-top:8px"><button id="apply">Applica</button><button class="ghost" id="reset">Ripristina esempi</button><button class="ghost" id="copy">Copia JSON</button><span id="jmsg" class="sm mu"></span></div>
+  <p class="sm mu">Clip reali (campo "clip"): ${Object.keys(LIB).join(', ')}. Segnaposto simulati: ${Object.keys(CLIPS).join(', ')}. In alternativa "video": "URL di una clip caricata". Finestre: ${Object.keys(WIN).join(', ')}.</p>
+ </details>`;
+ const qr=document.getElementById('qr');
+ if(baseURL()&&window.qrcode){try{const q=qrcode(0,'M');q.addData(url);q.make();qr.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){qr.innerHTML='<p>QR non disponibile</p>'}}
+ else qr.innerHTML=`<p>${baseURL()?'Libreria QR non caricata':'QR in attesa del link'}</p>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tCase=b.dataset.c;ls.set('tcase',tCase);renderTeacher()});
+ document.getElementById('close').onclick=()=>{store.setClosed(c.id,!closed);if(closed)store.setReveal(c.id,false);renderTeacher()};
+ const rv=document.getElementById('rev');if(rv)rv.onclick=()=>{store.setReveal(c.id,!rev);renderTeacher()};
+ document.getElementById('sim').onclick=()=>{fake(c,25);renderTeacher()};
+ document.getElementById('clr').onclick=e=>{if(e.currentTarget.dataset.s){store.clear(c.id);store.setClosed(c.id,false);store.setReveal(c.id,false);renderTeacher()}else{e.currentTarget.dataset.s=1;e.currentTarget.textContent='Conferma azzeramento'}};
+ document.getElementById('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);document.getElementById('vid').innerHTML=`<video src="${vidURL}" controls></video>`};
+ document.getElementById('saveBase').onclick=()=>{ls.set('base',document.getElementById('base').value.trim().replace(/#.*$/,''));renderTeacher()};
+ const jm=document.getElementById('jmsg');
+ document.getElementById('apply').onclick=()=>{try{const v=JSON.parse(document.getElementById('json').value);if(!Array.isArray(v)||!v.every(x=>x.id&&Array.isArray(x.finestre)&&x.diagnosi&&x.decisione))throw new Error('struttura non valida');const bad=v.flatMap(x=>x.finestre.filter(f=>!WIN[f.id]).map(f=>f.id));if(bad.length)throw new Error('finestre sconosciute: '+bad.join(', '));ls.set('cases',v);tCase=v[0].id;renderTeacher()}catch(e){jm.textContent='Errore: '+e.message}};
+ document.getElementById('reset').onclick=()=>{ls.del('cases');tCase=null;teacher()};
+ document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('json').value);jm.textContent='Copiato'}catch(e){jm.textContent='Copia non consentita: seleziona il testo manualmente'}};
+ renderResults(c,R,closed,rev);
+}
+function renderResults(c,R,closed,rev){
+ const out=document.getElementById('out');
+ if(!closed){out.innerHTML=`<div class="card"><h3>Risultati</h3><p class="mu" style="margin:0">I risultati aggregati compaiono quando chiudi il caso, così i partecipanti non vengono influenzati.</p></div>`;return}
+ const N=R.length||1;
+ const win=c.finestre.map(f=>{const w=WIN[f.id];
+  let n=0,a=0,v=0,ok=0;const alts={};
+  for(const r of R){const x=r.w[f.id];if(!x){v++;continue}if(x.g==='normale')n++;else{a++;if(x.a)alts[x.a]=(alts[x.a]||0)+1}
+   if(x.g===f.giudizio&&(f.giudizio==='normale'||x.a===f.alterazione))ok++}
+  const seg=(cnt,cl,l)=>cnt?`<span class="${cl}" style="width:${cnt*100/N}%" title="${l}">${pct(cnt,N)>=9?pct(cnt,N)+'%':''}</span>`:'';
+  const top=Object.entries(alts).sort((p,q)=>q[1]-p[1]).map(([k,m])=>`${esc(k)} ${pct(m,a)}%`).join(' · ');
+  return `<div class="wr"><h3>${esc(w.t)} · ${esc(w.n)}</h3><div class="bar">${seg(n,'bN','Normale')}${seg(a,'bA','Alterato')}${seg(v,'bV','Non valutata')}</div>
+  ${top?`<div class="alts">Tra chi ha risposto "alterato": ${top}</div>`:''}
+  ${rev?`<div class="ans">Atteso: ${f.giudizio==='normale'?'Normale':'Alterato · '+esc(f.alterazione)} — corretti ${pct(ok,R.length)}%</div>
+   <details style="margin-top:8px;padding:8px 10px;background:var(--pn)"><summary class="sm">Rivedi la clip</summary><div style="margin-top:8px" data-rv="${esc(f.id)}"></div></details>`:''}</div>`}).join('');
+ const hist=(q,key)=>q.opzioni.map((o,i)=>{const m=R.filter(r=>r[key]===i).length,good=rev&&i===q.corretta;
+  return `<div class="hb${good?' ok':''}"><span class="t">${good?'✓ ':''}${esc(o)}</span><b>${pct(m,R.length)}%</b><div class="tr"><i style="width:${pct(m,R.length)}%"></i></div></div>`}).join('')
+  +`<p class="sm mu">Senza risposta: ${pct(R.filter(r=>r[key]==null).length,R.length)}%</p>`;
+ const mx=maxScore(c);
+ const lb=R.filter(r=>r.id).map(r=>({id:r.id,s:scoreOf(c,r)})).sort((a,b)=>b.s-a.s).slice(0,10);
+ const avg=R.length?R.reduce((s,r)=>s+scoreOf(c,r),0)/R.length:0;
+ out.innerHTML=`<h2>Risultati aggregati · ${R.length} partecipanti</h2>
+ <div class="leg"><span><i class="bN"></i>Normale</span><span><i class="bA"></i>Alterato</span><span><i class="bV"></i>Non valutata</span></div>
+ <div class="tgrid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="res">${win}</div>
+ <div class="res"><div class="card"><h3>Diagnosi</h3>${hist(c.diagnosi,'d')}</div><div class="card"><h3>Decisione clinica</h3>${hist(c.decisione,'c')}</div></div></div>
+ ${rev?`<div class="tgrid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div class="card"><h2>Soluzione</h2><p>${esc(c.spiegazione)}</p><p><b>Diagnosi:</b> ${esc(c.diagnosi.opzioni[c.diagnosi.corretta])}<br><b>Decisione:</b> ${esc(c.decisione.opzioni[c.decisione.corretta])}</p>
+  <p class="sm mu">Punteggio medio ${avg.toFixed(1)} su ${mx}.</p><p class="sm mu">Fonti delle clip (esempi, non del paziente): ${caseSources(c).map(esc).join('; ')}</p></div>
+  <div class="card"><h3>Classifica (ID anonimi)</h3>${lb.length?`<table><thead><tr><th>#</th><th>ID</th><th>Punti</th></tr></thead><tbody>${lb.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.id)}</td><td>${r.s}/${mx}</td></tr>`).join('')}</tbody></table>`:'<p class="mu">Nessun partecipante ha scelto un ID.</p>'}</div></div>`:''}`;
+ /* clip caricate solo quando il docente apre "Rivedi la clip" */
+ out.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const box=d.querySelector('[data-rv]');if(d.open&&box&&!box.innerHTML){const f=c.finestre.find(x=>x.id===box.dataset.rv);box.innerHTML=usScreen(f,WIN[f.id],{controls:true});wireScreen(box)}}));
+}
+route();
+}
+</script>
+</body>
+</html>
