@@ -55,7 +55,7 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 @keyframes pzbr{0%,100%{transform:scale(1)}42%{transform:scale(1.024,1.016)}}
 @keyframes pzopen{0%,55%{transform:scaleY(1)}100%{transform:scaleY(0)}}
 @keyframes pzblink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
-@media(prefers-reduced-motion:reduce){.pz-br,.pz-lid,.pz-wake .pz-lid{animation:none}}.pb{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+/* respiro e palpebre restano attivi anche con "riduci movimento": fanno parte del quadro clinico (deciso con Paolo, 12/12/2026) */.pb{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .pb-scr{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
 .pb-scr .us .scr{aspect-ratio:16/10;max-height:34vh;width:100%;transition:opacity .12s}
 .pb-scr .us .ft{display:none}
