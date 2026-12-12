@@ -172,6 +172,14 @@ try {
   verifica('risposte inviate', await js('/Risposte inviate/.test(document.querySelector("#app").textContent)'));
   verifica('la risposta è registrata (su questo dispositivo)', await js('JSON.parse(localStorage.getItem("ecosim:v2:resp:caso-2")||"[]").length===1'));
 
+  /* --- 5. tutte le clip della libreria --- */
+  console.log('\n5. Clip della libreria (pagina crediti)');
+  await apri('#crediti'); await pausa(2500);
+  const clip = await js('Promise.all([...document.querySelectorAll("#app video,#app img")].map(m=>new Promise(r=>{const nome=(m.currentSrc||m.src).split("/").pop();if(m.tagName==="IMG"){if(m.complete)return r([nome,m.naturalWidth>0]);m.onload=()=>r([nome,true]);m.onerror=()=>r([nome,false]);return}if(m.readyState>=2)return r([nome,true]);m.onloadeddata=()=>r([nome,true]);m.onerror=()=>r([nome,false]);m.load();setTimeout(()=>r([nome,m.readyState>=2]),8000)})))');
+  const rotte = clip.filter((c) => !c[1]).map((c) => c[0]);
+  verifica('tutte le clip si caricano', clip.length > 0 && !rotte.length, clip.length + ' clip' + (rotte.length ? ', non caricate: ' + rotte.join(', ') : ''));
+  verifica('nessuna clip WebM o GIF rimasta', !clip.some((c) => /\.(webm|gif)$/i.test(c[0])), clip.filter((c) => /\.mp4$/i.test(c[0])).length + ' in MP4');
+  verifica('nessun avviso "non si apre"', await js('!document.querySelector(".us .err")'));
   console.log('\nErrori JavaScript durante la prova: ' + (errori.length ? '\n  ' + errori.join('\n  ') : 'nessuno'));
   if (errori.length) falliti++;
 } catch (e) {

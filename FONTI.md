@@ -8,27 +8,29 @@ Le clip sono copiate dal progetto ALS_IRC (`../ALS_IRC/programma/assets/esami/ec
 - Nessuna clip è del paziente dei casi: sono esempi didattici. Reperti da validare con la docente.
 - Le clip sono state guardate nel progetto ALS_IRC: nessun dato identificativo di pazienti (alcune riportano loghi, data dell'esame, ringraziamenti dell'autore).
 
+**Modifica dichiarata (12/12/2026)**: tutte le clip in movimento (in origine WebM o GIF) sono state convertite in MP4 H.264 con ffmpeg 9.1 (`-an -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 25 -preset slow -movflags +faststart`; lati resi pari), senza tagli né ritocchi al contenuto, perché si aprano anche su iPhone. Le versioni convertite restano sotto la stessa licenza dell'originale. Gli originali sono in `../ALS_IRC/programma/assets/esami/eco/`. Le immagini fisse JPG non sono state toccate.
+
 | codice (campo `clip`) | file | reperto | autore | licenza | pagina di origine |
 |---|---|---|---|---|---|
-| polmone-sliding | polmone_normale_scivolamento.gif | Sliding pleurico presente | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Lung Slide») |
+| polmone-sliding | polmone_normale_scivolamento.mp4 | Sliding pleurico presente | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Lung Slide») |
 | polmone-mmode-normale | polmone_m-mode_riva-del-mare.jpg | M-mode, riva del mare (fissa) | Tinss | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sea_shore_sign_on_a_lung_ultrasound.jpg |
-| polmone-linee-b | polmone_linee-b_edema-polmonare.webm | Linee B multiple (edema) | Ben Smith (Ultrasound of the Week) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_48_-_Ultrasound_of_the_Week_3.webm |
-| polmone-pnx | polmone_pnx.webm | Sliding assente (PNX) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_6_-_Ultrasound_of_the_Week_1.webm |
-| polmone-consolidamento | polmone_polmonite.webm | Consolidamento (polmonite) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_34_-_Ultrasound_of_the_Week_1.webm |
-| polmone-versamento | polmone_versamento-pleurico_dietro-il-cuore.webm | Versamento pleurico | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_23_-_Ultrasound_of_the_Week_1.webm |
-| qsd-normale | fast_morison_normale.webm | Morison senza liquido | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_18_-_Ultrasound_of_the_Week_1.webm |
+| polmone-linee-b | polmone_linee-b_edema-polmonare.mp4 | Linee B multiple (edema) | Ben Smith (Ultrasound of the Week) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_48_-_Ultrasound_of_the_Week_3.webm |
+| polmone-pnx | polmone_pnx.mp4 | Sliding assente (PNX) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_6_-_Ultrasound_of_the_Week_1.webm |
+| polmone-consolidamento | polmone_polmonite.mp4 | Consolidamento (polmonite) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_34_-_Ultrasound_of_the_Week_1.webm |
+| polmone-versamento | polmone_versamento-pleurico_dietro-il-cuore.mp4 | Versamento pleurico | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_23_-_Ultrasound_of_the_Week_1.webm |
+| qsd-normale | fast_morison_normale.mp4 | Morison senza liquido | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_18_-_Ultrasound_of_the_Week_1.webm |
 | qsd-liquido | fast_morison_liquido-libero.jpg | Morison con liquido libero (fissa) | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_9_-_Ultrasound_of_the_Week_2.jpg |
 | qss-normale | fast_perisplenico_normale.jpg | Spleno-renale normale (fissa, scritta «SPLEEN») | Ptrump16 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Abdominal_Ultrasound_Full_Exam_55.jpg |
-| qss-liquido | fast_perisplenico_liquido-libero.webm | Spleno-renale con liquido libero | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_46_-_Ultrasound_of_the_Week_3.webm |
-| pelvi-normale | fast_pelvi_normale_senza-scritta.webm | Pelvi senza liquido (MODIFICATA: coperta la scritta «Left», GIF→WebM) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Normal FAST - Pelvis - Transverse») |
-| pelvi-liquido | fast_pelvi_liquido-libero.gif | Pelvi con liquido libero | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Positive FAST - Pelvis Transverse») |
-| cuore-normale | cuore_normale_sottocostale.webm | Sottocostale normale | I.A.C. van der Bilt, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Subcostal_normal_(CardioNetworks_ECHOpedia).webm |
-| cuore-versamento | cuore_versamento-pericardico_sottocostale.webm | Versamento pericardico | CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pericardial_effusion_E00675_(CardioNetworks_ECHOpedia).webm |
-| cuore-tamponamento | cuore_tamponamento_echopedia.webm | Tamponamento | AMC Echolab, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tamponade_E00167_(CardioNetworks_ECHOpedia).webm |
-| cuore-ipercinetico | cuore_ipercinetico.gif | Cuore ipercinetico (PLAX) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Hyperdynamic State (Long)») |
-| vci-normale | vci_normale_variabilita-respiratoria.gif | VCI normale | Tinss | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Inferior_vena_cava_ultrasound.gif |
-| vci-collassata | vci_collassa_ipovolemia.webm | VCI collassabile (ipovolemia) | Gillman L, Ball C, Panebianco N, Al-Kadi A, Kirkpatrick A | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S8.ogv |
-| vci-dilatata | vci_dilatata_non-collassa_tamponamento.webm | VCI dilatata (tamponamento) | Ben Smith | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:UltrasoundCardiacTamponade.webm |
+| qss-liquido | fast_perisplenico_liquido-libero.mp4 | Spleno-renale con liquido libero | Ben Smith | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UOTW_46_-_Ultrasound_of_the_Week_3.webm |
+| pelvi-normale | fast_pelvi_normale_senza-scritta.mp4 | Pelvi senza liquido (MODIFICATA: coperta la scritta «Left», GIF→WebM) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Normal FAST - Pelvis - Transverse») |
+| pelvi-liquido | fast_pelvi_liquido-libero.mp4 | Pelvi con liquido libero | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Positive FAST - Pelvis Transverse») |
+| cuore-normale | cuore_normale_sottocostale.mp4 | Sottocostale normale | I.A.C. van der Bilt, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Subcostal_normal_(CardioNetworks_ECHOpedia).webm |
+| cuore-versamento | cuore_versamento-pericardico_sottocostale.mp4 | Versamento pericardico | CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Pericardial_effusion_E00675_(CardioNetworks_ECHOpedia).webm |
+| cuore-tamponamento | cuore_tamponamento_echopedia.mp4 | Tamponamento | AMC Echolab, CardioNetworks ECHOpedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Tamponade_E00167_(CardioNetworks_ECHOpedia).webm |
+| cuore-ipercinetico | cuore_ipercinetico.mp4 | Cuore ipercinetico (PLAX) | The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com («Hyperdynamic State (Long)») |
+| vci-normale | vci_normale_variabilita-respiratoria.mp4 | VCI normale | Tinss | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Inferior_vena_cava_ultrasound.gif |
+| vci-collassata | vci_collassa_ipovolemia.mp4 | VCI collassabile (ipovolemia) | Gillman L, Ball C, Panebianco N, Al-Kadi A, Kirkpatrick A | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S8.ogv |
+| vci-dilatata | vci_dilatata_non-collassa_tamponamento.mp4 | VCI dilatata (tamponamento) | Ben Smith | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:UltrasoundCardiacTamponade.webm |
 
 ## Candidati già verificati in ALS_IRC, non ancora copiati qui (utili per i casi)
 - FAST positiva Morison **in movimento** (oggi abbiamo solo un'immagine fissa): Gillman et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S1.ogv
