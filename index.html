@@ -455,7 +455,7 @@ function renderStudent(){
  if(S.step==='intro'){
   app.innerHTML=`${header(c)}<h1>${esc(c.titolo)}</h1><p>${esc(c.scenario)}</p>${vit}
   <div class="card"><h3>Come funziona</h3><p class="mu sm">Tocca le finestre ecografiche sul paziente, guarda la clip e indica se è normale o alterata. Le finestre che non apri risultano "non valutate". Alla fine scegli diagnosi e decisione clinica. Non vedrai la soluzione: il docente la discuterà in aula.</p>
-  <label class="row" style="margin:8px 0;cursor:pointer"><input type="checkbox" id="useId" ${S.useId?'checked':''} style="width:22px;height:22px;accent-color:var(--ac)"> Voglio comparire in classifica con un ID anonimo</label>
+  <label class="row" style="margin:8px 0;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="useId" ${S.useId?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--ac)"> Voglio comparire in classifica con un ID anonimo</label>
   <div id="idBox" ${S.useId?'':'hidden'}><input type="text" id="anon" maxlength="12" placeholder="Es. 2741 o Eco-Volpe" value="${esc(S.anon)}" autocomplete="off"><p class="mu sm" style="margin-top:6px">Scegli un numero o un nickname che conosci solo tu. Non inserire nome o cognome.</p></div>
   <button class="pri" id="go" style="width:100%;margin-top:8px">Inizia l'esame</button></div>`;
   const u=document.getElementById('useId');u.onchange=()=>{S.useId=u.checked;document.getElementById('idBox').hidden=!u.checked};
