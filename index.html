@@ -333,7 +333,7 @@ const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
    "paziente": uomo | donna | uomo2 (vedi PAZ). I parametri FC, PA, FR, SpO₂ e T alimentano il monitor. */
 const DEFAULT_CASES=[
 {id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare',paziente:'donna',
- video:'video/caso-1.mp4',
+ video:'video/caso-1.mp4?v=3',
  scenario:'Donna, 82 anni, portata in PS per dispnea ingravescente da 2 giorni e ortopnea. Anamnesi: cardiopatia ischemica, ipertensione arteriosa. Crepitii bibasali, edemi declivi.',
  parametri:[['FC','112 bpm'],['PA','168/95'],['FR','32/min'],['SpO₂','86% aa'],['T','36,8 °C']],
  finestre:[
@@ -349,7 +349,7 @@ const DEFAULT_CASES=[
  decisione:{opzioni:['Ossigeno e rivalutazione','Nitrati, diuretico e CPAP','Drenaggio toracico','Broncodilatatori e steroide','Angio-TC prima di ogni terapia'],corretta:1},
  spiegazione:'Pattern B bilaterale diffuso con sliding conservato e versamento pleurico bibasale in paziente ipertesa e ortopnoica: quadro compatibile con edema polmonare cardiogeno.'},
 {id:'caso-2',titolo:'Trauma addominale chiuso',protocollo:'eFAST',paziente:'uomo',
- video:'video/caso-2.mp4',
+ video:'video/caso-2.mp4?v=3',
  scenario:'Motociclista, 56 anni, caduta ad alta velocità. Dolore in ipocondrio destro, cute pallida e sudata. GCS 14.',
  parametri:[['FC','128 bpm'],['PA','82/50'],['FR','26/min'],['SpO₂','95%'],['T','35,9 °C'],['GCS','14']],
  finestre:[
@@ -365,7 +365,7 @@ const DEFAULT_CASES=[
  decisione:{opzioni:['TC total body prima di decidere','Attivazione sala operatoria / controllo emorragico','Osservazione e FAST seriate','Pericardiocentesi'],corretta:1},
  spiegazione:'eFAST positiva per liquido libero (Morison e pelvi) in paziente instabile, basi polmonari libere: indicazione a controllo emorragico immediato.'},
 {id:'caso-3',titolo:'Trauma toracico e ipotensione',protocollo:'eFAST',paziente:'uomo2',
- video:'video/caso-3.mp4',
+ video:'video/caso-3.mp4?v=3',
  scenario:'Uomo, 45 anni, investito da un\'auto. Dolore toracico sinistro, dispnea crescente, turgore giugulare.',
  parametri:[['FC','135 bpm'],['PA','78/45'],['FR','34/min'],['SpO₂','84%'],['T','36,2 °C'],['GCS','15']],
  finestre:[
