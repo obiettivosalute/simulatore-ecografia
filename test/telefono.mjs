@@ -214,10 +214,43 @@ try {
   await tocca('#sheet #x'); await tocca('#dxb');
   verifica('«Indica la diagnosi» mostra la diagnosi corretta', await js('!!document.querySelector("#dx .hb.ok")'));
   await foto('5-analisi-diagnosi');
+  await apri('#anteprima-caso-3');
+  verifica('anteprima del telefono: la pagina del partecipante compare nella cornice', await aspetta('(()=>{const f=document.querySelector("#antF");try{return !!f&&/non è ancora aperto|Partecipa al game|sala d.attesa/.test(f.contentDocument.querySelector("#app").textContent)&&!!f.contentDocument.querySelector("#demoStart")}catch(e){return false}})()', 8000));
+  await js('document.querySelector("#antF").contentDocument.querySelector("#demoStart").click()');
+  verifica('  dall\'anteprima si avvia il game di prova senza toccare il database', await aspetta('!!document.querySelector("#antF").contentDocument.querySelector("#acc")', 6000));
+  await foto('5-anteprima');
   await apri('#storico');
   verifica('il game concluso è nello storico', await aspetta('document.querySelectorAll("tbody tr").length===1'), await js('(document.querySelector("tbody tr")||{}).innerText||""'));
   await foto('5-storico');
   await schermo(W, H, true);
+
+  /* --- 5b. le pagine del docente viste dal telefono --- */
+  console.log('\n5b. Docente dal telefono');
+  const stretto = async (nome) => verifica(nome + ': niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'), await js('document.documentElement.scrollWidth+" px su "+innerWidth'));
+  await apri('#presenta-caso-2');
+  await aspetta('!!document.querySelector(".mon canvas")&&!!document.querySelector("#start")'); await pausa(800);
+  await stretto('pagina del caso'); await foto('5b-caso-alto');
+  await centro('.bar2'); await foto('5b-caso-comandi');
+  await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await pausa(300);
+  await stretto('pagina del caso a game in corso'); await centro('.bar2'); await foto('5b-caso-in-corso');
+  await tocca('#end'); await tocca('#end');
+  verifica('dal telefono si arriva all\'analisi di gruppo', await aspetta('location.hash.startsWith("#analisi-")&&document.querySelectorAll(".ap").length>0'));
+  await stretto('analisi di gruppo'); await foto('5b-analisi-alto');
+  await centro('.manq'); await foto('5b-analisi-paziente');
+  await apri('#storico'); await aspetta('document.querySelectorAll("tbody tr").length>=1');
+  await stretto('storico'); await foto('5b-storico');
+  await apri('#anteprima'); await pausa(600); await stretto('anteprima'); await foto('5b-anteprima');
+  await apri('#docente'); await stretto('strumenti');
+  await apri('#anteprima-caso-1');
+  verifica('anteprima dal telefono: pulsante per aprire la prova a tutto schermo', await js('(()=>{const a=document.querySelector("a.ant-m");return !!a&&a.getBoundingClientRect().width>0&&/prova=1#caso-1$/.test(a.href)&&getComputedStyle(document.querySelector(".phone")).display==="none"})()'));
+  await apri('?prova=1#caso-1');
+  verifica('prova a tutto schermo: pagina dello studente con la barra «Prova del docente»', await aspetta('!!document.querySelector(".prv")&&!!document.querySelector("#demoStart")'));
+  await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+  verifica('  nella prova si entra nell\'esame', await aspetta('!!document.querySelector("#exSvg #probe")'));
+  await foto('5b-prova-esame');
+  await tocca('#prvR');
+  verifica('  «Ricomincia» riporta all\'inizio', await aspetta('/non è ancora aperto/.test(document.querySelector("#app").textContent)'));
+  verifica('  «Esci» torna all\'anteprima del sito', await js('/#anteprima$/.test(document.querySelector("#prvX").href)&&!/locale=1/.test(document.querySelector("#prvX").href)'));
 
   /* --- 6. tutte le clip della libreria --- */
   console.log('\n6. Clip della libreria (pagina crediti)');
@@ -233,6 +266,10 @@ try {
     await apri('', true); await pulisci();
     await apri('#presenta-caso-1', true);
     verifica('la pagina del caso chiede l\'accesso del docente', await js('!!document.querySelector("#lg #lgP")'));
+    await apri('#crediti', true);
+    verifica('clip e licenze: solo per i docenti', await js('!!document.querySelector("#lg #lgP")'));
+    await apri('#anteprima', true);
+    verifica('anteprima del telefono: solo per i docenti', await js('!!document.querySelector("#lg #lgP")'));
     await apri('#caso-1', true);
     const ok = await aspetta('/non è ancora aperto|Partecipa al game|Game concluso|sala d.attesa/.test(document.querySelector("#app").textContent)', 8000);
     verifica('il telefono legge lo stato del game dal database', ok, (await js('document.querySelector("#app").innerText')).slice(0, 80).replace(/\n/g, ' '));
