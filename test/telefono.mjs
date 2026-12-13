@@ -244,6 +244,11 @@ try {
   await js('document.querySelector("#antF").contentDocument.querySelector("#demoStart").click()');
   verifica('  dall\'anteprima si avvia il game di prova senza toccare il database', await aspetta('!!document.querySelector("#antF").contentDocument.querySelector("#acc")', 6000));
   await foto('5-anteprima');
+  await apri('#presenta-caso-1');
+  await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
+  verifica('pagina del caso: «Indietro» e schermo intero in alto', await js('!!document.querySelector(".pv-h .pBack")&&!!document.querySelector(".pv-h .pFs")'));
+  verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
+  await foto('5-caso1-video');
   await apri('#storico');
   verifica('il game concluso è nello storico', await aspetta('document.querySelectorAll("tbody tr").length===1'), await js('(document.querySelector("tbody tr")||{}).innerText||""'));
   await foto('5-storico');
