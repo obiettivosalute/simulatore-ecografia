@@ -3,136 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulatore ecografico FAST</title>
-<meta name="claude:search" content="Prototipo di simulatore ecografico interattivo per un corso in aula: il partecipante apre un caso clinico dal QR code, tocca le finestre FAST, eFAST o polmonari su un manichino 2D, guarda clip reali in loop (archivi a licenza libera, con autore e licenza a schermo) e giudica normale o alterato, poi sceglie diagnosi e decisione clinica. Una console docente per il proiettore mostra QR, conteggio delle risposte, chiusura del caso, risultati aggregati anonimi, classifica facoltativa e soluzione.">
+<title>Game simulator ecografico · Ecografia in Emergenza-Urgenza</title>
+<meta name="claude:search" content="Game simulator ecografico per il convegno Ecografia in Emergenza-Urgenza (Fondazione Poliambulanza, Brescia, 29-30 gennaio 2027): il docente presenta il caso al proiettore con video, monitor multiparametrico e QR code; i partecipanti dal telefono muovono una sonda sul paziente 2D, trovano i punti di repere FAST, eFAST e polmonari, giudicano clip reali, scelgono diagnosi e decisione. Alla chiusura: analisi di gruppo, percentuali per punto, classifica anonima e storico dei game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1416;--pn:#182125;--pn2:#212c31;--ln:#2e3b41;--ink:#eef2f3;--mu:#9fb0b6;--ac:#ff6b3d;--ok:#5ec4b6;--nv:#4a5960;--no:#8fa3c8}
+/* Colori e stile ripresi dal reel dell'evento: blu notte, bianco, rosso; cerchi concentrici come onde ecografiche */
+:root{color-scheme:dark;--bg:#060b1f;--pn:#0e1736;--pn2:#18234a;--ln:#2b3968;--ink:#f4f6fb;--mu:#a5b0d0;--ac:#d92b3a;--ac2:#ff6474;--ok:#35c98a;--bad:#ff4d5a;--warn:#f2b441;--no:#8fa3d8;--nv:#4a5578}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.1;margin:0 0 .4em}
-h1{font-size:clamp(28px,5vw,44px);font-weight:800}
-h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(1200px 700px at 85% -10%,rgba(40,64,150,.35),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(217,43,58,.10),transparent 60%);background-attachment:fixed}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800}
+h2{font-size:clamp(21px,3vw,30px);font-weight:800}
 h3{font-size:18px;font-weight:700}
 p{margin:0 0 .8em}
-a{color:var(--ok)}
-main{max-width:1240px;margin:0 auto;padding:16px}
+a{color:var(--ac2)}
+main{max-width:1320px;margin:0 auto;padding:16px}
 button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--pn2);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--ac);outline-offset:2px}
-.pri{background:var(--ac);color:#1a0d07}
+button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:2px}
+.pri{background:var(--ac);color:#fff}
 .ghost{background:transparent;border:1px solid var(--ln)}
 button:disabled{opacity:.4;cursor:default}
 input[type=text],input[type=email],input[type=password],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
 textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260px}
-.card{background:var(--pn);border-radius:16px;padding:18px}
+.card{background:var(--pn);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px}
 .mu{color:var(--mu)}.sm{font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .demo{font-size:13px;color:var(--mu);border-left:3px solid var(--ac);padding-left:10px}
 .chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pn2)}
-.chip.on{background:var(--ok);color:#06201c}.chip.off{background:var(--ac);color:#1a0d07}
-/* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:20px 0}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
-.steps div{background:var(--pn);border-radius:12px;padding:12px;font-size:14px}
-.steps b{display:block;color:var(--ac);font-size:22px}
-.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px}
-.cases a{display:block;background:var(--pn);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;border:1px solid transparent}
-.cases a:hover{border-color:var(--ac)}
-/* student */
+.pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:99px;background:var(--ac);color:#fff}
+.pill.w{background:#fff;color:#0b1230;letter-spacing:0;text-transform:none;font-size:14px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2)}
+.logo{height:44px;width:auto;display:block;filter:brightness(0) invert(1)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 12px}
-.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}
-.vit div{background:var(--pn2);border-radius:10px;padding:8px 10px}
-.vit small{display:block;color:var(--mu);font-size:13px}.vit b{font-size:18px}
-.exam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.manq{background:radial-gradient(circle at 50% 40%,#22323a,#121a1d 70%);border-radius:16px;padding:8px}
-.manq svg{display:block;width:100%;max-height:72vh}
+.ia{font-size:11px;color:var(--mu);opacity:.8}
+/* cerchi concentrici (onde) */
+.rings{position:relative;overflow:hidden}
+.rings::before{content:"";position:absolute;right:-180px;top:-180px;width:560px;height:560px;border-radius:50%;pointer-events:none;
+ background:repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1.5px,transparent 1.5px 34px);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%)}
+/* ---------- home ---------- */
+.hm{position:relative;border-radius:22px;overflow:hidden;min-height:min(60vh,560px);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,3vw,36px);
+ background:linear-gradient(90deg,rgba(6,11,31,.96) 0,rgba(6,11,31,.78) 46%,rgba(6,11,31,.15) 100%),url(img/sfondo-sonda.jpg) right center/cover no-repeat,#0b1230}
+.hm h1{font-size:clamp(34px,6vw,72px);margin:10px 0 6px;text-transform:uppercase;letter-spacing:-.02em}
+.hm h1 em{font-style:normal;color:var(--ac2)}
+.hm .sub{font-size:clamp(17px,2vw,24px);max-width:22em;margin:0 0 14px}
+.hm .rule{width:64px;height:4px;background:var(--ac);border-radius:2px;margin:10px 0 14px}
+.gs{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:26px 0 12px}
+.gs h2{font-size:clamp(24px,3.4vw,40px);margin:4px 0 0}
+.cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cc a{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(180deg,#111c44,#0c1433);border:1px solid rgba(255,255,255,.08);border-left:4px solid var(--ac);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .15s,border-color .15s}
+.cc a:hover{transform:translateY(-3px);border-color:var(--ac2)}
+.cc .nn{font-size:44px;font-weight:800;color:var(--ac2);line-height:1}
+.cc .face{width:86px;height:86px;border-radius:50%;background-size:330px auto;background-position:50% 4%;border:2px solid rgba(255,255,255,.25);flex:none}
+.cc small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.cc b{display:block;font-size:20px;line-height:1.2;margin:2px 0 4px}
+.cc .go{font-size:14px;font-weight:700;color:var(--ac2)}
+.band{margin-top:18px;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--pn);border:1px solid rgba(255,255,255,.06)}
+.band .im{min-height:230px;background:linear-gradient(90deg,transparent 60%,var(--pn)),url(img/sfondo-equipe.jpg) center/cover}
+.band .tx{padding:20px 22px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.steps li{display:flex;gap:10px;align-items:baseline}.steps b{color:var(--ac2);font-size:18px;font-weight:800}
+.foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-top:18px;font-size:14px;color:var(--mu)}
+.foot a{color:var(--mu)}
+/* ---------- paziente ---------- */
+.manq{background:radial-gradient(circle at 50% 40%,#1b2a5c,#0a1130 72%);border-radius:16px;padding:8px;border:1px solid rgba(255,255,255,.06)}
+.manq svg{display:block;width:100%;max-height:74vh}
 .manq svg.pz{border-radius:10px}
-.pz-lat{font:800 20px Figtree,sans-serif;fill:#cfe0e6;text-anchor:middle;paint-order:stroke;stroke:#0d1518;stroke-width:4px}
+.pz-lat{font:800 20px Inter,sans-serif;fill:#dfe7ff;text-anchor:middle;paint-order:stroke;stroke:#0a1130;stroke-width:4px}
 .pz-br{transform-origin:434px 430px;animation:pzbr var(--br,3.75s) ease-in-out infinite}
 .pz-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:pzblink 6s 2.4s infinite}
 .pz-wake .pz-lid{animation:pzopen 2.4s ease-out both,pzblink 6s 2.4s infinite}
 @keyframes pzbr{0%,100%{transform:scale(1)}42%{transform:scale(1.024,1.016)}}
 @keyframes pzopen{0%,55%{transform:scaleY(1)}100%{transform:scaleY(0)}}
 @keyframes pzblink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
-/* respiro e palpebre restano attivi anche con "riduci movimento": fanno parte del quadro clinico (deciso con Paolo, 12/12/2026) */.pb{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.pb-scr{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:4px}
-.pb-scr .us .scr{aspect-ratio:16/10;max-height:34vh;width:100%;transition:opacity .12s}
-.pb-scr .us .ft{display:none}
-.pb-hint{color:#7f9a95;font:600 13px/1.4 ui-monospace,Menlo,monospace;text-align:center;padding:0 24px;margin:0}
-.manq svg.pb-svg{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;max-height:none}.pb-svg.drag{cursor:grabbing}
-.pb-z{opacity:0;pointer-events:none;transition:opacity .25s}.pb-z.seen{opacity:.75}.pb-z.on{opacity:1}
-.pb-z circle{fill:rgba(255,107,61,.16);stroke:var(--ac);stroke-width:2.5;stroke-dasharray:6 5}
-.pb-z.done circle{fill:rgba(60,200,170,.3);stroke:var(--ok);stroke-dasharray:none}
-.pb-z text{font:800 14px Figtree,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
-#pbProbe{pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
-.pb-body{fill:#eef2f3;stroke:#4d5b61;stroke-width:1.6}.pb-foot{fill:#2b363b}.pb-mark{fill:var(--ac)}
-.pb-cable{fill:none;stroke:#39454a;stroke-width:5;stroke-linecap:round}
-.pb-gel{fill:rgba(160,220,255,.28)}
-.pb-credit{font-size:12px;line-height:1.35;margin:4px 0 0}.pb-credit a{color:inherit}
-.pb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pb-chips span{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--pn2);color:var(--mu)}
-.pb-chips span.seen{color:var(--ac)}.pb-chips span.done{color:var(--ok);font-weight:700}
-@media(min-width:821px){.pb{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.pb-man{grid-column:1;grid-row:1/span 2}.pb-scr{grid-column:2;position:static}.pb-scr .us .scr{max-height:44vh}.pb-side{grid-column:2}}
-.hs{cursor:pointer}
-.hs circle.r{fill:rgba(255,107,61,.28);stroke:var(--ac);stroke-width:3.5}
-.hs.done circle.r{fill:var(--ok);stroke:#bff0e8}
-.hs text{font:800 17px Figtree,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.hs.done text{fill:#06201c}
-.hs circle.p{fill:none;stroke:var(--ac);stroke-width:3;animation:pu 1.8s ease-out infinite;transform-origin:center;transform-box:fill-box}
-.hs.done circle.p{display:none}
-.hs:focus{outline:none}.hs:focus-visible circle.r{stroke:#fff;stroke-width:5}
-@keyframes pu{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
-.wl{display:grid;gap:8px}
-.wl button{justify-content:space-between;text-align:left;width:100%;font-weight:500}
-.wl button span:last-child{font-size:13px;color:var(--mu);flex:none}
-.wl button.done span:last-child{color:var(--ok);font-weight:700}
-.prog{height:8px;background:var(--pn2);border-radius:9px;overflow:hidden;margin:8px 0 14px}
-.prog i{display:block;height:100%;background:var(--ok)}
+/* respiro e palpebre restano attivi anche con "riduci movimento": fanno parte del quadro clinico (deciso con Paolo, 12/12/2026) */
+/* ---------- esame con la sonda (studente) ---------- */
+.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.manq svg.ex{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;max-height:none}.ex.drag{cursor:grabbing}
+.pt{opacity:0;pointer-events:none;transition:opacity .25s}
+.pt.seen,.pt.done{opacity:1}
+.pt circle{fill:rgba(255,77,90,.32);stroke:var(--bad);stroke-width:3.5}
+.pt.done circle{fill:rgba(53,201,138,.5);stroke:#c9ffe6}
+.pt text{font:800 14px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px}
+#probe{pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.pb-body{fill:#f2f5fb;stroke:#56628a;stroke-width:1.6}.pb-foot{fill:#27325c}.pb-mark{fill:var(--ac)}
+.pb-cable{fill:none;stroke:#39466f;stroke-width:5;stroke-linecap:round}
+.pb-gel{fill:rgba(160,220,255,.3)}
+#probe.hit .pb-gel{fill:rgba(255,255,255,.75)}
+.cnt{font-size:13px;color:var(--mu);margin:8px 2px 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.cnt b{color:var(--ink)}.cnt .g b{color:var(--ok)}.cnt .r b{color:var(--ac2)}
+@media(min-width:821px){.exam{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}}
 .opts{display:grid;gap:8px;margin:8px 0 18px}
 .opts label{display:flex;gap:10px;align-items:center;background:var(--pn2);border-radius:10px;padding:12px;min-height:44px;cursor:pointer;border:2px solid transparent}
-.opts label:has(input:checked){border-color:var(--ac)}
+.opts label:has(input:checked){border-color:var(--ac2)}
 .opts input{width:20px;height:20px;accent-color:var(--ac);flex:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.seg button.sel{background:var(--ac);color:#1a0d07}
-/* sheet */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.seg button.sel{background:var(--ac);color:#fff}
+.cons{display:flex;gap:12px;align-items:flex-start;background:var(--pn2);border-radius:12px;padding:14px;cursor:pointer;border:2px solid transparent;margin:12px 0}
+.cons:has(input:checked){border-color:var(--ok)}
+.cons input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin-top:2px}
+.idbig{font-size:44px;font-weight:800;letter-spacing:.04em;margin:6px 0}
+.wait{width:74px;height:74px;border-radius:50%;margin:8px auto 16px;border:3px solid var(--ac);position:relative}
+.wait::before,.wait::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--ac);animation:pu 2s ease-out infinite}
+.wait::after{animation-delay:1s}
+@keyframes pu{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+/* risultati sul paziente */
+.rp{cursor:pointer}.rp:focus{outline:none}.rp:focus-visible circle{stroke:#fff;stroke-width:5}
+.rp circle{stroke-width:3.5}
+.rp.ok circle{fill:rgba(53,201,138,.85);stroke:#d8ffee}.rp.ko circle{fill:rgba(240,52,68,.85);stroke:#ffd9dd}
+.rp text{font:800 20px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.rp text.pc{font-size:13px;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:3.5px}
+.ap{cursor:pointer}.ap:focus{outline:none}.ap:focus-visible circle{stroke:#fff;stroke-width:5}
+.ap circle{stroke:#fff;stroke-width:2.5}
+.ap.hi circle{fill:#1f9c69}.ap.mid circle{fill:#b9820f}.ap.lo circle{fill:#c92b3a}
+.ap.rev circle{stroke:#ffe27a;stroke-width:4.5}
+.ap text{font:800 14px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ap text.lb{font-size:11px;paint-order:stroke;stroke:rgba(0,0,0,.75);stroke-width:3.5px}
+.lbrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ln);align-items:center}
+.lbrow.me{background:rgba(217,43,58,.22);border-radius:8px;font-weight:800;border-bottom-color:transparent}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat div{background:var(--pn2);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:34px;font-weight:800;line-height:1.1}.stat small{color:var(--mu);font-size:13px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}
+.vit div{background:var(--pn2);border-radius:10px;padding:8px 10px}
+.vit small{display:block;color:var(--mu);font-size:13px}.vit b{font-size:18px}
+/* ---------- finestra a comparsa ---------- */
+.sheet{position:fixed;inset:0;background:rgba(2,5,16,.78);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 .sheet[hidden]{display:none}
-.sheet .in{background:var(--pn);width:min(600px,100%);max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 20px}
+.sheet .in{background:var(--pn);width:min(600px,100%);max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 20px;border:1px solid rgba(255,255,255,.08)}
+.sheet .in.wide{width:min(980px,100%)}
 @media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:18px}}
-/* schermo da ecografo */
-.us{background:#07090a;border:2px solid #2a3338;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
-.us .hd{display:flex;justify-content:space-between;gap:8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#8fd4c8;background:#0d1214;padding:6px 10px;border-bottom:1px solid #1c2428;letter-spacing:.02em}
-.us .hd b{color:#e8f0ee;font-weight:700}
+/* ---------- schermo da ecografo ---------- */
+.us{background:#05070c;border:2px solid #2a3558;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
+.us .hd{display:flex;justify-content:space-between;gap:8px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#8fc4ff;background:#0a1024;padding:6px 10px;border-bottom:1px solid #1a2444;letter-spacing:.02em}
+.us .hd b{color:#eef2ff;font-weight:700}
 .us .scr{position:relative;background:#000;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.wide .us .scr{aspect-ratio:16/9;max-height:56vh;width:100%}
 .us .scr img,.us .scr video,.us .scr canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}
-.us .dp{position:absolute;right:6px;top:8%;bottom:8%;width:14px;display:flex;flex-direction:column;justify-content:space-between;font:600 9px ui-monospace,monospace;color:#7f9a95;pointer-events:none;text-align:right}
-.us .dp i{display:block;height:1px;background:#7f9a95;width:6px;margin-left:auto}
-.us .rec{position:absolute;left:8px;top:6px;font:700 10px ui-monospace,monospace;color:#ff8a65;pointer-events:none}
+.us .rec{position:absolute;left:8px;top:6px;font:700 10px ui-monospace,monospace;color:#ff8a94;pointer-events:none}
 .us .err{color:var(--mu);font-size:14px;text-align:center;padding:20px}
-.us .ft{font-size:12px;color:var(--mu);padding:6px 10px;background:#0d1214;border-top:1px solid #1c2428;line-height:1.35}
+.us .ft{font-size:12px;color:var(--mu);padding:6px 10px;background:#0a1024;border-top:1px solid #1a2444;line-height:1.35}
 .us .ft a{color:var(--mu)}
-/* teacher */
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.tabs button.sel{background:var(--ac);color:#1a0d07}
-.tgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;margin-top:14px}
-.qr{background:#fff;border-radius:12px;padding:12px;aspect-ratio:1;display:grid;place-items:center}
+/* ---------- monitor multiparametrico ---------- */
+.mon{background:#02060c;border:3px solid #232c44;border-radius:14px;overflow:hidden;font-family:Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px #000;container-type:inline-size}
+.mon-top{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#0b1120;color:#9fb0d6;font:600 11px/1 ui-monospace,Menlo,monospace;padding:7px 10px;letter-spacing:.04em}
+.mon-al{color:#fff;background:var(--bad);border-radius:4px;padding:3px 7px;animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+.mon-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,30%)}
+.mon canvas{display:block;width:100%;height:100%;min-height:150px}
+.mon-n{display:grid;grid-template-rows:repeat(3,1fr);border-left:1px solid #141c30}
+.mv{padding:4px 10px 6px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #141c30;line-height:1}
+.mv small{font-size:11px;font-weight:700;letter-spacing:.03em}.mv small i{font-style:normal;font-weight:500;opacity:.7}
+.mv>b{font-size:clamp(26px,10.5cqw,54px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mv.ecg{color:#3dff7a}.mv.spo{color:#38d9ff}.mv.rsp{color:#ffe14d}.mv.nibp{color:#ff8a94}.mv.tmp{color:#f2f2f2}
+.mv.al>b{animation:blink 1s steps(2,jump-none) infinite}
+.mon-f{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);border-top:1px solid #141c30}
+.mon-f .mv{border-bottom:0}.mon-f .mv+.mv{border-left:1px solid #141c30}
+.mon-f .mv>b{font-size:clamp(26px,9.5cqw,46px)}
+.mv .pam{font-size:clamp(15px,5cqw,22px);font-weight:600;margin-top:2px}
+/* ---------- pagina del caso al proiettore ---------- */
+.pv{display:grid;gap:14px}
+.pv-h{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pv-h h1{font-size:clamp(24px,3vw,40px);margin:0}
+.vid{background:#000 radial-gradient(circle at 50% 50%,#16224d,#03060f 70%);border-radius:16px;aspect-ratio:16/9;max-height:44vh;width:100%;display:grid;place-items:center;overflow:hidden;color:var(--mu);text-align:center;margin:0 auto;border:1px solid rgba(255,255,255,.08);position:relative}
+.vid video{width:100%;height:100%;background:#000}
+.vid .ph{padding:16px}.vid .ph b{display:block;font-size:22px;color:var(--ink)}
+.pv-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,.8fr);gap:14px;align-items:stretch}
+.qrc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:zoom-in;background:var(--pn);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;color:var(--ink);font-weight:800;min-height:0}
+.qr{background:#fff;border-radius:12px;padding:10px;aspect-ratio:1;width:100%;max-width:300px;display:grid;place-items:center}
 .qr svg,.qr img{width:100%;height:100%}
-.qr p{color:#222;text-align:center;font-size:14px}
-.big{font-size:64px;font-weight:800;line-height:1}
-.url{font-size:13px;word-break:break-all;color:var(--mu)}
-.vid{background:#000;border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;color:var(--mu);text-align:center;padding:12px}
-.vid video{width:100%;height:100%}
-.res{display:grid;gap:14px}
+.qr p{color:#222;text-align:center;font-size:14px;font-weight:500}
+.url{font-size:12px;word-break:break-all;color:var(--mu);font-weight:500}
+.qrbig{position:fixed;inset:0;z-index:20;background:rgba(3,6,18,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:zoom-out;padding:3vh}
+.qrbig .qr{max-width:none;width:min(78vh,92vw);padding:2vh}
+.qrbig b{font-size:clamp(22px,4.4vh,54px);font-weight:800;text-align:center}
+.bar2{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:rgba(10,16,40,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;margin-top:2px}
+.bar2 .mid{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.tile{background:var(--pn2);border-radius:12px;padding:6px 16px;text-align:center;min-width:112px}
+.tile b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile small{font-size:12px;color:var(--mu);font-weight:600}
+.tile.t b{color:var(--ac2)}
+.an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--pn2);font-size:13px;font-weight:700}
 .bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b1215}
-.bN{background:var(--no)}.bA{background:var(--ac)}.bV{background:var(--nv);color:#dfe6e8!important}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
+.bN{background:var(--no)}.bA{background:var(--ac2)}.bV{background:var(--nv);color:#e3e8f6!important}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:6px 0}
 .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.wr{background:var(--pn2);border-radius:12px;padding:12px}
-.wr h3{font-size:16px;margin-bottom:8px}
-.ans{font-size:14px;margin-top:6px;color:var(--ok);font-weight:700}
-.alts{font-size:13px;color:var(--mu);margin-top:6px}
+.ans{font-size:17px;margin:10px 0 6px;color:var(--ok);font-weight:800}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:4px 10px;align-items:center;margin:6px 0}
 .hb .t{font-size:15px}
 .hb .tr{grid-column:1/-1;height:12px;background:var(--pn2);border-radius:6px;overflow:hidden}
@@ -144,9 +202,10 @@ td,th{padding:8px;border-bottom:1px solid var(--ln);text-align:left;vertical-ali
 details{background:var(--pn);border-radius:14px;padding:14px 16px;margin-top:16px}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
-.gal code{font-size:13px;color:var(--ac)}
-@media(max-width:820px){.hero,.exam,.tgrid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:48px}}
-@media(prefers-reduced-motion:reduce){.hs circle.p{animation:none;opacity:0}}
+.gal code{font-size:13px;color:var(--ac2)}
+.okc{color:var(--ok);font-weight:800}.koc{color:var(--ac2);font-weight:800}
+@media(max-width:980px){.pv-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv-g .qrc{grid-column:1/-1}.cc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.an-g,.band,.pv-g{grid-template-columns:minmax(0,1fr)}.band .im{min-height:160px}.hm{background:linear-gradient(180deg,rgba(6,11,31,.9),rgba(6,11,31,.8)),url(img/sfondo-sonda.jpg) 70% center/cover no-repeat}.steps{grid-template-columns:minmax(0,1fr)}.logo{height:34px}}
 </style>
 </head>
 <body>
@@ -155,32 +214,42 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=function(){dispatchEvent(new Event('hashchange'))};document.head.appendChild(s)"></script>
 <script>
 {
-/* modalità sonda (prova): si attiva aggiungendo ?sonda=1 prima del # */
-const SONDA=/[?&]sonda=1\b/.test(location.search);
-/* ================= FINESTRE ECOGRAFICHE (posizione in pixel su img/paziente.jpg) ================= */
+/* ================= EVENTO ================= */
+const EVENTO={titolo:'Ecografia in <em>Emergenza-Urgenza</em>',sotto:'Oltre le immagini: l\'ecografia che guida le decisioni.',data:'29 – 30 gennaio 2027 · Brescia',sede:'Sala Convegni · Fondazione Poliambulanza'};
+/* ================= PUNTI DI REPERE (posizione in pixel sulle immagini dei pazienti, tutte allineate a img/paziente.jpg) =================
+   Destra del paziente = sinistra dello schermo. Tra due punti dello stesso caso servono almeno 45 px. */
 const WIN={
  r1:{n:'Polmone destro – anteriore superiore',t:'R1',k:'lung',x:366,y:338},
- r2:{n:'Polmone destro – anteriore inferiore',t:'R2',k:'lung',x:356,y:432},
- r3:{n:'Polmone destro – laterale (PLAPS)',t:'R3',k:'lung',x:312,y:462},
+ r2:{n:'Polmone destro – anteriore inferiore',t:'R2',k:'lung',x:362,y:436},
+ r3:{n:'Polmone destro – laterale',t:'R3',k:'lung',x:308,y:416},
  l1:{n:'Polmone sinistro – anteriore superiore',t:'L1',k:'lung',x:502,y:338},
- l2:{n:'Polmone sinistro – anteriore inferiore',t:'L2',k:'lung',x:512,y:432},
- l3:{n:'Polmone sinistro – laterale (PLAPS)',t:'L3',k:'lung',x:556,y:462},
+ l2:{n:'Polmone sinistro – anteriore inferiore',t:'L2',k:'lung',x:506,y:436},
+ l3:{n:'Polmone sinistro – laterale',t:'L3',k:'lung',x:560,y:416},
  pr:{n:'Torace anteriore destro',t:'TD',k:'lung',x:366,y:345},
  pl:{n:'Torace anteriore sinistro',t:'TS',k:'lung',x:502,y:345},
+ bd:{n:'Base polmonare destra (seno costofrenico)',t:'BD',k:'base',x:312,y:478},
+ bs:{n:'Base polmonare sinistra (seno costofrenico)',t:'BS',k:'base',x:556,y:478},
  sxf:{n:'Sottoxifoidea (pericardio)',t:'SX',k:'card',x:434,y:464},
  ivc:{n:'Vena cava inferiore',t:'VCI',k:'ivc',x:428,y:520},
- ruq:{n:'Quadrante superiore destro (Morison)',t:'QSD',k:'abd',x:326,y:522},
- luq:{n:'Quadrante superiore sinistro (spleno-renale)',t:'QSS',k:'abd',x:544,y:514},
+ ruq:{n:'Quadrante superiore destro (Morison)',t:'QSD',k:'abd',x:330,y:534},
+ luq:{n:'Quadrante superiore sinistro (spleno-renale)',t:'QSS',k:'abd',x:538,y:534},
  pel:{n:'Sovrapubica (pelvi)',t:'SP',k:'pel',x:434,y:642}
 };
 /* impostazioni "da ecografo" mostrate sopra la clip, per tipo di finestra */
-const PROBE={lung:['Lineare','Polmone','6 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm']};
+const PROBE={lung:['Lineare','Polmone','6 cm'],base:['Convex','Torace-addome','15 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm']};
 const ALT={
  lung:['Assenza di sliding pleurico','B-lines multiple (sindrome interstiziale)','Consolidamento','Versamento pleurico','Lung point'],
+ base:['Versamento pleurico','Consolidamento polmonare basale','Liquido libero sottodiaframmatico'],
  abd:['Liquido libero','Lesione parenchimale','Idronefrosi'],
  pel:['Liquido libero','Globo vescicale'],
  card:['Versamento pericardico','Tamponamento (collasso camere destre)','Ipocinesia globale','Ipercinesia / cuore "vuoto"','Dilatazione ventricolo destro'],
  ivc:['VCI piccola e collassabile','VCI dilatata, non collassabile']
+};
+/* pazienti (immagini generate con Figma AI, 864x1536, stessa posa e stesse coordinate): palpebre e colore della pelle */
+const PAZ={
+ uomo:{img:'img/paziente.jpg',nome:'uomo',lid:['#b08672','#b48b78'],cr:'#4a3228',ex:[408,458],ey:131.5,rx:13,ry:7.5},
+ donna:{img:'img/paziente-donna.jpg',nome:'donna anziana',lid:['#cdaa97','#d0ad9a'],cr:'#6b4a3e',ex:[407,459.5],ey:132,rx:13.5,ry:7.5},
+ uomo2:{img:'img/paziente-uomo2.jpg',nome:'uomo',lid:['#8a5e44','#8f6248'],cr:'#2a170e',ex:[409,460],ey:131.5,rx:15,ry:8.5}
 };
 
 /* ================= LIBRERIA CLIP REALI (cartella clip/, fonti in FONTI.md) =================
@@ -208,73 +277,80 @@ const LIB={
  'cuore-ipercinetico':{f:'cuore_ipercinetico.mp4',d:'Cuore ipercinetico (parasternale asse lungo)',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Hyperdynamic State (Long)»',u:PA},
  'vci-normale':{f:'vci_normale_variabilita-respiratoria.mp4',d:'VCI normale con variabilità respiratoria',a:'Tinss',l:'CC BY-SA 4.0',o:'Inferior vena cava ultrasound.gif',u:CM+'Inferior_vena_cava_ultrasound.gif'},
  'vci-collassata':{f:'vci_collassa_ipovolemia.mp4',d:'VCI che collassa completamente (ipovolemia)',a:'Gillman L, Ball C, Panebianco N, Al-Kadi A, Kirkpatrick A',l:'CC BY 2.0',o:'Scand J Trauma Resusc Emerg Med 2009;17:34, filmato S8',u:CM+'Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S8.ogv'},
- 'vci-dilatata':{f:'vci_dilatata_non-collassa_tamponamento.mp4',d:'VCI dilatata, non collassabile (tamponamento)',a:'Ben Smith',l:'CC BY 4.0',o:'UltrasoundCardiacTamponade.webm',u:CM+'UltrasoundCardiacTamponade.webm'}
+ 'vci-dilatata':{f:'vci_dilatata_non-collassa_tamponamento.mp4',d:'VCI dilatata, non collassabile (tamponamento)',a:'Ben Smith',l:'CC BY 4.0',o:'UltrasoundCardiacTamponade.webm',u:CM+'UltrasoundCardiacTamponade.webm'},
+ 'base-dx-versamento':{f:'polmone_base-dx_versamento.mp4',d:'Base destra: versamento pleurico sopra il diaframma',a:'N. Kabariti, C. Murchison, J. Riggins, D. Doukas (Kings County EM), The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Spine Sign»',u:PA+'/lung'},
+ 'base-sx-versamento':{f:'polmone_base-sx_versamento.mp4',d:'Base sinistra: ampio versamento pleurico (scritta «LEFT BASE»)',a:'Justin Bowra et al., The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Large Pleural Effusion»',u:PA+'/lung'},
+ 'base-dx-normale':{f:'polmone_base-dx_normale.mp4',d:'Base destra normale: segno della tendina sul fegato',a:'Gordon Johnson, The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Lung Curtain» (modificata: tolto il primo fotogramma nero)',u:PA+'/lung'},
+ 'base-sx-normale':{f:'polmone_base-sx_normale.mp4',d:'Base sinistra normale: segno della tendina',a:'Gargani L, Volpicelli G',l:'CC BY 4.0',o:'Cardiovasc Ultrasound 2014;12:25, filmato S3',u:CM+'How-I-do-it-Lung-ultrasound-1476-7120-12-25-S3.ogv'}
 };
 const CLIP_DIR='clip/';
 const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
 
-/* ================= CASI DIMOSTRATIVI (da validare con la docente) ================= */
+/* ================= CASI DIMOSTRATIVI (da validare con la docente) =================
+   "paziente": uomo | donna | uomo2 (vedi PAZ). I parametri FC, PA, FR, SpO₂ e T alimentano il monitor. */
 const DEFAULT_CASES=[
-{id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare (6 zone)',
- scenario:'Uomo, 74 anni, portato in PS per dispnea ingravescente da 2 giorni e ortopnea. Anamnesi: cardiopatia ischemica, ipertensione arteriosa. Crepitii bibasali.',
- parametri:[['FR','32/min'],['SpO₂','86% aa'],['PA','168/95'],['FC','112 bpm'],['T','36,8 °C']],
+{id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare',paziente:'donna',
+ scenario:'Donna, 82 anni, portata in PS per dispnea ingravescente da 2 giorni e ortopnea. Anamnesi: cardiopatia ischemica, ipertensione arteriosa. Crepitii bibasali, edemi declivi.',
+ parametri:[['FC','112 bpm'],['PA','168/95'],['FR','32/min'],['SpO₂','86% aa'],['T','36,8 °C']],
  finestre:[
   {id:'r1',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
   {id:'r2',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
   {id:'r3',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
   {id:'l1',clip:'polmone-sliding',giudizio:'normale'},
   {id:'l2',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
-  {id:'l3',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'}],
+  {id:'l3',clip:'polmone-linee-b',giudizio:'alterato',alterazione:'B-lines multiple (sindrome interstiziale)'},
+  {id:'bd',clip:'base-dx-versamento',giudizio:'alterato',alterazione:'Versamento pleurico'},
+  {id:'bs',clip:'base-sx-versamento',giudizio:'alterato',alterazione:'Versamento pleurico'}],
  diagnosi:{opzioni:['Polmonite lobare destra','Edema polmonare acuto cardiogeno','Pneumotorace','Riacutizzazione di BPCO','Embolia polmonare'],corretta:1},
  decisione:{opzioni:['Ossigeno e rivalutazione','Nitrati, diuretico e CPAP','Drenaggio toracico','Broncodilatatori e steroide','Angio-TC prima di ogni terapia'],corretta:1},
- spiegazione:'Pattern B bilaterale diffuso con sliding conservato in paziente iperteso e ortopnoico: quadro compatibile con edema polmonare cardiogeno.'},
-{id:'caso-2',titolo:'Trauma addominale chiuso',protocollo:'eFAST',
- scenario:'Motociclista, 32 anni, caduta ad alta velocità. Dolore in ipocondrio destro, cute pallida e sudata. GCS 14.',
- parametri:[['PA','82/50'],['FC','128 bpm'],['FR','26/min'],['SpO₂','95%'],['GCS','14']],
+ spiegazione:'Pattern B bilaterale diffuso con sliding conservato e versamento pleurico bibasale in paziente ipertesa e ortopnoica: quadro compatibile con edema polmonare cardiogeno.'},
+{id:'caso-2',titolo:'Trauma addominale chiuso',protocollo:'eFAST',paziente:'uomo',
+ scenario:'Motociclista, 56 anni, caduta ad alta velocità. Dolore in ipocondrio destro, cute pallida e sudata. GCS 14.',
+ parametri:[['FC','128 bpm'],['PA','82/50'],['FR','26/min'],['SpO₂','95%'],['T','35,9 °C'],['GCS','14']],
  finestre:[
   {id:'ruq',clip:'qsd-liquido',giudizio:'alterato',alterazione:'Liquido libero'},
   {id:'luq',clip:'qss-normale',giudizio:'normale'},
   {id:'sxf',clip:'cuore-normale',giudizio:'normale'},
   {id:'pel',clip:'pelvi-liquido',giudizio:'alterato',alterazione:'Liquido libero'},
   {id:'pr',clip:'polmone-sliding',giudizio:'normale'},
-  {id:'pl',clip:'polmone-sliding',giudizio:'normale'}],
+  {id:'pl',clip:'polmone-sliding',giudizio:'normale'},
+  {id:'bd',clip:'base-dx-normale',giudizio:'normale'},
+  {id:'bs',clip:'base-sx-normale',giudizio:'normale'}],
  diagnosi:{opzioni:['Emoperitoneo da trauma','Tamponamento cardiaco','Pneumotorace iperteso','Nessuna lesione evidente'],corretta:0},
  decisione:{opzioni:['TC total body prima di decidere','Attivazione sala operatoria / controllo emorragico','Osservazione e FAST seriate','Pericardiocentesi'],corretta:1},
- spiegazione:'eFAST positiva per liquido libero (Morison e pelvi) in paziente instabile: indicazione a controllo emorragico immediato.'},
-{id:'caso-3',titolo:'Trauma toracico e ipotensione',protocollo:'eFAST',
- scenario:'Donna, 45 anni, investita da auto. Dolore toracico sinistro, dispnea crescente, turgore giugulare.',
- parametri:[['PA','78/45'],['FC','135 bpm'],['FR','34/min'],['SpO₂','84%'],['GCS','15']],
+ spiegazione:'eFAST positiva per liquido libero (Morison e pelvi) in paziente instabile, basi polmonari libere: indicazione a controllo emorragico immediato.'},
+{id:'caso-3',titolo:'Trauma toracico e ipotensione',protocollo:'eFAST',paziente:'uomo2',
+ scenario:'Uomo, 45 anni, investito da un\'auto. Dolore toracico sinistro, dispnea crescente, turgore giugulare.',
+ parametri:[['FC','135 bpm'],['PA','78/45'],['FR','34/min'],['SpO₂','84%'],['T','36,2 °C'],['GCS','15']],
  finestre:[
   {id:'pr',clip:'polmone-sliding',giudizio:'normale'},
   {id:'pl',clip:'polmone-pnx',giudizio:'alterato',alterazione:'Assenza di sliding pleurico'},
   {id:'sxf',clip:'cuore-normale',giudizio:'normale'},
   {id:'ruq',clip:'qsd-normale',giudizio:'normale'},
   {id:'luq',clip:'qss-normale',giudizio:'normale'},
-  {id:'pel',clip:'pelvi-normale',giudizio:'normale'}],
+  {id:'pel',clip:'pelvi-normale',giudizio:'normale'},
+  {id:'bd',clip:'base-dx-normale',giudizio:'normale'},
+  {id:'bs',clip:'base-sx-normale',giudizio:'normale'}],
  diagnosi:{opzioni:['Tamponamento cardiaco','Pneumotorace iperteso sinistro','Emoperitoneo','Contusione polmonare'],corretta:1},
  decisione:{opzioni:['Decompressione / drenaggio toracico sinistro immediato','TC torace urgente','Pericardiocentesi','Intubazione e attesa'],corretta:0},
  spiegazione:'Assenza di sliding a sinistra con sliding presente a destra, ipotensione e turgore giugulare: pneumotorace iperteso fino a prova contraria.'}
 ];
 const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3};
 
-/* ================= STORAGE (adapter: in produzione sostituire con Supabase) ================= */
-const K='ecosim:v2:';
+/* ================= DATI LOCALI ================= */
+const K='ecosim:v3:';
 const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
-const store={
- responses:id=>ls.get('resp:'+id,[]),
- submit(id,r,soloLocale){const a=store.responses(id);a.push(r);ls.set('resp:'+id,a);if(SB_ON&&!soloLocale)sb.queue(id,r)},
- clear(id){ls.del('resp:'+id);if(sb.online())sb.clear(id).catch(sb.fail)},
- closed:id=>ls.get('closed:'+id,false),setClosed:(id,v)=>{ls.set('closed:'+id,v);sb.pushSoon(id)},
- reveal:id=>ls.get('reveal:'+id,false),setReveal:(id,v)=>{ls.set('reveal:'+id,v);sb.pushSoon(id)}
-};
-/* ================= SUPABASE (risposte in tempo reale; schema e regole in supabase/schema.sql) =================
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+const nowISO=()=>new Date().toISOString();
+
+/* ================= SUPABASE (schema e regole in supabase/schema.sql) =================
    Senza libreria: chiamate REST con fetch. La chiave "publishable" è pubblica per costruzione: le regole (RLS)
-   lasciano al partecipante solo l'invio. Il docente entra con email e password (utente creato nel pannello Supabase).
-   ?locale=1 (prima del #) spegne tutto: i dati restano su questo dispositivo, come nel primo prototipo. */
+   lasciano al partecipante solo l'iscrizione al game e l'invio delle risposte. Il docente entra con email e password.
+   ?locale=1 (prima del #) spegne tutto: i dati restano su questo dispositivo (prove e telefono simulato). */
 const SB_URL='https://hdileaolinhvyapkzfrh.supabase.co',SB_KEY='sb_publishable_VjMg-cNVpH6_PwUAsyeoCg_0W149bW-';
 const SB_ON=!/[?&]locale=1\b/.test(location.search)&&location.protocol!=='file:';
 const sb={
- busy:false,err:'',_t:{},
+ busy:false,err:'',
  ses:()=>ls.get('sb',null),
  online:()=>SB_ON&&!!sb.ses(),
  fail:e=>{sb.err=(e&&e.message)||'errore';console.warn('Supabase:',sb.err)},
@@ -298,26 +374,50 @@ const sb={
    const j=await r.json();ls.set('sb',{...s,access_token:j.access_token,refresh_token:j.refresh_token});return true}catch(e){return false}
  },
  logout(){ls.del('sb')},
- /* partecipante: le risposte passano da una coda, così un attimo senza rete non le fa perdere */
- queue(id,r){const q=ls.get('outbox',[]);q.push({id,r});ls.set('outbox',q);sb.flush()},
- pending:id=>ls.get('outbox',[]).some(x=>x.id===id),
+ /* partecipante: iscrizione e risposte passano da una coda, così un attimo senza rete non le fa perdere */
+ queue(x){const q=ls.get('outbox',[]);q.push(x);ls.set('outbox',q);sb.flush()},
+ pending:gid=>ls.get('outbox',[]).some(x=>x.gid===gid&&x.k==='resp'),
  async flush(){
   if(!SB_ON||sb.busy)return;sb.busy=true;
-  try{for(;;){const q=ls.get('outbox',[]);if(!q.length)break;const{id,r}=q[0];
-   try{await sb.call('/rest/v1/responses',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({case_id:id,anon_id:r.id||null,payload:r})})}
-   catch(e){if([400,401,403,409,413].includes(e.status))ls.set('rejected:'+id,true);/* caso già chiuso o riga rifiutata: inutile riprovare */else break}
+  try{for(;;){const q=ls.get('outbox',[]);if(!q.length)break;const x=q[0];
+   try{await sb.call(x.k==='join'?'/rest/v1/players':'/rest/v1/responses',{method:'POST',headers:{Prefer:'return=minimal'},
+     body:JSON.stringify(x.k==='join'?{game_id:x.gid,anon_id:x.anon}:{case_id:x.cid,game_id:x.gid,anon_id:x.anon,payload:x.r})})}
+   catch(e){if(e.status===409){/* già registrato: va bene */}
+    else if([400,401,403,413].includes(e.status)){if(x.k==='resp')ls.set('rejected:'+x.gid,true)/* game già concluso o riga rifiutata: inutile riprovare */}
+    else break}
    ls.set('outbox',ls.get('outbox',[]).slice(1))}}
   finally{sb.busy=false;dispatchEvent(new Event('ecosim-sync'))}
- },
- async pullState(id){
-  try{const a=await sb.call('/rest/v1/case_state?case_id=eq.'+encodeURIComponent(id)+'&select=closed,reveal'),s=(a&&a[0])||{closed:false,reveal:false};
-   const ch=ls.get('closed:'+id,false)!==s.closed||ls.get('reveal:'+id,false)!==s.reveal;ls.set('closed:'+id,s.closed);ls.set('reveal:'+id,s.reveal);return ch}catch(e){return false}
- },
- pushSoon(id){if(!sb.online())return;clearTimeout(sb._t[id]);sb._t[id]=setTimeout(()=>sb.call('/rest/v1/case_state?on_conflict=case_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-  body:JSON.stringify({case_id:id,closed:ls.get('closed:'+id,false),reveal:ls.get('reveal:'+id,false),updated_at:new Date().toISOString()})},true).then(()=>{sb.err=''},sb.fail),40)},
- async pullResponses(id){const a=await sb.call('/rest/v1/responses?case_id=eq.'+encodeURIComponent(id)+'&select=payload&order=created_at',{},true);ls.set('resp:'+id,a.map(x=>x.payload));sb.err=''},
- clear:id=>sb.call('/rest/v1/responses?case_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}},true)
-};const cases=()=>ls.get('cases',null)||DEFAULT_CASES;
+ }
+};
+/* ================= GAME: ogni partita di un caso ha un proprio ID e raccoglie tutto (stato, iscritti, risposte, riepilogo) =================
+   stato: lobby (sala d'attesa) -> running (in corso) -> ended (analisi di gruppo; resta nello storico con il riepilogo). */
+const GSEL='id,case_id,status,started_at,ended_at,reveal';
+const q=encodeURIComponent;
+const db=SB_ON?{
+ async current(cid){const a=await sb.call('/rest/v1/games?case_id=eq.'+q(cid)+'&select='+GSEL+'&order=created_at.desc&limit=1');return(a&&a[0])||null},
+ async get(gid){const a=await sb.call('/rest/v1/games?id=eq.'+q(gid)+'&select=*');return(a&&a[0])||null},
+ async create(cid){const a=await sb.call('/rest/v1/games',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({case_id:cid,status:'lobby'})},true);return a[0]},
+ patch:(gid,f)=>sb.call('/rest/v1/games?id=eq.'+q(gid),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(f)},true),
+ remove:gid=>sb.call('/rest/v1/games?id=eq.'+q(gid),{method:'DELETE',headers:{Prefer:'return=minimal'}},true),
+ list:()=>sb.call('/rest/v1/games?status=eq.ended&select=id,case_id,started_at,ended_at,partecipanti&order=ended_at.desc',{},true),
+ join(g,anon){sb.queue({k:'join',gid:g.id,anon})},
+ submit(g,anon,r){sb.queue({k:'resp',gid:g.id,cid:g.case_id,anon,r})},
+ async counts(gid){const[p,r]=await Promise.all([sb.call('/rest/v1/players?game_id=eq.'+q(gid)+'&select=anon_id',{},true),sb.call('/rest/v1/responses?game_id=eq.'+q(gid)+'&select=anon_id',{},true)]);return{players:p.length,done:r.length}},
+ async responses(gid){const a=await sb.call('/rest/v1/responses?game_id=eq.'+q(gid)+'&select=payload&order=created_at',{},true);return a.map(x=>x.payload)}
+}:{
+ _g:()=>ls.get('games',[]),
+ async current(cid){const a=db._g().filter(g=>g.case_id===cid);const g=a[a.length-1];return g?{...g,summary:undefined}:null},
+ async get(gid){return db._g().find(g=>g.id===gid)||null},
+ async create(cid){const g={id:uid(),case_id:cid,status:'lobby',started_at:null,ended_at:null,reveal:false,created_at:nowISO()};ls.set('games',[...db._g(),g]);return g},
+ async patch(gid,f){ls.set('games',db._g().map(g=>g.id===gid?{...g,...f}:g))},
+ async remove(gid){ls.set('games',db._g().filter(g=>g.id!==gid));ls.del('pl:'+gid);ls.del('rs:'+gid)},
+ async list(){return db._g().filter(g=>g.status==='ended').sort((a,b)=>String(b.ended_at).localeCompare(String(a.ended_at)))},
+ join(g,anon){const a=ls.get('pl:'+g.id,[]);if(!a.includes(anon)){a.push(anon);ls.set('pl:'+g.id,a)}},
+ submit(g,anon,r){const cur=db._g().find(x=>x.id===g.id);if(!cur||cur.status!=='running'){ls.set('rejected:'+g.id,true);return}const a=ls.get('rs:'+g.id,[]);a.push(r);ls.set('rs:'+g.id,a)},
+ async counts(gid){return{players:Math.max(ls.get('pl:'+gid,[]).length,ls.get('rs:'+gid,[]).length),done:ls.get('rs:'+gid,[]).length}},
+ async responses(gid){return ls.get('rs:'+gid,[])}
+};
+const cases=()=>ls.get('cases',null)||DEFAULT_CASES;
 const getCase=id=>cases().find(c=>c.id===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(a,b)=>b?Math.round(a*100/b):0;
@@ -434,377 +534,494 @@ function wireScreen(root){
  });
 }
 
-/* ================= PAZIENTE 2D (immagine generata con Figma AI: img/paziente.jpg, 864x1536) =================
+/* ================= UTILI: punteggio, riepilogo, formati ================= */
+const fmtT=s=>{s=Math.max(0,Math.floor(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtD=iso=>iso?new Date(iso).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* un punto di repere è corretto se il giudizio è giusto e, quando è alterato, lo è anche l'alterazione scelta */
+const okWin=(f,x)=>!!x&&x.g===f.giudizio&&(f.giudizio==='normale'||x.a===f.alterazione);
+const ansTxt=x=>!x?'Non valutato':x.g==='normale'?'Normale':'Alterato'+(x.a?' · '+x.a:'');
+const expTxt=f=>f.giudizio==='normale'?'Normale':'Alterato · '+f.alterazione;
+function scoreOf(c,r){
+ let s=0;for(const f of c.finestre){const a=r.w&&r.w[f.id];if(!a)continue;if(a.g===f.giudizio){s+=SCORE.giudizio;if(f.giudizio==='alterato'&&a.a===f.alterazione)s+=SCORE.alterazione}}
+ if(r.d===c.diagnosi.corretta)s+=SCORE.diagnosi;if(r.c===c.decisione.corretta)s+=SCORE.decisione;return s;
+}
+const maxScore=c=>c.finestre.reduce((s,f)=>s+SCORE.giudizio+(f.giudizio==='alterato'?SCORE.alterazione:0),0)+SCORE.diagnosi+SCORE.decisione;
+/* riepilogo salvato nel game alla chiusura: basta da solo per l'analisi di gruppo, i telefoni e lo storico */
+function buildSummary(c,R,nPlayers){
+ const win={};
+ for(const f of c.finestre){let n=0,a=0,ok=0;const alts={};
+  for(const r of R){const x=r.w&&r.w[f.id];if(!x)continue;if(x.g==='normale')n++;else{a++;if(x.a)alts[x.a]=(alts[x.a]||0)+1}if(okWin(f,x))ok++}
+  win[f.id]={n,a,ok,alts}}
+ const cnt=(qq,k)=>qq.opzioni.map((_,i)=>R.filter(r=>r[k]===i).length);
+ const lb=R.map(r=>({id:r.id||'—',s:scoreOf(c,r)})).sort((x,y)=>y.s-x.s);
+ return{v:1,n:R.length,players:Math.max(nPlayers||0,R.length),caso:c,win,d:cnt(c.diagnosi,'d'),c:cnt(c.decisione,'c'),lb,max:maxScore(c)};
+}
+const sumOkPct=sum=>{const fs=sum.caso.finestre;return sum.n?pct(fs.reduce((s,f)=>s+sum.win[f.id].ok,0),sum.n*fs.length):0};
+const newAnon=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ',r=n=>Math.floor(Math.random()*n);return L[r(L.length)]+L[r(L.length)]+'-'+String(100+r(900))};
+const baseP=c=>PAZ[c.paziente]||PAZ.uomo;
+const breath=c=>{const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),n=fr?parseFloat(fr[1]):NaN;return(60/(n>=6&&n<=60?n:16)).toFixed(2)};
+
+/* ================= MONITOR MULTIPARAMETRICO (tracce ECG, pletismografia, respiro; valori dai parametri del caso) ================= */
+function vitals(c){
+ const g=k=>{const p=(c.parametri||[]).find(p=>k.test(p[0]));return p?String(p[1]):''};
+ const num=s=>{const m=String(s).replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null};
+ const pa=g(/^PA/i).match(/(\d+)\s*\/\s*(\d+)/),pas=pa?+pa[1]:null,pad=pa?+pa[2]:null;
+ return{fc:num(g(/^FC/i)),pas,pad,pam:pa?Math.round((pas+2*pad)/3):null,fr:num(g(/^FR/i)),spo2:num(g(/^SpO/i)),t:num(g(/^T/i)),aa:/aa/i.test(g(/^SpO/i))};
+}
+const MON_KEYS=/^(FC|PA|FR|SpO|T)/i;
+function monitorHTML(c){
+ const v=vitals(c),al={fc:v.fc!=null&&(v.fc>120||v.fc<50),spo:v.spo2!=null&&v.spo2<90,fr:v.fr!=null&&(v.fr>30||v.fr<8),pa:v.pas!=null&&(v.pas<90||v.pas>180)};
+ const any=al.fc||al.spo||al.fr||al.pa,d=x=>x==null?'--':String(x).replace('.',',');
+ return `<div class="mon" data-v="${esc(JSON.stringify(v))}" role="img" aria-label="Monitor del paziente: frequenza cardiaca ${d(v.fc)}, pressione ${d(v.pas)}/${d(v.pad)}, pressione media ${d(v.pam)}, frequenza respiratoria ${d(v.fr)}, saturazione ${d(v.spo2)}%, temperatura ${d(v.t)}">
+ <div class="mon-top"><span>PS · SALA EMERGENZA · ADULTO</span>${any?'<span class="mon-al">▲ ALLARME</span>':'<span></span>'}<span class="mon-ck">--:--:--</span></div>
+ <div class="mon-b"><canvas width="760" height="330"></canvas><div class="mon-n">
+  <div class="mv ecg${al.fc?' al':''}"><small>FC <i>bpm</i></small><b>${d(v.fc)}</b></div>
+  <div class="mv spo${al.spo?' al':''}"><small>SpO₂ <i>%${v.aa?' · aria amb.':''}</i></small><b>${d(v.spo2)}</b></div>
+  <div class="mv rsp${al.fr?' al':''}"><small>FR <i>atti/min</i></small><b>${d(v.fr)}</b></div></div></div>
+ <div class="mon-f"><div class="mv nibp${al.pa?' al':''}"><small>PA non invasiva <i>mmHg</i></small><b>${d(v.pas)}/${d(v.pad)}</b><span class="pam">PAM (${d(v.pam)})</span></div>
+  <div class="mv tmp"><small>T <i>°C</i></small><b>${v.t==null?'--':v.t.toFixed(1).replace('.',',')}</b></div></div></div>`;
+}
+let monRaf=0;
+function wireMonitor(root){
+ cancelAnimationFrame(monRaf);
+ const BG='#02060c',COL=['#3dff7a','#38d9ff','#ffe14d'];
+ const ms=[...root.querySelectorAll('.mon')].map(el=>{const cv=el.querySelector('canvas'),ctx=cv.getContext('2d');ctx.fillStyle=BG;ctx.fillRect(0,0,cv.width,cv.height);
+  return{el,cv,ctx,v:JSON.parse(el.dataset.v),x:0,py:[null,null,null],tb:0,tr:0,acc:0,ck:0}});
+ if(!ms.length)return;
+ const gs=(p,m,w,a)=>a*Math.exp(-(((p-m)/w)**2));
+ const ecg=p=>gs(p,.16,.03,.13)-gs(p,.335,.012,.14)+gs(p,.36,.013,1)-gs(p,.39,.014,.28)+gs(p,.6,.06,.3);
+ const ple=p=>gs(p,.2,.09,1)+gs(p,.47,.13,.42)+gs(p,1.2,.09,1);
+ let last=performance.now();
+ const loop=now=>{
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  for(const m of ms){if(!m.el.isConnected)continue;
+   const{ctx,cv,v}=m,W=cv.width,H=cv.height,bh=H/3,fc=v.fc||80,fr=v.fr||16,amp=v.pas!=null&&v.pas<90?.55:1;
+   m.acc+=dt*150;const steps=Math.floor(m.acc);m.acc-=steps;
+   for(let i=0;i<steps;i++){
+    m.tb+=fc/60/150;m.tr+=fr/60/150;const x=m.x;
+    ctx.fillStyle=BG;ctx.fillRect(x,0,18,H);
+    const ys=[bh*.74-ecg(m.tb%1)*bh*.6,bh+bh*.84-ple((m.tb+.72)%1)*bh*.62*amp,2*bh+bh*.82-(.5-.5*Math.cos(2*Math.PI*(m.tr%1)))**1.4*bh*.6];
+    for(let k=0;k<3;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(x-1,m.py[k]==null?ys[k]:m.py[k]);ctx.lineTo(x,ys[k]);ctx.stroke();m.py[k]=ys[k]}
+    m.x=x+1;if(m.x>=W){m.x=0;m.py=[null,null,null]}
+   }
+   if(now-m.ck>1000){m.ck=now;const e=m.el.querySelector('.mon-ck');if(e)e.textContent=new Date().toLocaleTimeString('it-IT')}
+  }
+  monRaf=requestAnimationFrame(loop);
+ };
+ monRaf=requestAnimationFrame(loop);
+}
+
+/* ================= PAZIENTE 2D (immagini generate con Figma AI, 864x1536) =================
    Coordinate di WIN in pixel dell'immagine. Respiro: copia del tronco con maschera sfumata che si dilata
    al ritmo della FR del caso. Occhi: palpebre disegnate sopra gli occhi aperti (si aprono all'inizio, poi battono). */
-function mannequin(c,ev){
- const hs=c.finestre.map(f=>{const w=WIN[f.id];if(!w)return'';const dn=ev[f.id]?' done':'';
-  return `<g class="hs${dn}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}"><circle class="p" cx="${w.x}" cy="${w.y}" r="25"/><circle class="r" cx="${w.x}" cy="${w.y}" r="25"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
- const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),n=fr?parseFloat(fr[1]):NaN,br=(60/(n>=6&&n<=60?n:16)).toFixed(2);
- const wake=Object.keys(ev||{}).length?'':' pz-wake';
- return `<svg class="pz${wake}" style="--br:${br}s" viewBox="142 0 580 880" role="img" aria-label="Paziente supino sulla barella, vista dall'alto">
- <defs><radialGradient id="pzg"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <mask id="pzm" maskUnits="userSpaceOnUse" x="142" y="0" width="580" height="880"><ellipse cx="434" cy="440" rx="175" ry="215" fill="url(#pzg)"/></mask>
- <filter id="pzb"><feGaussianBlur stdDeviation="1"/></filter></defs>
- <image href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/>
- <g mask="url(#pzm)"><image class="pz-br" href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/></g>
- <g filter="url(#pzb)"><g class="pz-lid"><ellipse cx="408" cy="131.5" rx="13" ry="7.5" fill="#b08672"/><path d="M396 134 Q408 140 420 134" fill="none" stroke="#4a3228" stroke-width="2"/></g>
- <g class="pz-lid"><ellipse cx="458" cy="131.5" rx="13" ry="7.5" fill="#b48b78"/><path d="M446 134 Q458 140 470 134" fill="none" stroke="#4a3228" stroke-width="2"/></g></g>
+let figN=0;
+function figure(c,o={}){
+ const P=baseP(c),u=++figN,lid=i=>`<g class="pz-lid"><ellipse cx="${P.ex[i]}" cy="${P.ey}" rx="${P.rx}" ry="${P.ry}" fill="${P.lid[i]}"/><path d="M${P.ex[i]-P.rx+1} ${P.ey+2.5} Q${P.ex[i]} ${P.ey+P.ry+1} ${P.ex[i]+P.rx-1} ${P.ey+2.5}" fill="none" stroke="${P.cr}" stroke-width="2"/></g>`;
+ return `<svg class="pz ${o.cls||''}${o.wake?' pz-wake':''}"${o.id?` id="${o.id}"`:''} style="--br:${breath(c)}s" viewBox="${o.vb||'142 14 580 866'}" role="img" aria-label="Paziente (${esc(P.nome)}) supino sulla barella, visto dall'alto">
+ <defs><radialGradient id="pzg${u}"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <mask id="pzm${u}" maskUnits="userSpaceOnUse" x="142" y="0" width="580" height="880"><ellipse cx="434" cy="440" rx="175" ry="215" fill="url(#pzg${u})"/></mask>
+ <filter id="pzb${u}"><feGaussianBlur stdDeviation="1"/></filter></defs>
+ <image href="${P.img}" x="0" y="0" width="864" height="1536"/>
+ <g mask="url(#pzm${u})"><image class="pz-br" href="${P.img}" x="0" y="0" width="864" height="1536"/></g>
+ <g filter="url(#pzb${u})">${lid(0)}${lid(1)}</g>
  <text class="pz-lat" x="226" y="306">DX</text><text class="pz-lat" x="642" y="306">SX</text>
- ${hs}</svg>`;
+ ${o.inner||''}</svg>`;
 }
+const bindPts=(sel,fn)=>app.querySelectorAll(sel).forEach(g=>{g.onclick=()=>fn(g.dataset.w);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(g.dataset.w)}}});
+const vitChips=(c,all)=>{const a=(c.parametri||[]).filter(p=>all||!MON_KEYS.test(p[0]));return a.length?`<div class="vit">${a.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''};
+const LOGO='<img class="logo" src="img/logo-poliambulanza.svg" alt="Fondazione Poliambulanza – Istituto Ospedaliero Non Profit">';
+
 /* ================= ROUTER ================= */
-let S=null,tCase=null,poll=0,vidURL=null;
+let S=null,G=null,poll=0,poll2=0,nav=0,stKey=null;const SUM={},VID={},PP={x:640,y:676,gid:''};
 function route(){
- clearInterval(poll);cancelAnimationFrame(raf);closeSheet();
+ nav++;clearInterval(poll);clearInterval(poll2);cancelAnimationFrame(raf);cancelAnimationFrame(monRaf);closeSheet();closeQR();
  const h=location.hash.slice(1);
- if(h==='docente')return teacher();
+ if(h==='docente')return tools();
  if(h==='crediti')return credits();
+ if(h==='storico')return storico();
+ if(h.startsWith('presenta-')&&getCase(h.slice(9)))return presenta(h.slice(9));
+ if(h.startsWith('analisi-'))return analisi(h.slice(8));
  if(getCase(h))return student(h);
  home();
 }
 addEventListener('hashchange',route);
 
-/* ================= HOME ================= */
+/* ================= HOME: pagina di presentazione al proiettore ================= */
 function home(){
- app.innerHTML=`<section class="hero"><div>
- <h1>Simulatore ecografico in aula</h1>
- <p class="mu">Il docente presenta il caso al proiettore, i partecipanti inquadrano il QR e valutano le finestre ecografiche sul proprio telefono. Nessun feedback immediato: la soluzione arriva in plenaria.</p>
- <div class="row"><a class="btn pri" href="#docente">Apri la console docente</a><a class="btn ghost" href="#crediti">Clip e licenze</a>${SONDA?`<a class="btn ghost" href="${location.pathname}#">Torna ai punti fissi</a>`:'<a class="btn ghost" href="?sonda=1#caso-2">Prova la modalità sonda</a>'}</div>
- <p class="demo" style="margin-top:14px">Prototipo: le risposte restano su questo dispositivo. Apri console e caso in due schede dello stesso browser per vedere il conteggio aggiornarsi.</p>
- </div><div class="manq">${mannequin(cases()[1],{})}</div></section>
- <div class="steps"><div><b>1</b>Video introduttivo e anamnesi al proiettore</div><div><b>2</b>QR del caso, accesso dal telefono</div><div><b>3</b>Esame finestre, diagnosi e decisione</div><div><b>4</b>Chiusura, risultati anonimi e soluzione</div></div>
- <h2>Apri un caso come partecipante</h2>
- <div class="cases">${cases().map(c=>`<a href="#${esc(c.id)}"><span class="chip">${esc(c.protocollo)}</span><h3 style="margin-top:8px">${esc(c.titolo)}</h3><span class="mu sm">${c.finestre.length} finestre</span></a>`).join('')}</div>
- <p class="demo" style="margin-top:16px">Casi e risposte corrette sono esempi dimostrativi da validare con la docente. Le clip sono esempi reali da archivi a licenza libera, non del paziente del caso.</p>`;
- bindHS(()=>{});
+ app.innerHTML=`<section class="hm"><div class="row" style="justify-content:space-between">${LOGO}<span class="pill">POCUS · Medicina d'urgenza</span></div>
+  <div><div class="kick">Convegno · Dipartimento EAS</div><h1>${EVENTO.titolo}</h1><div class="rule"></div><p class="sub">${esc(EVENTO.sotto)}</p><span class="pill w">${esc(EVENTO.data)}</span></div></section>
+ <div class="gs"><div><div class="kick">Dal sospetto diagnostico alla decisione clinica</div><h2>Game simulator ecografico</h2></div>
+  <p class="mu" style="max-width:34em;margin:0">Tre casi clinici. Ogni partecipante esplora il paziente con la sonda dal proprio telefono, interpreta le immagini e decide.</p></div>
+ <div class="cc">${cases().map((c,i)=>`<a href="#presenta-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
+  <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}</small><b>${esc(c.titolo)}</b><span class="go">Apri il caso →</span></div></a>`).join('')}</div>
+ <section class="band"><div class="im" role="img" aria-label="Medici d'urgenza eseguono un'ecografia al letto del paziente"></div>
+  <div class="tx rings"><div class="kick">Come si gioca</div><h3 style="font-size:24px;margin-top:6px">Sintomi comuni. Condizioni <span style="color:var(--ac2)">tempo-dipendenti</span>. Decisioni immediate.</h3>
+  <ol class="steps"><li><b>01</b>Video del caso, monitor e anamnesi al proiettore</li><li><b>02</b>QR code: si entra dal telefono, in forma anonima</li><li><b>03</b>Sonda sul paziente, immagini, diagnosi e decisione</li><li><b>04</b>Analisi di gruppo, risultati e classifica</li></ol></div></section>
+ <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#crediti">Clip e licenze</a><a href="#docente">Strumenti del docente</a></span>
+  <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi dimostrativi da validare</span></div>`;
 }
 
 /* ================= CREDITI / GALLERIA CLIP ================= */
 function credits(){
  const used={};for(const c of cases())for(const f of c.finestre)(used[f.clip]=used[f.clip]||[]).push(c.id);
+ const kind=k=>k.startsWith('base')?'base':k.startsWith('polmone')?'lung':k.startsWith('cuore')?'card':k.startsWith('vci')?'ivc':k.startsWith('pelvi')?'pel':'abd';
  app.innerHTML=`<div class="top"><h2 style="margin:0">Clip disponibili e licenze</h2><a class="btn ghost" href="#">Home</a></div>
- <p class="mu">Clip ecografiche di esempio da archivi a licenza libera, verificate file per file (vedi FONTI.md). Nessuna è del paziente dei casi. Le licenze CC BY e CC BY-SA richiedono di citare autore e licenza, che compaiono sotto ogni clip. Le clip CC BY-NC (The POCUS Atlas) sono ammesse solo per uso non commerciale: vanno tolte se il corso diventasse a pagamento. Reperti da validare con la docente.</p>
- <div class="gal">${Object.entries(LIB).map(([k,c])=>`<div class="card" style="padding:12px">${usScreen({clip:k},{t:k,n:c.d,k:k.startsWith('polmone')?'lung':k.startsWith('cuore')?'card':k.startsWith('vci')?'ivc':k.startsWith('pelvi')?'pel':'abd'},{controls:false})}
-  <p style="margin:8px 0 2px"><b>${esc(c.d)}</b></p><p class="sm mu" style="margin:0">Codice per il JSON: <code>${esc(k)}</code>${used[k]?' · usata in '+used[k].map(esc).join(', '):''}</p></div>`).join('')}</div>`;
+ <p class="mu">Clip ecografiche di esempio da archivi a licenza libera, verificate file per file (vedi FONTI.md). Nessuna è del paziente dei casi. Le licenze CC BY e CC BY-SA richiedono di citare autore e licenza, che compaiono sotto ogni clip. Le clip CC BY-NC (The POCUS Atlas) sono ammesse solo per uso non commerciale. Reperti da validare con la docente. Le immagini dei pazienti e gli sfondi sono generati con IA.</p>
+ <div class="gal">${Object.entries(LIB).map(([k,c])=>`<div class="card" style="padding:12px">${usScreen({clip:k},{t:k,n:c.d,k:kind(k)},{controls:false})}
+  <p style="margin:8px 0 2px"><b>${esc(c.d)}</b></p><p class="sm mu" style="margin:0">Codice per il JSON: <code>${esc(k)}</code>${used[k]?' · usata in '+[...new Set(used[k])].map(esc).join(', '):''}</p></div>`).join('')}</div>`;
  wireScreen(app);
 }
 
-/* ================= STUDENTE ================= */
+/* ================= FINESTRA A COMPARSA ================= */
+const sheet=document.getElementById('sheet'),shIn=document.getElementById('shIn');
+let sheetAfter=null;
+function closeSheet(){cancelAnimationFrame(raf);if(!sheet.hidden){sheet.hidden=true;shIn.innerHTML=''}const cb=sheetAfter;sheetAfter=null;if(cb)cb()}
+sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeQR()}});
+const shHead=t=>`<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap"><h3 id="shT" style="margin:0">${t}</h3><button class="ghost" id="x">Chiudi</button></div>`;
+function openSheet(html,wide,after){shIn.className=wide?'in wide':'in';shIn.innerHTML=html;sheetAfter=after||null;sheet.hidden=false;wireScreen(shIn);shIn.scrollTop=0;const x=shIn.querySelector('#x');if(x)x.onclick=closeSheet}
+
+/* ================= PARTECIPANTE ================= */
 function student(id){
- S=ls.get('draft:'+id,null)||{id,step:'intro',useId:false,anon:'',w:{},d:null,c:null};
- if(ls.get('sent:'+id,false))S.step='inviato';
- renderStudent();
- if(SB_ON){
-  /* stato del caso (chiuso/aperto) dal server e nuovo tentativo di invio se la rete era mancata */
-  const tick=async()=>{sb.flush();if(await sb.pullState(id)&&S&&S.id===id&&location.hash.slice(1)===id)renderStudent()};
-  tick();poll=setInterval(tick,6000);
- }
+ const my=nav;S=ls.get('draft:'+id,null);G=null;stKey=null;
+ app.innerHTML='<p class="mu">Collegamento al game…</p>';
+ const tick=async()=>{
+  sb.flush();let g;
+  try{g=await db.current(id)}catch(e){if(stKey===null&&my===nav)app.innerHTML='<div class="card"><h2>Collegamento non riuscito</h2><p class="mu">Controlla la rete: riprovo da solo tra qualche secondo.</p></div>';return}
+  if(my!==nav)return;
+  let force=false;
+  if(g&&g.status==='ended'&&!SUM[g.id]){try{const f=await db.get(g.id);if(f&&f.summary){SUM[g.id]=f.summary;force=true}}catch(e){}if(my!==nav)return}
+  const key=g?g.id+g.status+(g.reveal?'r':''):'-';
+  if(key!==stKey||force){stKey=key;G=g;renderStudent(id)}
+ };
+ S_tick=tick;tick();poll=setInterval(tick,SB_ON?4000:1200);
 }
-function syncMsg(id){
- if(!SB_ON)return'';
- if(sb.pending(id))return'Invio in corso… tieni aperta questa pagina finché non compare la conferma.';
- if(ls.get('rejected:'+id,false))return'Il caso era già stato chiuso dal docente: queste risposte non sono state registrate.';
+let S_tick=()=>{};
+function syncMsg(gid){
+ if(ls.get('rejected:'+gid,false))return'Il game era già stato concluso dal docente: queste risposte non entrano in classifica.';
+ if(SB_ON&&sb.pending(gid))return'Invio in corso… tieni aperta questa pagina finché non compare la conferma.';
  return'Risposte registrate.';
 }
-addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.id)});
+addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.gid)});
 const saveDraft=()=>ls.set('draft:'+S.id,S);
-function header(c){return `<div class="top"><div><span class="chip">${esc(c.protocollo)}</span></div><span class="mu sm">Risposte anonime</span></div>`}
-function renderStudent(){
- const c=getCase(S.id);if(!c)return home();
- if(store.closed(c.id)&&S.step!=='inviato'){app.innerHTML=`${header(c)}<div class="card"><h2>Caso chiuso</h2><p class="mu">Il docente ha chiuso la raccolta delle risposte. Segui la discussione in aula.</p></div>`;return}
- const vit=`<div class="vit">${c.parametri.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`;
- if(S.step==='intro'){
-  app.innerHTML=`${header(c)}<h1>${esc(c.titolo)}</h1><p>${esc(c.scenario)}</p>${vit}
-  <div class="card"><h3>Come funziona</h3><p class="mu sm">Tocca le finestre ecografiche sul paziente, guarda la clip e indica se è normale o alterata. Le finestre che non apri risultano "non valutate". Alla fine scegli diagnosi e decisione clinica. Non vedrai la soluzione: il docente la discuterà in aula.</p>
-  <label class="row" style="margin:8px 0;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="useId" ${S.useId?'checked':''} style="width:22px;height:22px;flex:none;accent-color:var(--ac)"> Voglio comparire in classifica con un ID anonimo</label>
-  <div id="idBox" ${S.useId?'':'hidden'}><input type="text" id="anon" maxlength="12" placeholder="Es. 2741 o Eco-Volpe" value="${esc(S.anon)}" autocomplete="off"><p class="mu sm" style="margin-top:6px">Scegli un numero o un nickname che conosci solo tu. Non inserire nome o cognome.</p></div>
-  <button class="pri" id="go" style="width:100%;margin-top:8px">Inizia l'esame</button></div>`;
-  const u=document.getElementById('useId');u.onchange=()=>{S.useId=u.checked;document.getElementById('idBox').hidden=!u.checked};
-  document.getElementById('go').onclick=()=>{S.anon=(document.getElementById('anon').value||'').trim().slice(0,12);if(S.useId&&!S.anon){document.getElementById('anon').focus();return}S.step='esame';saveDraft();renderStudent();scrollTo(0,0)};
+const sHead=c=>`<div class="top"><span class="chip">${esc(c.protocollo)}</span><span class="mu sm">${S&&S.ok?'ID anonimo <b style="color:var(--ink)">'+esc(S.anon)+'</b>':'Partecipazione anonima'}</span></div>`;
+function renderStudent(id){
+ const c=getCase(id),g=G;if(!c)return home();closeSheet();
+ const demo=!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoStart">Avvia il game</button></p>':'';
+ const bindDemo=()=>{const b=document.getElementById('demoStart');if(b)b.onclick=async()=>{let x=await db.current(id);if(!x||x.status==='ended')x=await db.create(id);await db.patch(x.id,{status:'running',started_at:nowISO()});S_tick()}};
+ if(!g){app.innerHTML=`<div class="top"><span class="chip">${esc(c.protocollo)}</span></div><div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><div class="kick">Game simulator ecografico</div><h1>${esc(c.titolo)}</h1><p class="mu">Il game non è ancora aperto. Tieni aperta questa pagina: parte quando il docente apre il caso.</p></div>${demo}`;bindDemo();return}
+ if(!S||S.gid!==g.id)S={id,gid:g.id,ok:false,anon:'',step:'esame',w:{},seen:{},d:null,c:null,sent:false};
+ if(g.status==='ended')return studentResults(c,g);
+ if(!S.ok){
+  app.innerHTML=`${sHead(c)}<div class="kick">Game simulator ecografico</div><h1>${esc(c.titolo)}</h1>
+  <div class="card rings"><h3>Partecipa al game</h3>
+  <p class="mu sm">Muoverai una sonda sul torace e sull'addome del paziente per cercare i punti di repere ecografici, guarderai le immagini e indicherai se sono normali o alterate. Poi sceglierai diagnosi e decisione clinica.</p>
+  <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine potrò vedere i miei risultati e una classifica generale completamente anonima.</span></label>
+  <button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div>`;
+  const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};
+  b.onclick=()=>{S.ok=true;S.anon=newAnon();saveDraft();db.join(g,S.anon);renderStudent(id);scrollTo(0,0)};
   return;
  }
- if(S.step==='esame'){
-  if(SONDA){renderProbe(c,vit);return}
-  const n=c.finestre.filter(f=>S.w[f.id]).length;
-  app.innerHTML=`${header(c)}<h2>${esc(c.titolo)}</h2>
-  <div class="exam"><div class="manq">${mannequin(c,S.w)}</div><div>
-  <p class="mu sm" style="margin:0">${n} di ${c.finestre.length} finestre valutate</p><div class="prog"><i style="width:${pct(n,c.finestre.length)}%"></i></div>
-  <div class="wl">${c.finestre.map(f=>{const r=S.w[f.id];return `<button data-w="${f.id}" class="${r?'done':''}"><span>${esc(WIN[f.id]?.t)} · ${esc(WIN[f.id]?.n)}</span><span>${r?(r.g==='normale'?'Normale':'Alterata'):'Da valutare'}</span></button>`}).join('')}</div>
-  <details class="sm" style="margin-top:12px;background:var(--pn2)"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vit}</details>
-  <button class="pri" id="next" style="width:100%;margin-top:14px">Procedi a diagnosi e decisione</button></div></div>`;
-  bindHS(w=>openWindow(c,w));
-  app.querySelectorAll('.wl button').forEach(b=>b.onclick=()=>openWindow(c,b.dataset.w));
-  document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent();scrollTo(0,0)};
+ if(g.status==='lobby'){
+  app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><p class="mu" style="margin:0">Il tuo ID anonimo</p><div class="idbig">${esc(S.anon)}</div>
+  <h2>Sei in sala d'attesa</h2><p class="mu">Il game parte quando il docente lo avvia. Tieni aperta questa pagina.</p></div>${demo}`;bindDemo();return;
+ }
+ if(S.sent){
+  app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><h1>Risposte inviate</h1>
+  <p class="mu">Resta su questa pagina: quando il docente conclude il game vedrai qui i tuoi risultati e la classifica anonima.</p>
+  <p>Il tuo ID: <b>${esc(S.anon)}</b></p><p class="mu sm" id="sync" role="status">${esc(syncMsg(g.id))}</p></div>
+  ${!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoEnd">Concludi il game</button></p>':''}`;
+  const e=document.getElementById('demoEnd');if(e)e.onclick=async()=>{await endGame(c,g);S_tick()};
   return;
  }
- if(S.step==='diagnosi'){
-  const nv=c.finestre.filter(f=>!S.w[f.id]);
-  const q=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
-  app.innerHTML=`${header(c)}<h2>Diagnosi e decisione</h2>
-  ${nv.length?`<p class="demo">Finestre non valutate: ${nv.map(f=>esc(WIN[f.id]?.t)).join(', ')}. Puoi tornare indietro per esaminarle.</p>`:''}
-  <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${q('d',c.diagnosi.opzioni,S.d)}
-  <h3>Qual è la decisione clinica successiva?</h3>${q('c',c.decisione.opzioni,S.c)}
-  <div id="conf"></div>
-  <div class="row"><button class="ghost" id="back">Torna alle finestre</button><button class="pri" id="send">Invia le risposte</button></div>`;
-  app.querySelectorAll('input[name=d]').forEach(i=>i.onchange=()=>{S.d=+i.value;saveDraft()});
-  app.querySelectorAll('input[name=c]').forEach(i=>i.onchange=()=>{S.c=+i.value;saveDraft()});
-  document.getElementById('back').onclick=()=>{S.step='esame';saveDraft();renderStudent()};
-  document.getElementById('send').onclick=()=>{
-   const miss=[S.d==null&&'diagnosi',S.c==null&&'decisione'].filter(Boolean);
-   document.getElementById('conf').innerHTML=`<div class="card" style="margin-bottom:12px;border:2px solid var(--ac)"><p><b>Confermi l'invio?</b> Dopo l'invio non potrai modificare le risposte.${miss.length?' Mancano: '+miss.join(' e ')+'.':''}</p><div class="row"><button class="ghost" id="no">Annulla</button><button class="pri" id="yes">Sì, invia</button></div></div>`;
-   document.getElementById('no').onclick=()=>document.getElementById('conf').innerHTML='';
-   document.getElementById('yes').onclick=()=>{
-    store.submit(c.id,{t:Date.now(),id:S.useId?S.anon:null,w:S.w,d:S.d,c:S.c});
-    ls.set('sent:'+c.id,true);S.step='inviato';saveDraft();renderStudent();scrollTo(0,0)};
-  };
-  return;
- }
- app.innerHTML=`${header(c)}<div class="card" style="text-align:center;padding:32px 18px"><h1>Risposte inviate</h1><p class="mu">Grazie. Il docente mostrerà i risultati aggregati e discuterà la soluzione del caso.</p>${S.useId&&S.anon?`<p>Il tuo ID per la classifica: <b>${esc(S.anon)}</b></p>`:''}<p class="mu sm" id="sync" role="status">${esc(syncMsg(S.id))}</p></div>
- ${!SB_ON||isLocal()?'<p class="demo" style="margin-top:16px">Solo in prova: <button class="ghost" id="again">Nuovo tentativo su questo dispositivo</button></p>':''}`;
- const ag=document.getElementById('again');if(ag)ag.onclick=()=>{ls.del('sent:'+S.id);ls.del('draft:'+S.id);ls.del('rejected:'+S.id);clearInterval(poll);student(S.id)};
+ if(S.step==='diagnosi')return renderDiag(c,g);
+ renderExam(c,g);
 }
-/* ================= MODALITÀ SONDA (prova, si attiva con ?sonda=1 prima del #) =================
-   Niente punti fissi: si trascina una sonda sul tronco. Quando è entro R da una finestra del caso compare la sua clip
-   (più ci si allontana dal centro, più l'immagine si spegne). Il giudizio si dà sotto, senza aprire schede. */
-function renderProbe(c,vit){
- const fin=c.finestre.filter(f=>WIN[f.id]),R=46,seen={};
- const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),nf=fr?parseFloat(fr[1]):NaN,br=(60/(nf>=6&&nf<=60?nf:16)).toFixed(2);
- app.innerHTML=`${header(c)}<h2>${esc(c.titolo)} <span class="chip">modalità sonda · prova</span></h2>
- <div class="pb">
-  <div class="pb-scr" id="pbScr">
-   <div class="us" id="pbIdle"><div class="hd"><span><b>--</b> · sonda non a contatto utile</span><span>Nessuna immagine</span></div><div class="scr"><p class="pb-hint">Trascina la sonda sul torace o sull'addome del paziente</p></div></div>
-   ${fin.map(f=>`<div data-us="${f.id}" hidden>${usScreen(f,WIN[f.id])}</div>`).join('')}
-  </div>
-  <div class="manq pb-man"><svg class="pz pb-svg" style="--br:${br}s" viewBox="214 236 440 480" role="img" aria-label="Tronco del paziente: trascina la sonda">
-   <defs><radialGradient id="pbg"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-   <mask id="pbm" maskUnits="userSpaceOnUse" x="142" y="0" width="580" height="880"><ellipse cx="434" cy="440" rx="175" ry="215" fill="url(#pbg)"/></mask></defs>
-   <image href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/>
-   <g mask="url(#pbm)"><image class="pz-br" href="img/paziente.jpg" x="0" y="0" width="864" height="1536"/></g>
-   <text class="pz-lat" x="240" y="262">DX</text><text class="pz-lat" x="628" y="262">SX</text>
-   ${fin.map(f=>{const w=WIN[f.id];return `<g class="pb-z" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="24"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('')}
-   <g id="pbProbe" transform="translate(585 676)"><ellipse class="pb-gel" cx="0" cy="0" rx="30" ry="11"/>
-    <path class="pb-cable" d="M0 -92 C-6 -130 40 -150 70 -190"/>
-    <path class="pb-body" d="M-24 -4 Q-24 -16 -19 -24 L-13 -44 Q-12 -50 -12 -58 L-12 -86 Q-12 -96 0 -96 Q12 -96 12 -86 L12 -58 Q12 -50 13 -44 L19 -24 Q24 -16 24 -4 Q24 3 17 3 L-17 3 Q-24 3 -24 -4 Z"/>
-    <rect class="pb-foot" x="-21" y="-3" width="42" height="6" rx="3"/><circle class="pb-mark" cx="-17" cy="-20" r="2.6"/></g>
-  </svg></div>
-  <div class="pb-side"><div id="pbForm"></div>
-   <p class="mu sm" id="pbN" style="margin:10px 0 0"></p><div class="prog"><i id="pbBar"></i></div>
-   <div class="pb-chips" id="pbChips"></div>
-   <details class="sm" style="margin-top:12px;background:var(--pn2)"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vit}</details>
-   <button class="pri" id="next" style="width:100%;margin-top:14px">Procedi a diagnosi e decisione</button></div>
- </div>`;
- wireScreen(app);
- const svg=app.querySelector('.pb-svg'),pr=app.querySelector('#pbProbe'),idle=app.querySelector('#pbIdle'),form=app.querySelector('#pbForm');
- const scr={};app.querySelectorAll('[data-us]').forEach(el=>scr[el.dataset.us]=el);
- let act=null,drag=false,pend=null;
- const status=()=>{
-  const n=fin.filter(f=>S.w[f.id]).length;
-  app.querySelector('#pbN').textContent=`${n} di ${fin.length} finestre valutate`;app.querySelector('#pbBar').style.width=pct(n,fin.length)+'%';
-  app.querySelector('#pbChips').innerHTML=fin.map(f=>{const r=S.w[f.id];return `<span class="${r?'done':seen[f.id]?'seen':''}">${esc(WIN[f.id].t)} · ${r?(r.g==='normale'?'normale':'alterata'):seen[f.id]?'trovata':'da trovare'}</span>`}).join('');
-  app.querySelectorAll('.pb-z').forEach(g=>{const id=g.dataset.z;g.classList.toggle('seen',!!seen[id]||!!S.w[id]);g.classList.toggle('done',!!S.w[id]);g.classList.toggle('on',id===act)});
+/* ---- esame: si trascina la sonda; i punti di repere sono invisibili finché non vengono trovati ----
+   Sonda ferma su un punto (o dito sollevato lì sopra): si apre l'immagine. «Concludi» = cerchio verde, non più modificabile.
+   Chiuso senza concludere = cerchio rosso: tornandoci sopra con la sonda si riapre. */
+function renderExam(c,g){
+ const fin=c.finestre.filter(f=>WIN[f.id]),R=24;
+ if(PP.gid!==g.id){PP.gid=g.id;PP.x=640;PP.y=676}
+ const pts=fin.map(f=>{const w=WIN[f.id],st=S.w[f.id];return `<g class="pt${st&&st.done?' done':S.seen[f.id]?' seen':''}" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="21"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
+ const probe=`<g id="probe" transform="translate(${PP.x} ${PP.y})"><ellipse class="pb-gel" cx="0" cy="0" rx="30" ry="11"/>
+  <path class="pb-cable" d="M0 -92 C-6 -130 40 -150 70 -190"/>
+  <path class="pb-body" d="M-24 -4 Q-24 -16 -19 -24 L-13 -44 Q-12 -50 -12 -58 L-12 -86 Q-12 -96 0 -96 Q12 -96 12 -86 L12 -58 Q12 -50 13 -44 L19 -24 Q24 -16 24 -4 Q24 3 17 3 L-17 3 Q-24 3 -24 -4 Z"/>
+  <rect class="pb-foot" x="-21" y="-3" width="42" height="6" rx="3"/><circle class="pb-mark" cx="-17" cy="-20" r="2.6"/></g>`;
+ app.innerHTML=`${sHead(c)}<h2 style="margin-bottom:8px">${esc(c.titolo)}</h2>
+ <div class="exam"><div class="manq">${figure(c,{cls:'ex',id:'exSvg',vb:'174 70 520 650',wake:!Object.keys(S.seen).length,inner:pts+probe})}</div>
+ <div><p class="mu sm" style="margin:0">Trascina la sonda su torace e addome: quando trovi un punto di repere si apre l'immagine ecografica.</p>
+  <div class="cnt" id="cnt" role="status"></div>
+  <button class="pri" id="next" style="width:100%">Diagnosi</button>
+  <details class="sm" style="background:var(--pn2);margin-top:12px"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vitChips(c,true)}</details></div></div>`;
+ const svg=document.getElementById('exSvg'),pr=document.getElementById('probe');
+ const mark=()=>{
+  const nd=fin.filter(f=>S.w[f.id]&&S.w[f.id].done).length;
+  document.getElementById('cnt').innerHTML=`<span>Punti di repere <b>${fin.length}</b></span><span class="g">conclusi <b>${nd}</b></span><span class="r">da concludere <b>${fin.length-nd}</b></span>`;
+  svg.querySelectorAll('.pt').forEach(e=>{const st=S.w[e.dataset.z];e.classList.toggle('done',!!(st&&st.done));e.classList.toggle('seen',!!S.seen[e.dataset.z])});
  };
- const drawForm=()=>{
-  if(!act){form.innerHTML='<p class="mu sm" style="margin:8px 0 0">Muovi la sonda sul paziente: quando trovi una finestra utile compare l\'immagine e qui sotto puoi giudicarla. Le finestre che non giudichi risultano "non valutate".</p>';return}
-  const w=WIN[act],sv=S.w[act],g=pend&&pend.id===act?pend.g:(sv?sv.g:null),a=sv?sv.a:null,ft=scr[act].querySelector('.ft');
-  form.innerHTML=`<p style="margin:8px 0 0"><b>${esc(w.n)}</b></p><p class="mu pb-credit">${ft?ft.innerHTML:''}</p>
-  <div class="seg"><button data-g="normale" class="${g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${g==='alterato'?'sel':''}">Alterato</button></div>
-  ${g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(x=>`<label><input type="radio" name="alt" value="${esc(x)}" ${a===x?'checked':''}>${esc(x)}</label>`).join('')}</div>`:''}
-  ${sv?'<button class="ghost" id="rm" style="width:100%">Rimuovi giudizio (torna "non valutata")</button>':''}`;
-  const id=act;
-  form.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{
-   if(b.dataset.g==='normale'){pend=null;S.w[id]={g:'normale',a:null};saveDraft()}
-   else if(!(S.w[id]&&S.w[id].g==='alterato')){pend={id,g:'alterato'}}
-   status();drawForm()});
-  form.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{pend=null;S.w[id]={g:'alterato',a:i.value};saveDraft();status();drawForm()});
-  const rm=form.querySelector('#rm');if(rm)rm.onclick=()=>{delete S.w[id];pend=null;saveDraft();status();drawForm()};
- };
- const setActive=(f,d)=>{
-  const id=f?f.id:null;
-  if(id!==act){
-   act=id;idle.hidden=!!id;for(const k in scr)scr[k].hidden=k!==id;
-   if(id){seen[id]=true;const v=scr[id].querySelector('video');if(v){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
-    const cv=scr[id].querySelector('canvas[data-sim]');if(cv)playClip(cv,cv.dataset.sim)}
-   status();drawForm();
-  }
-  if(id){const s=scr[id].querySelector('.scr');if(s)s.style.opacity=d<R*.5?1:Math.max(.3,1-(d-R*.5)/(R*.5)*.7)}
- };
+ let drag=false,cand=null,blocked=null,tmr=0;
+ const near=(x,y)=>{let best=null,bd=R;for(const f of fin){const st=S.w[f.id];if(st&&st.done)continue;const w=WIN[f.id],d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f.id}}return best};
+ const open=id=>{clearTimeout(tmr);cand=null;drag=false;svg.classList.remove('drag');blocked=id;S.seen[id]=true;saveDraft();mark();openPoint(c,id,()=>{mark();pr.classList.toggle('hit',!!near(PP.x,PP.y))})};
  const move=e=>{
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
-  const x=Math.max(222,Math.min(646,p.x)),y=Math.max(246,Math.min(708,p.y-(e.pointerType==='touch'?42:0)));
-  pr.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-  let best=null,bd=R;for(const f of fin){const w=WIN[f.id],d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f}}
-  setActive(best,bd);
+  const x=clamp(p.x,186,682),y=clamp(p.y-(e.pointerType==='touch'?42:0),86,712);
+  PP.x=x;PP.y=y;pr.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  const id=near(x,y);pr.classList.toggle('hit',!!id);
+  if(id!==blocked)blocked=null;
+  if(id&&id!==blocked){if(cand!==id){cand=id;clearTimeout(tmr);tmr=setTimeout(()=>{if(cand===id&&svg.isConnected)open(id)},380)}}
+  else{cand=null;clearTimeout(tmr)}
  };
- svg.addEventListener('pointerdown',e=>{drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');move(e);e.preventDefault()});
+ svg.addEventListener('pointerdown',e=>{drag=true;blocked=null;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');move(e);e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(drag)move(e)});
- const up=()=>{drag=false;svg.classList.remove('drag')};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
- document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent();scrollTo(0,0)};
- status();drawForm();
- if(/[?&]demo=([a-z0-9]+)/.test(location.search)){const w=WIN[RegExp.$1];if(w){const m=svg.getScreenCTM(),q=new DOMPoint(w.x+8,w.y+6).matrixTransform(m);move({clientX:q.x,clientY:q.y,pointerType:'mouse'})}}
+ const up=()=>{if(!drag)return;drag=false;svg.classList.remove('drag');if(cand)open(cand)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent(c.id);scrollTo(0,0)};
+ mark();
 }
-function bindHS(fn){app.querySelectorAll('.hs').forEach(g=>{g.onclick=()=>fn(g.dataset.w);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(g.dataset.w)}}})}
-
-const sheet=document.getElementById('sheet'),shIn=document.getElementById('shIn');
-let lastFocus=null;
-function closeSheet(){cancelAnimationFrame(raf);if(!sheet.hidden){sheet.hidden=true;shIn.innerHTML='';lastFocus?.focus?.()}}
-sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-function openWindow(c,wid){
+function openPoint(c,wid,after){
  const f=c.finestre.find(x=>x.id===wid),w=WIN[wid];if(!f||!w)return;
- lastFocus=document.activeElement;
- const cur=S.w[wid]?{...S.w[wid]}:{g:null,a:null};
- let built=false;
+ const cur=S.w[wid]?{g:S.w[wid].g,a:S.w[wid].a}:{g:null,a:null};
+ openSheet(`${shHead(esc(w.n))}${usScreen(f,w)}<div id="form"></div>`,false,after);
+ const fm=shIn.querySelector('#form'),keep=()=>{if(cur.g){S.w[wid]={g:cur.g,a:cur.a,done:false};saveDraft()}};
  const draw=()=>{
   /* lo schermo si costruisce una volta sola: cambiare giudizio non fa ripartire la clip */
-  if(!built){shIn.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 id="shT" style="margin:0">${esc(w.n)}</h3><button class="ghost" id="x" aria-label="Chiudi">Chiudi</button></div>
-   ${usScreen(f,w)}<div id="form"></div>`;
-   wireScreen(shIn);shIn.querySelector('#x').onclick=closeSheet;built=true}
-  const fm=shIn.querySelector('#form');
   fm.innerHTML=`<p style="margin:14px 0 0"><b>Il reperto è:</b></p>
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
   ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
-  <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Salva giudizio</button>
-  ${S.w[wid]?'<button class="ghost" id="rm" style="width:100%;margin-top:8px">Rimuovi giudizio (torna "non valutata")</button>':''}`;
-  fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;draw()});
-  fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;fm.querySelector('#ok').disabled=false});
-  fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a};saveDraft();closeSheet();renderStudent()};
-  const rm=fm.querySelector('#rm');if(rm)rm.onclick=()=>{delete S.w[wid];saveDraft();closeSheet();renderStudent()};
+  <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button>
+  <p class="mu sm" style="margin:8px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: puoi tornarci sopra con la sonda.</p>`;
+  fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw()});
+  fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
+  fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a,done:true};saveDraft();closeSheet()};
  };
- sheet.hidden=false;draw();shIn.querySelector('#x').focus();
+ draw();
+}
+function renderDiag(c,g){
+ const nv=c.finestre.filter(f=>!(S.w[f.id]&&S.w[f.id].done)).length;
+ const opt=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
+ app.innerHTML=`${sHead(c)}<h2>Diagnosi e decisione</h2>
+ ${nv?`<p class="demo">Punti di repere non conclusi: ${nv} su ${c.finestre.length} (contano come non valutati). Puoi tornare all'esame.</p>`:''}
+ <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${opt('d',c.diagnosi.opzioni,S.d)}
+ <h3>Qual è la decisione clinica successiva?</h3>${opt('c',c.decisione.opzioni,S.c)}
+ <div id="conf"></div>
+ <div class="row"><button class="ghost" id="back">Torna all'esame</button><button class="pri" id="send">Invia le risposte</button></div>`;
+ app.querySelectorAll('input[name=d]').forEach(i=>i.onchange=()=>{S.d=+i.value;saveDraft()});
+ app.querySelectorAll('input[name=c]').forEach(i=>i.onchange=()=>{S.c=+i.value;saveDraft()});
+ document.getElementById('back').onclick=()=>{S.step='esame';saveDraft();renderStudent(c.id)};
+ document.getElementById('send').onclick=()=>{
+  const miss=[S.d==null&&'diagnosi',S.c==null&&'decisione'].filter(Boolean);
+  document.getElementById('conf').innerHTML=`<div class="card" style="margin-bottom:12px;border:2px solid var(--ac)"><p><b>Confermi l'invio?</b> Dopo l'invio non potrai modificare le risposte.${miss.length?' Mancano: '+miss.join(' e ')+'.':''}</p><div class="row"><button class="ghost" id="no">Annulla</button><button class="pri" id="yes">Sì, invia</button></div></div>`;
+  document.getElementById('no').onclick=()=>document.getElementById('conf').innerHTML='';
+  document.getElementById('yes').onclick=()=>{
+   const w={};for(const f of c.finestre){const x=S.w[f.id];if(x&&x.done)w[f.id]={g:x.g,a:x.a}}
+   db.submit(g,S.anon,{t:Date.now(),id:S.anon,w,d:S.d,c:S.c,s:g.started_at?Math.round((Date.now()-Date.parse(g.started_at))/1000):null});
+   S.sent=true;saveDraft();renderStudent(c.id);scrollTo(0,0)};
+ };
+}
+/* ---- game concluso: le proprie risposte sul paziente, percentuali di tutti, classifica anonima ---- */
+function studentResults(c0,g){
+ const sum=SUM[g.id]||null,c=(sum&&sum.caso)||c0,part=!!(S&&S.gid===g.id&&S.ok),N=sum?sum.n:0;
+ const mine={};if(part)for(const f of c.finestre){const x=S.w[f.id];if(x&&x.done)mine[f.id]=x}
+ const fin=c.finestre.filter(f=>WIN[f.id]),nOk=fin.filter(f=>okWin(f,mine[f.id])).length;
+ const pw=id=>sum&&N&&sum.win[id]?pct(sum.win[id].ok,N):null;
+ const lbHTML=()=>{if(!sum)return'<p class="mu">Classifica in arrivo…</p>';if(!sum.lb.length)return'<p class="mu">Nessuna risposta registrata.</p>';
+  return sum.lb.map(r=>{const pos=1+sum.lb.filter(x=>x.s>r.s).length,me=part&&r.id===S.anon;return `<div class="lbrow${me?' me':''}"><span>${pos}°</span><span>${esc(r.id)}${me?' · tu':''}</span><b>${r.s}/${sum.max}</b></div>`}).join('')};
+ if(!part){
+  app.innerHTML=`<div class="top"><span class="chip">${esc(c.protocollo)}</span></div><div class="kick">Game concluso</div><h1>${esc(c.titolo)}</h1>
+  <p class="mu">Il docente ha concluso questo game. Segui l'analisi di gruppo in aula.</p><div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>`;return;
+ }
+ const myS=scoreOf(c,{w:mine,d:S.d,c:S.c}),inLb=sum&&sum.lb.some(r=>r.id===S.anon),pos=sum?1+sum.lb.filter(x=>x.s>myS).length:null;
+ const pts=fin.map(f=>{const w=WIN[f.id],ok=okWin(f,mine[f.id]),p=pw(f.id);
+  return `<g class="rp ${ok?'ok':'ko'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${ok?'risposta esatta':mine[f.id]?'risposta errata':'non valutato'}"><circle cx="${w.x}" cy="${w.y}" r="20"/><text x="${w.x}" y="${w.y}">${ok?'✓':'✗'}</text>${p!=null?`<text class="pc" x="${w.x}" y="${w.y+31}">${p}%</text>`:''}</g>`}).join('');
+ const qa=(tit,qq,sel)=>{const ok=sel===qq.corretta;return `<p style="margin:0 0 4px"><b>${tit}</b></p><p style="margin:0 0 4px">La tua risposta: <span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${sel==null?'nessuna':esc(qq.opzioni[sel])}</span></p>${ok?'':`<p style="margin:0 0 4px">Risposta esatta: <b>${esc(qq.opzioni[qq.corretta])}</b></p>`}`};
+ app.innerHTML=`${sHead(c)}<div class="kick">Game concluso</div><h1>I tuoi risultati</h1>
+ <div class="exam"><div><div class="manq">${figure(c,{vb:'174 70 520 650',inner:pts})}</div></div>
+ <div style="display:grid;gap:12px">
+  <p class="demo" style="margin:0">Questa rappresentazione mostra <b>le tue risposte</b>: ✓ esatta, ✗ errata o non valutata. Sotto ogni punto c'è la percentuale di partecipanti che ha risposto bene. Tocca un punto per rivedere l'immagine e la soluzione.</p>
+  <div class="stat"><div><b>${pct(nOk,fin.length)}%</b><small>le tue risposte esatte (${nOk} su ${fin.length})</small></div>
+   <div><b>${sum?sumOkPct(sum)+'%':'…'}</b><small>risposte esatte di tutti i partecipanti</small></div>
+   ${inLb?`<div><b>${pos}°</b><small>la tua posizione su ${N} · ${myS}/${sum.max} punti</small></div>`:''}</div>
+  ${ls.get('rejected:'+g.id,false)||!S.sent?'<p class="demo" style="margin:0">Non avevi inviato le risposte prima della chiusura: i risultati qui sopra valgono per te, ma non entrano in classifica.</p>':''}
+  <div class="card"><h3>Diagnosi e decisione</h3>${g.reveal?`${qa('Diagnosi',c.diagnosi,S.d)}<div style="height:10px"></div>${qa('Decisione clinica',c.decisione,S.c)}<p class="mu sm" style="margin:10px 0 0">${esc(c.spiegazione||'')}</p>`:'<p class="mu" style="margin:0">La soluzione compare qui quando il docente la mostra in aula.</p>'}</div>
+  <div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>
+ </div></div>`;
+ bindPts('.rp',wid=>{const f=c.finestre.find(x=>x.id===wid),w=WIN[wid],ok=okWin(f,mine[wid]),p=pw(wid);
+  openSheet(`${shHead(esc(w.n))}${usScreen(f,w)}
+  <p style="margin:14px 0 4px">La tua risposta: <span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${esc(ansTxt(mine[wid]))}</span></p>
+  <p style="margin:0 0 4px">Risposta esatta: <b>${esc(expTxt(f))}</b></p>
+  ${p!=null?`<p class="mu sm" style="margin:0">Ha risposto correttamente il ${p}% dei partecipanti.</p>`:''}`)});
 }
 
 /* ================= DOCENTE ================= */
 /* link pubblico: quello salvato, altrimenti l'indirizzo attuale della pagina */
 const ARTIFACT_URL='https://claude.ai/artifact/F4EgFKQ6zZojUwWRBPbV7R';
-function baseURL(){const s=ls.get('base','');if(s)return s;if(/claudeusercontent\.com$|claude\.ai$/.test(location.hostname))return ARTIFACT_URL;return /^https?:/.test(location.protocol)?location.origin+location.pathname:''}
+function baseURL(){const s=ls.get('base','');if(s)return s;if(/claudeusercontent\.com$|claude\.ai$/.test(location.hostname))return ARTIFACT_URL;return /^https?:/.test(location.protocol)?location.origin+location.pathname+(SB_ON?'':'?locale=1'):''}
 const isLocal=()=>/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:';
-function scoreOf(c,r){
- let s=0;for(const f of c.finestre){const a=r.w[f.id];if(!a)continue;if(a.g===f.giudizio){s+=SCORE.giudizio;if(f.giudizio==='alterato'&&a.a===f.alterazione)s+=SCORE.alterazione}}
- if(r.d===c.diagnosi.corretta)s+=SCORE.diagnosi;if(r.c===c.decisione.corretta)s+=SCORE.decisione;return s;
+const needLogin=()=>{if(SB_ON&&!sb.ses()){teacherLogin();return true}return false};
+const errBox=e=>`<div class="card"><h2>Collegamento non riuscito</h2><p class="mu">${esc((e&&e.message)||'errore')}. Controlla la rete e ricarica la pagina.</p><a class="btn ghost" href="#">Home</a></div>`;
+/* accesso del docente: senza accesso non si possono aprire i game né leggere le risposte */
+function teacherLogin(){
+ app.innerHTML=`<div class="top">${LOGO}<a class="btn ghost" href="#">Home</a></div>
+ <form class="card rings" id="lg" style="max-width:460px;margin:6vh auto"><div class="kick">Game simulator ecografico</div><h2>Accesso del docente</h2>
+  <p class="mu sm">Serve per aprire i casi, avviare i game e vedere i risultati. I partecipanti non devono accedere: entrano con il QR code.</p>
+  <p style="margin:10px 0 4px"><label for="lgE">Email</label></p><input type="email" id="lgE" autocomplete="username" required>
+  <p style="margin:10px 0 4px"><label for="lgP">Password</label></p><input type="password" id="lgP" autocomplete="current-password" required>
+  <p id="lgM" class="sm" role="alert" style="color:var(--ac2);min-height:1.4em;margin:8px 0"></p>
+  <button class="pri" style="width:100%">Entra</button>
+  <p class="sm mu" style="margin-top:12px"><a href="?locale=1${esc(location.hash)}" style="color:inherit">Prova senza accesso</a>: i dati restano solo su questo dispositivo.</p></form>`;
+ const fm=document.getElementById('lg');
+ fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('button'),m=document.getElementById('lgM');b.disabled=true;m.textContent='';
+  try{await sb.login(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value);route()}
+  catch(err){m.textContent=/fetch|network/i.test(err.message)?'Collegamento non riuscito: controlla la rete.':err.message;b.disabled=false}};
 }
-const maxScore=c=>c.finestre.reduce((s,f)=>s+SCORE.giudizio+(f.giudizio==='alterato'?SCORE.alterazione:0),0)+SCORE.diagnosi+SCORE.decisione;
-function fake(c,n){
- const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function qrHTML(url){
+ if(!baseURL())return'<p>QR in attesa del link pubblico (Strumenti del docente)</p>';
+ if(!window.qrcode)return'<p>Libreria QR non caricata</p>';
+ try{const k=qrcode(0,'M');k.addData(url);k.make();return k.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return'<p>QR non disponibile</p>'}
+}
+function closeQR(){const e=document.getElementById('qrbig');if(e)e.remove()}
+function openQR(url){closeQR();const d=document.createElement('div');d.id='qrbig';d.className='qrbig';d.setAttribute('role','dialog');d.setAttribute('aria-label','QR code ingrandito: clicca per chiudere');
+ d.innerHTML=`<b>Scansiona con il tuo device mobile</b><div class="qr">${qrHTML(url)}</div><span class="url" style="font-size:16px">${esc(url)}</span>`;d.onclick=closeQR;document.body.appendChild(d)}
+/* chiusura del game: stop agli invii, lettura delle risposte, riepilogo salvato nel game (serve ai telefoni e allo storico) */
+async function endGame(c,g){
+ await db.patch(g.id,{status:'ended',ended_at:nowISO()});
+ const[R,k]=await Promise.all([db.responses(g.id),db.counts(g.id)]),sum=buildSummary(c,R,k.players);
+ await db.patch(g.id,{summary:sum,partecipanti:sum.players});
+}
+/* partecipanti fittizi, solo nelle prove senza collegamento */
+function fake(c,g,n){
+ const rnd=a=>a[Math.floor(Math.random()*a.length)],rs=ls.get('rs:'+g.id,[]),pl=ls.get('pl:'+g.id,[]);
  for(let i=0;i<n;i++){
   const w={};
   for(const f of c.finestre){if(Math.random()<.15)continue;const k=WIN[f.id].k;
-   const g=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
-   w[f.id]={g,a:g==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(ALT[k])):null}}
-  const pick=(q,p)=>Math.random()<p?q.corretta:Math.floor(Math.random()*q.opzioni.length);
-  store.submit(c.id,{t:Date.now(),id:Math.random()<.4?String(1000+Math.floor(Math.random()*9000)):null,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)},true);
+   const gg=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
+   w[f.id]={g:gg,a:gg==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(ALT[k])):null}}
+  const pick=(qq,p)=>Math.random()<p?qq.corretta:Math.floor(Math.random()*qq.opzioni.length),id=newAnon();
+  pl.push(id);rs.push({t:Date.now(),id,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
  }
+ ls.set('rs:'+g.id,rs);ls.set('pl:'+g.id,pl);
 }
-function teacher(){
- const cs=cases();if(!tCase||!getCase(tCase))tCase=ls.get('tcase',cs[0].id);
- if(!getCase(tCase))tCase=cs[0].id;
- if(SB_ON&&!sb.ses())return teacherLogin();
- renderTeacher();
- let giro=false;
- const tick=async()=>{
-  let cambiato=false;
-  if(sb.online()&&!giro){giro=true;const id=tCase,e0=sb.err;
-   try{const[ch]=await Promise.all([sb.pullState(id),sb.pullResponses(id)]);cambiato=ch}catch(e){sb.fail(e)}
-   giro=false;if(location.hash!=='#docente')return;if(!sb.ses())return teacher();if(sb.err!==e0)cambiato=true}
-  const el=document.getElementById('cnt');if(el&&(cambiato||+el.textContent!==store.responses(tCase).length))renderTeacher();
+/* ---- pagina del caso al proiettore: video, monitor, anamnesi, QR, comandi del game ---- */
+async function presenta(id){
+ if(needLogin())return;
+ const my=nav,c=getCase(id),num=String(cases().indexOf(c)+1).padStart(2,'0');let g=null,cnt={players:0,done:0},shown='',busy=false;
+ app.innerHTML='<p class="mu">Apertura del caso…</p>';
+ try{g=await db.current(id);if(!g)g=await db.create(id)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ if(my!==nav)return;
+ const url=(baseURL()||'')+'#'+c.id,key=()=>g.id+g.status;
+ const upd=()=>{
+  const tm=document.getElementById('tm');if(!tm)return;
+  const t0=g.started_at?Date.parse(g.started_at):0,t1=g.status==='ended'&&g.ended_at?Date.parse(g.ended_at):Date.now();
+  tm.textContent=fmtT(t0?(t1-t0)/1000:0);document.getElementById('np').textContent=cnt.players;document.getElementById('nd').textContent=cnt.done;
+  const er=document.getElementById('net');if(er)er.textContent=sb.err?'Collegamento non riuscito, riprovo…':'';
  };
- tick();poll=setInterval(tick,2000);
+ const draw=()=>{
+  shown=key();const st=g.status,src=VID[id]||c.video||'',extra=vitChips(c,false);
+  app.innerHTML=`<div class="pv">
+  <div class="pv-h"><div class="row" style="flex-wrap:nowrap"><a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso ${num} · ${esc(c.protocollo)}</div><h1>${esc(c.titolo)}</h1></div></div><span class="pill">Game simulator ecografico</span></div>
+  <div class="vid" id="vid">${src?`<video src="${esc(src)}" controls playsinline preload="metadata"></video>`:`<div class="ph"><b>Video introduttivo del caso</b><p class="sm" style="margin:6px 0 12px">Carica il filmato (.mp4) per proiettarlo da qui</p><label class="btn ghost">Carica video<input type="file" id="vf" accept="video/*" hidden></label></div>`}</div>
+  <div class="pv-g"><div>${monitorHTML(c)}</div>
+   <div class="card rings"><div class="kick">Anamnesi, segni e sintomi</div><p style="font-size:clamp(17px,1.45vw,23px);margin:8px 0 0">${esc(c.scenario)}</p>${extra}</div>
+   <button class="qrc" id="qrc" aria-label="Ingrandisci il QR code a tutto schermo"><div class="qr">${qrHTML(url)}</div><span>Scansiona con il tuo device mobile</span><span class="url">${esc(baseURL()?url:'')}</span>${isLocal()&&!ls.get('base','')?'<span class="url">Indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico.</span>':''}</button></div>
+  <div class="bar2">
+   <div class="row">${st==='lobby'?'<button class="pri" id="start">Inizia il game</button>':st==='running'?`<span class="chip" style="background:var(--ok);color:#04220f;font-size:15px;padding:8px 14px">● Game in corso</span>${!SB_ON?'<button class="ghost" id="sim">Simula 25 partecipanti</button>':''}`:'<span class="chip" style="font-size:15px;padding:8px 14px">Game concluso</span><button id="new">Nuovo game</button>'}</div>
+   <div class="mid"><div class="tile t"><b id="tm">00:00</b><small>tempo</small></div><div class="tile"><b id="np">0</b><small>${st==='lobby'?'in sala d\'attesa':'partecipanti'}</small></div><div class="tile"><b id="nd">0</b><small>hanno concluso</small></div></div>
+   <div class="row">${st==='ended'?`<a class="btn pri" href="#analisi-${esc(g.id)}">Vai all'analisi di gruppo</a>`:`<button class="pri" id="end" ${st==='running'?'':'disabled'}>Termina game e analisi di gruppo</button>`}<a class="btn ghost" href="#storico">Storico</a></div>
+  </div><p class="sm" id="net" role="status" style="color:var(--ac2);margin:0;min-height:1em"></p></div>`;
+  wireMonitor(app);
+  document.getElementById('qrc').onclick=()=>openQR(url);
+  const vf=document.getElementById('vf');if(vf)vf.onchange=e=>{const f=e.target.files[0];if(!f)return;if(VID[id])URL.revokeObjectURL(VID[id]);VID[id]=URL.createObjectURL(f);document.getElementById('vid').innerHTML=`<video src="${VID[id]}" controls playsinline></video>`};
+  const act=fn=>async e=>{if(busy)return;busy=true;e.currentTarget.disabled=true;try{await fn()}catch(err){sb.fail(err)}busy=false;if(my===nav){if(key()!==shown)draw();else upd()}};
+  const b1=document.getElementById('start');if(b1)b1.onclick=act(async()=>{const t=nowISO();await db.patch(g.id,{status:'running',started_at:t});g={...g,status:'running',started_at:t}});
+  const b2=document.getElementById('end');if(b2)b2.onclick=e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Conferma: termina il game';setTimeout(()=>{if(b.isConnected&&!busy){delete b.dataset.s;b.textContent='Termina game e analisi di gruppo'}},4000);return}
+   act(async()=>{await endGame(c,g);if(my===nav)location.hash='analisi-'+g.id})(e)};
+  const b3=document.getElementById('new');if(b3)b3.onclick=act(async()=>{g=await db.create(id);cnt={players:0,done:0}});
+  const b4=document.getElementById('sim');if(b4)b4.onclick=()=>{fake(c,g,25);tick()};
+  upd();
+ };
+ const tick=async()=>{
+  if(busy)return;
+  try{const n=await db.current(id);if(n&&!busy)g=n;if(g.status!=='ended')cnt=await db.counts(g.id);sb.err=''}
+  catch(e){sb.fail(e);if(SB_ON&&!sb.ses()&&my===nav)return route()}
+  if(my!==nav||busy)return;if(key()!==shown)draw();else upd();
+ };
+ draw();tick();poll=setInterval(tick,2000);poll2=setInterval(upd,500);
 }
-/* accesso del docente: senza accesso le risposte dei telefoni non si possono leggere */
-function teacherLogin(){
- app.innerHTML=`<div class="top"><h2 style="margin:0">Console docente</h2><a class="btn ghost" href="#">Home</a></div>
- <form class="card" id="lg" style="max-width:460px"><h3>Accesso del docente</h3>
-  <p class="mu sm">Serve per vedere le risposte dei partecipanti e chiudere i casi. I partecipanti non devono accedere.</p>
-  <p style="margin:10px 0 4px"><label for="lgE">Email</label></p><input type="email" id="lgE" autocomplete="username" required style="width:100%">
-  <p style="margin:10px 0 4px"><label for="lgP">Password</label></p><input type="password" id="lgP" autocomplete="current-password" required style="width:100%">
-  <p id="lgM" class="sm" role="alert" style="color:var(--ac);min-height:1.4em;margin:8px 0"></p>
-  <button class="pri" style="width:100%">Entra</button>
-  <p class="sm mu" style="margin-top:12px"><a href="?locale=1#docente" style="color:inherit">Prova senza accesso</a>: i dati restano solo su questo dispositivo.</p></form>`;
- const fm=document.getElementById('lg');
- fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('button'),m=document.getElementById('lgM');b.disabled=true;m.textContent='';
-  try{await sb.login(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value);teacher()}
-  catch(err){m.textContent=/fetch|network/i.test(err.message)?'Collegamento non riuscito: controlla la rete.':err.message;b.disabled=false}};
-}
-addEventListener('storage',e=>{if(location.hash==='#docente'&&e.key&&e.key.startsWith(K))renderTeacher()});
-function renderTeacher(){
- const c=getCase(tCase),R=store.responses(c.id),closed=store.closed(c.id),rev=store.reveal(c.id),url=(baseURL()||'')+'#'+c.id;
- app.innerHTML=`<div class="top"><h2 style="margin:0">Console docente</h2><div class="row"><a class="btn ghost" href="#crediti">Clip e licenze</a><a class="btn ghost" href="#">Home</a></div></div>
- <div class="tabs" role="tablist">${cases().map(x=>`<button role="tab" aria-selected="${x.id===c.id}" data-c="${esc(x.id)}" class="${x.id===c.id?'sel':''}">${esc(x.titolo)}</button>`).join('')}</div>
- <div class="tgrid">
-  <div class="card"><div class="qr" id="qr"></div>
-   <p class="url" style="margin-top:8px">${baseURL()?esc(url):'Imposta il link pubblico in "Impostazioni" per generare il QR.'}</p>
-   ${isLocal()&&!ls.get('base','')?'<p class="demo">Stai usando un indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico (vedi Impostazioni).</p>':''}
-   <div class="row" style="justify-content:space-between;margin-top:8px"><div><div class="big" id="cnt">${R.length}</div><span class="mu">risposte ricevute</span></div><span class="chip ${closed?'off':'on'}">${closed?'Caso chiuso':'Raccolta aperta'}</span></div>
-   <div class="row" style="margin-top:14px">
-    <button class="pri" id="close">${closed?'Riapri il caso':'Chiudi il caso'}</button>
-    ${closed?`<button id="rev">${rev?'Nascondi soluzione':'Mostra soluzione'}</button>`:''}
-   </div>
-   <div class="row" style="margin-top:10px">${sb.online()?'':'<button class="ghost" id="sim">Simula 25 risposte</button>'}<button class="ghost" id="clr">Azzera</button>${sb.online()?'<button class="ghost" id="esci">Esci</button>':''}</div>
-   ${sb.online()?`<p class="sm mu" style="margin-top:10px">${sb.err?'<b style="color:var(--ac)">Collegamento non riuscito, riprovo…</b> ':'In tempo reale dai telefoni. '}Accesso: ${esc(sb.ses().email||'')}</p>`
-    :'<p class="demo" style="margin-top:10px">Senza collegamento: risposte salvate solo su questo browser. "Simula" genera partecipanti fittizi.</p>'}
-  </div>
-  <div class="card"><span class="chip">${esc(c.protocollo)}</span><h2 style="margin-top:8px">${esc(c.titolo)}</h2><p>${esc(c.scenario)}</p>
-   <div class="vit">${c.parametri.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-   <div class="vid" id="vid">${vidURL?`<video src="${vidURL}" controls></video>`:(c.video?`<video src="${esc(c.video)}" controls></video>`:'<div><b>Video introduttivo</b><br><span class="sm">Carica il video prodotto con Figma per proiettarlo da qui</span></div>')}</div>
-   <label class="btn ghost" style="margin-top:10px">Carica video (.mp4)<input type="file" id="vf" accept="video/*" hidden></label>
-  </div>
+/* ---- analisi di gruppo (anche dallo storico): percentuali sui punti di repere, clip, risposta esatta, diagnosi ---- */
+async function analisi(gid){
+ if(needLogin())return;
+ const my=nav;app.innerHTML='<p class="mu">Apertura dell\'analisi di gruppo…</p>';
+ let g,sum;
+ try{g=await db.get(gid);
+  if(g&&!g.summary){const c0=getCase(g.case_id);if(c0){const[R,k]=await Promise.all([db.responses(gid),db.counts(gid)]);g.summary=buildSummary(c0,R,k.players);if(g.status==='ended')await db.patch(gid,{summary:g.summary,partecipanti:g.summary.players})}}
+ }catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ if(my!==nav)return;
+ if(!g||!g.summary){app.innerHTML='<div class="card"><h2>Game non trovato</h2><p class="mu">Potrebbe essere stato eliminato dallo storico.</p><a class="btn ghost" href="#storico">Storico</a></div>';return}
+ sum=g.summary;const c=sum.caso,N=sum.n,fin=c.finestre.filter(f=>WIN[f.id]),revW={};let rev=!!g.reveal;
+ const pw=id=>N?pct(sum.win[id].ok,N):null;
+ const hist=(qq,arr,show)=>qq.opzioni.map((o,i)=>{const m=arr[i]||0,good=show&&i===qq.corretta;
+  return `<div class="hb${good?' ok':''}"><span class="t">${good?'✓ ':''}${esc(o)}</span><b>${show?pct(m,N)+'%':''}</b>${show?`<div class="tr"><i style="width:${pct(m,N)}%"></i></div>`:''}</div>`}).join('');
+ const dxHTML=()=>`<h3>Qual è la diagnosi più probabile?</h3>${hist(c.diagnosi,sum.d,rev)}<h3 style="margin-top:14px">Qual è la decisione clinica successiva?</h3>${hist(c.decisione,sum.c,rev)}
+  ${rev?`<div class="ans">Diagnosi: ${esc(c.diagnosi.opzioni[c.diagnosi.corretta])}</div><p>${esc(c.spiegazione||'')}</p><p class="sm mu" style="margin:0">Fonti delle clip (esempi, non del paziente): ${caseSources(c).map(esc).join('; ')}</p>`:''}`;
+ const pts=fin.map(f=>{const w=WIN[f.id],p=pw(f.id);return `<g class="ap ${p==null?'mid':p>=70?'hi':p>=40?'mid':'lo'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${p==null?'nessuna risposta':p+'% di risposte corrette'}"><circle cx="${w.x}" cy="${w.y}" r="22"/><text x="${w.x}" y="${w.y}">${p==null?'–':p+'%'}</text><text class="lb" x="${w.x}" y="${w.y+32}">${esc(w.t)}</text></g>`}).join('');
+ const dOk=N?pct(sum.d[c.diagnosi.corretta]||0,N):0,cOk=N?pct(sum.c[c.decisione.corretta]||0,N):0;
+ const dur=g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—';
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap"><a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Analisi di gruppo · ${esc(fmtD(g.ended_at))}</div><h1>${esc(c.titolo)}</h1></div></div>
+  <div class="row"><a class="btn ghost" href="#presenta-${esc(c.id)}">Torna al caso</a><a class="btn ghost" href="#storico">Storico</a></div></div>
+ <div class="an-g" style="margin-top:14px">
+  <div style="display:grid;gap:14px"><div class="card rings"><div class="kick">Anamnesi, segni e sintomi</div><p style="font-size:clamp(16px,1.3vw,20px);margin:8px 0 0">${esc(c.scenario)}</p>${vitChips(c,false)}</div>
+   ${monitorHTML(c)}<div class="card" id="dx">${dxHTML()}</div></div>
+  <div><div class="manq">${figure(c,{vb:'174 70 520 650',inner:pts})}</div>
+   <p class="mu sm" style="text-align:center;margin:8px 0">Sui cerchi: percentuale di partecipanti che ha risposto correttamente. Clicca un punto di repere per rivedere la clip e mostrare la risposta esatta.</p>
+   <div class="row" style="justify-content:center"><button class="pri" id="dxb">${rev?'Nascondi la diagnosi':'Indica la diagnosi del paziente'}</button></div></div>
  </div>
- <section id="out" style="margin-top:16px"></section>
- <details><summary>Impostazioni e configurazione del caso</summary>
-  <p class="sm mu" style="margin-top:10px">Link pubblico del simulatore (il QR punta a questo indirizzo + #id-caso). Lascia vuoto per usare l'indirizzo attuale della pagina.</p>
-  <div class="row"><input type="text" id="base" value="${esc(ls.get('base',''))}" placeholder="https://…" style="flex:1 1 260px"><button id="saveBase">Salva link</button></div>
-  <p class="sm mu" style="margin-top:14px">Configurazione dei casi in JSON: finestre, clip, risposte corrette, opzioni di diagnosi e decisione. Il docente la modifica senza toccare il codice.</p>
+ <div class="stat" style="margin-top:16px"><div><b>${sumOkPct(sum)}%</b><small>risposte corrette sui punti di repere</small></div><div><b>${dOk}%</b><small>diagnosi corretta</small></div><div><b>${cOk}%</b><small>decisione corretta</small></div><div><b>${N}</b><small>hanno concluso su ${sum.players} partecipanti · durata ${dur}</small></div></div>
+ <details><summary>Classifica generale (ID anonimi) · ${sum.lb.length} partecipanti</summary><div style="margin-top:10px;columns:2 320px;column-gap:24px">${sum.lb.length?sum.lb.map(r=>`<div class="lbrow" style="break-inside:avoid"><span>${1+sum.lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}</span><b>${r.s}/${sum.max}</b></div>`).join(''):'<p class="mu">Nessuna risposta registrata.</p>'}</div></details>`;
+ wireMonitor(app);
+ document.getElementById('dxb').onclick=e=>{rev=!rev;document.getElementById('dx').innerHTML=dxHTML();e.currentTarget.textContent=rev?'Nascondi la diagnosi':'Indica la diagnosi del paziente';if(rev)document.getElementById('dx').scrollIntoView({behavior:'smooth',block:'nearest'});db.patch(gid,{reveal:rev}).catch(sb.fail)};
+ const ansHTML=f=>{const s=sum.win[f.id],v=Math.max(0,N-s.n-s.a),M=N||1,seg=(k,cl,l)=>k?`<span class="${cl}" style="width:${k*100/M}%" title="${l}">${pct(k,M)>=9?pct(k,M)+'%':''}</span>`:'';
+  const top=Object.entries(s.alts).sort((p,r)=>r[1]-p[1]).map(([k,m])=>`${esc(k)} ${pct(m,s.a)}%`).join(' · ');
+  return `<div class="ans">Risposta esatta: ${esc(expTxt(f))}</div><p style="margin:0 0 8px">Ha risposto correttamente il <b>${pct(s.ok,N)}%</b> dei partecipanti (${s.ok} su ${N}).</p>
+  <div class="bar">${seg(s.n,'bN','Normale')}${seg(s.a,'bA','Alterato')}${seg(v,'bV','Non valutato')}</div>
+  <div class="leg"><span><i class="bN"></i>Normale</span><span><i class="bA"></i>Alterato</span><span><i class="bV"></i>Non valutato</span></div>${top?`<p class="sm mu" style="margin:0">Tra chi ha risposto «alterato»: ${top}</p>`:''}`};
+ bindPts('.ap',wid=>{const f=c.finestre.find(x=>x.id===wid),w=WIN[wid];
+  openSheet(`${shHead(esc(w.t)+' · '+esc(w.n))}${usScreen(f,w,{controls:true})}<div id="rvBox" style="margin-top:12px">${revW[wid]?ansHTML(f):'<button class="pri" id="rv" style="width:100%">Mostra la risposta esatta</button>'}</div>`,true);
+  const b=shIn.querySelector('#rv');if(b)b.onclick=()=>{revW[wid]=true;shIn.querySelector('#rvBox').innerHTML=ansHTML(f);const gp=app.querySelector(`.ap[data-w="${wid}"]`);if(gp)gp.classList.add('rev')}});
+}
+/* ---- storico: ogni game concluso resta in archivio con data, risultati e classifica ---- */
+async function storico(){
+ if(needLogin())return;
+ const my=nav;app.innerHTML='<p class="mu">Apertura dello storico…</p>';
+ let a;try{a=await db.list()}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ if(my!==nav)return;
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap"><a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Archivio</div><h1>Storico dei game</h1></div></div><a class="btn ghost" href="#">Home</a></div>
+ <div class="card" style="margin-top:14px;overflow-x:auto">${a.length?`<table><thead><tr><th>Data</th><th>Caso</th><th>Partecipanti</th><th>Durata</th><th></th></tr></thead><tbody>${a.map(g=>{const cc=getCase(g.case_id);
+  return `<tr><td>${esc(fmtD(g.ended_at))}</td><td>${esc(cc?cc.titolo:g.case_id)}</td><td>${g.partecipanti==null?'—':g.partecipanti}</td><td>${g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—'}</td>
+  <td><div class="row" style="justify-content:flex-end"><a class="btn" href="#analisi-${esc(g.id)}">Apri risultati e classifica</a><button class="ghost" data-del="${esc(g.id)}">Elimina</button></div></td></tr>`}).join('')}</tbody></table>`
+  :'<p class="mu" style="margin:0">Nessun game concluso. Ogni game terminato con «Termina game e analisi di gruppo» compare qui con data, risultati e classifica.</p>'}</div>`;
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Conferma eliminazione';return}b.disabled=true;try{await db.remove(b.dataset.del)}catch(e){sb.fail(e)}if(my===nav)storico()});
+}
+/* ---- strumenti del docente: accesso, link pubblico, casi in JSON ---- */
+function tools(){
+ if(needLogin())return;
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap"><a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docente</div><h1>Strumenti</h1></div></div>
+  <div class="row"><a class="btn ghost" href="#storico">Storico</a><a class="btn ghost" href="#crediti">Clip e licenze</a><a class="btn ghost" href="#">Home</a></div></div>
+ <div class="card" style="margin-top:14px">${sb.online()?`<p style="margin:0 0 10px">Accesso: <b>${esc(sb.ses().email||'')}</b></p><button class="ghost" id="esci">Esci</button>`:'<p class="demo" style="margin:0">Modalità di prova senza collegamento: game e risposte restano solo su questo browser.</p>'}</div>
+ <div class="card" style="margin-top:14px"><h3>Link pubblico del simulatore</h3><p class="sm mu">Il QR punta a questo indirizzo + #id-caso. Lascia vuoto per usare l'indirizzo attuale della pagina.</p>
+  <div class="row"><input type="text" id="base" value="${esc(ls.get('base',''))}" placeholder="https://…" style="flex:1 1 260px"><button id="saveBase">Salva link</button></div></div>
+ <details><summary>Configurazione dei casi (JSON)</summary>
+  <p class="sm mu" style="margin-top:10px">Finestre, clip, risposte corrette, opzioni di diagnosi e decisione, paziente (${Object.keys(PAZ).join(', ')}). Attenzione: le modifiche fatte qui valgono solo su questo browser e non arrivano ai telefoni; i casi definitivi vanno scritti nel codice.</p>
   <textarea id="json" spellcheck="false">${esc(JSON.stringify(cases(),null,1))}</textarea>
   <div class="row" style="margin-top:8px"><button id="apply">Applica</button><button class="ghost" id="reset">Ripristina esempi</button><button class="ghost" id="copy">Copia JSON</button><span id="jmsg" class="sm mu"></span></div>
-  <p class="sm mu">Clip reali (campo "clip"): ${Object.keys(LIB).join(', ')}. Segnaposto simulati: ${Object.keys(CLIPS).join(', ')}. In alternativa "video": "URL di una clip caricata". Finestre: ${Object.keys(WIN).join(', ')}.</p>
- </details>`;
- const qr=document.getElementById('qr');
- if(baseURL()&&window.qrcode){try{const q=qrcode(0,'M');q.addData(url);q.make();qr.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){qr.innerHTML='<p>QR non disponibile</p>'}}
- else qr.innerHTML=`<p>${baseURL()?'Libreria QR non caricata':'QR in attesa del link'}</p>`;
- app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tCase=b.dataset.c;ls.set('tcase',tCase);renderTeacher()});
- document.getElementById('close').onclick=()=>{store.setClosed(c.id,!closed);if(closed)store.setReveal(c.id,false);renderTeacher()};
- const rv=document.getElementById('rev');if(rv)rv.onclick=()=>{store.setReveal(c.id,!rev);renderTeacher()};
- const sm=document.getElementById('sim');if(sm)sm.onclick=()=>{fake(c,25);renderTeacher()};
- const lo=document.getElementById('esci');if(lo)lo.onclick=()=>{sb.logout();clearInterval(poll);teacher()};
- document.getElementById('clr').onclick=e=>{if(e.currentTarget.dataset.s){store.clear(c.id);store.setClosed(c.id,false);store.setReveal(c.id,false);renderTeacher()}else{e.currentTarget.dataset.s=1;e.currentTarget.textContent='Conferma azzeramento'}};
- document.getElementById('vf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);document.getElementById('vid').innerHTML=`<video src="${vidURL}" controls></video>`};
- document.getElementById('saveBase').onclick=()=>{ls.set('base',document.getElementById('base').value.trim().replace(/#.*$/,''));renderTeacher()};
+  <p class="sm mu">Clip reali (campo "clip"): ${Object.keys(LIB).join(', ')}. In alternativa "video": "URL di una clip caricata". Punti di repere: ${Object.keys(WIN).join(', ')}.</p></details>`;
+ const lo=document.getElementById('esci');if(lo)lo.onclick=()=>{sb.logout();route()};
+ document.getElementById('saveBase').onclick=()=>{ls.set('base',document.getElementById('base').value.trim().replace(/#.*$/,''));tools()};
  const jm=document.getElementById('jmsg');
- document.getElementById('apply').onclick=()=>{try{const v=JSON.parse(document.getElementById('json').value);if(!Array.isArray(v)||!v.every(x=>x.id&&Array.isArray(x.finestre)&&x.diagnosi&&x.decisione))throw new Error('struttura non valida');const bad=v.flatMap(x=>x.finestre.filter(f=>!WIN[f.id]).map(f=>f.id));if(bad.length)throw new Error('finestre sconosciute: '+bad.join(', '));ls.set('cases',v);tCase=v[0].id;renderTeacher()}catch(e){jm.textContent='Errore: '+e.message}};
- document.getElementById('reset').onclick=()=>{ls.del('cases');tCase=null;teacher()};
+ document.getElementById('apply').onclick=()=>{try{const v=JSON.parse(document.getElementById('json').value);if(!Array.isArray(v)||!v.every(x=>x.id&&Array.isArray(x.finestre)&&x.diagnosi&&x.decisione))throw new Error('struttura non valida');const bad=v.flatMap(x=>x.finestre.filter(f=>!WIN[f.id]).map(f=>f.id));if(bad.length)throw new Error('punti sconosciuti: '+bad.join(', '));ls.set('cases',v);jm.textContent='Applicato'}catch(e){jm.textContent='Errore: '+e.message}};
+ document.getElementById('reset').onclick=()=>{ls.del('cases');tools()};
  document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('json').value);jm.textContent='Copiato'}catch(e){jm.textContent='Copia non consentita: seleziona il testo manualmente'}};
- renderResults(c,R,closed,rev);
-}
-function renderResults(c,R,closed,rev){
- const out=document.getElementById('out');
- if(!closed){out.innerHTML=`<div class="card"><h3>Risultati</h3><p class="mu" style="margin:0">I risultati aggregati compaiono quando chiudi il caso, così i partecipanti non vengono influenzati.</p></div>`;return}
- const N=R.length||1;
- const win=c.finestre.map(f=>{const w=WIN[f.id];
-  let n=0,a=0,v=0,ok=0;const alts={};
-  for(const r of R){const x=r.w[f.id];if(!x){v++;continue}if(x.g==='normale')n++;else{a++;if(x.a)alts[x.a]=(alts[x.a]||0)+1}
-   if(x.g===f.giudizio&&(f.giudizio==='normale'||x.a===f.alterazione))ok++}
-  const seg=(cnt,cl,l)=>cnt?`<span class="${cl}" style="width:${cnt*100/N}%" title="${l}">${pct(cnt,N)>=9?pct(cnt,N)+'%':''}</span>`:'';
-  const top=Object.entries(alts).sort((p,q)=>q[1]-p[1]).map(([k,m])=>`${esc(k)} ${pct(m,a)}%`).join(' · ');
-  return `<div class="wr"><h3>${esc(w.t)} · ${esc(w.n)}</h3><div class="bar">${seg(n,'bN','Normale')}${seg(a,'bA','Alterato')}${seg(v,'bV','Non valutata')}</div>
-  ${top?`<div class="alts">Tra chi ha risposto "alterato": ${top}</div>`:''}
-  ${rev?`<div class="ans">Atteso: ${f.giudizio==='normale'?'Normale':'Alterato · '+esc(f.alterazione)} — corretti ${pct(ok,R.length)}%</div>
-   <details style="margin-top:8px;padding:8px 10px;background:var(--pn)"><summary class="sm">Rivedi la clip</summary><div style="margin-top:8px" data-rv="${esc(f.id)}"></div></details>`:''}</div>`}).join('');
- const hist=(q,key)=>q.opzioni.map((o,i)=>{const m=R.filter(r=>r[key]===i).length,good=rev&&i===q.corretta;
-  return `<div class="hb${good?' ok':''}"><span class="t">${good?'✓ ':''}${esc(o)}</span><b>${pct(m,R.length)}%</b><div class="tr"><i style="width:${pct(m,R.length)}%"></i></div></div>`}).join('')
-  +`<p class="sm mu">Senza risposta: ${pct(R.filter(r=>r[key]==null).length,R.length)}%</p>`;
- const mx=maxScore(c);
- const lb=R.filter(r=>r.id).map(r=>({id:r.id,s:scoreOf(c,r)})).sort((a,b)=>b.s-a.s).slice(0,10);
- const avg=R.length?R.reduce((s,r)=>s+scoreOf(c,r),0)/R.length:0;
- out.innerHTML=`<h2>Risultati aggregati · ${R.length} partecipanti</h2>
- <div class="leg"><span><i class="bN"></i>Normale</span><span><i class="bA"></i>Alterato</span><span><i class="bV"></i>Non valutata</span></div>
- <div class="tgrid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="res">${win}</div>
- <div class="res"><div class="card"><h3>Diagnosi</h3>${hist(c.diagnosi,'d')}</div><div class="card"><h3>Decisione clinica</h3>${hist(c.decisione,'c')}</div></div></div>
- ${rev?`<div class="tgrid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
-  <div class="card"><h2>Soluzione</h2><p>${esc(c.spiegazione)}</p><p><b>Diagnosi:</b> ${esc(c.diagnosi.opzioni[c.diagnosi.corretta])}<br><b>Decisione:</b> ${esc(c.decisione.opzioni[c.decisione.corretta])}</p>
-  <p class="sm mu">Punteggio medio ${avg.toFixed(1)} su ${mx}.</p><p class="sm mu">Fonti delle clip (esempi, non del paziente): ${caseSources(c).map(esc).join('; ')}</p></div>
-  <div class="card"><h3>Classifica (ID anonimi)</h3>${lb.length?`<table><thead><tr><th>#</th><th>ID</th><th>Punti</th></tr></thead><tbody>${lb.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.id)}</td><td>${r.s}/${mx}</td></tr>`).join('')}</tbody></table>`:'<p class="mu">Nessun partecipante ha scelto un ID.</p>'}</div></div>`:''}`;
- /* clip caricate solo quando il docente apre "Rivedi la clip" */
- out.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const box=d.querySelector('[data-rv]');if(d.open&&box&&!box.innerHTML){const f=c.finestre.find(x=>x.id===box.dataset.rv);box.innerHTML=usScreen(f,WIN[f.id],{controls:true});wireScreen(box)}}));
 }
 route();
 }

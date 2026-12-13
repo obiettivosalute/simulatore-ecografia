@@ -5,3 +5,6 @@ _test.html
 test/schermate/
 
 password*.txt
+
+# materiali dell'evento (reel, programma): restano solo in locale
+documenti evento e reel/
