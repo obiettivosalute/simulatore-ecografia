@@ -248,6 +248,11 @@ try {
   await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
   verifica('pagina del caso: «Indietro» e schermo intero in alto', await js('!!document.querySelector(".pv-h .pBack")&&!!document.querySelector(".pv-h .pFs")'));
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
+  verifica('video largo come la pagina, senza barra del lettore', await js('(()=>{const v=document.querySelector("#vid video"),r=v.getBoundingClientRect(),g=document.querySelector(".pv-g").getBoundingClientRect();return !v.controls&&Math.abs(r.width-g.width)<4&&Math.abs(r.width/r.height-16/9)<0.02})()'));
+  await js('document.querySelector("#vid video").click()'); await pausa(900);
+  verifica('un clic sul video lo avvia', await js('(()=>{const v=document.querySelector("#vid video");return !v.paused&&v.currentTime>0&&document.querySelector("#vid").classList.contains("play")})()'));
+  await js('document.querySelector("#vid video").click()');
+  verifica('un altro clic lo mette in pausa', await js('document.querySelector("#vid video").paused'));
   await foto('5-caso1-video');
   await apri('#storico');
   verifica('il game concluso è nello storico', await aspetta('document.querySelectorAll("tbody tr").length===1'), await js('(document.querySelector("tbody tr")||{}).innerText||""'));
