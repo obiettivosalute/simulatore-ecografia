@@ -95,6 +95,7 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 @keyframes glow{from{rx:30px;ry:11px}to{rx:42px;ry:16px}}
 .cnt{font-size:13px;color:var(--mu);margin:8px 2px 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .cnt b{color:var(--ink)}.cnt .g b{color:var(--ok)}.cnt .r b{color:var(--ac2)}
+.tb{min-height:34px;padding:4px 10px;font-size:13px;font-weight:600;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
 .exb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
 @media(min-width:821px){.exam{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}}
 /* telefono: contatori e pulsanti in una barra sempre visibile in basso; il paziente occupa lo spazio che resta, senza dover scorrere */
@@ -329,6 +330,7 @@ const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
    "paziente": uomo | donna | uomo2 (vedi PAZ). I parametri FC, PA, FR, SpO₂ e T alimentano il monitor. */
 const DEFAULT_CASES=[
 {id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare',paziente:'donna',
+ video:'video/caso-1.mp4',
  scenario:'Donna, 82 anni, portata in PS per dispnea ingravescente da 2 giorni e ortopnea. Anamnesi: cardiopatia ischemica, ipertensione arteriosa. Crepitii bibasali, edemi declivi.',
  parametri:[['FC','112 bpm'],['PA','168/95'],['FR','32/min'],['SpO₂','86% aa'],['T','36,8 °C']],
  finestre:[
@@ -751,7 +753,18 @@ function syncMsg(gid){
 }
 addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.gid)});
 const saveDraft=()=>ls.set('draft:'+S.id,S);
-const sHead=c=>`<div class="top"><span class="chip">${esc(c.protocollo)}</span><span class="mu sm">${S&&S.ok?'ID anonimo <b style="color:var(--ink)">'+esc(S.anon)+'</b>':'Partecipazione anonima'}</span></div>`;
+const sHead=c=>`<div class="top"><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="tb" id="sBack" aria-label="Indietro">← Indietro</button><span class="chip">${esc(c.protocollo)}</span></span><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="mu sm">${S&&S.ok?'ID <b style="color:var(--ink)">'+esc(S.anon)+'</b>':'Anonimo'}</span>${fsOK()?`<button class="tb" id="sFs" aria-label="Schermo intero" title="Schermo intero">${document.fullscreenElement?'✕':'⛶'}</button>`:''}</span></div>`;
+/* pulsanti sempre presenti in alto nella pagina del partecipante: indietro e schermo intero (utile quando la barra del browser è nascosta) */
+const fsToggle=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(_){}};
+document.addEventListener('click',e=>{
+ if(e.target.closest('#sFs'))return fsToggle();
+ if(!e.target.closest('#sBack'))return;
+ const b=document.getElementById('back');if(b)return b.click(); /* dalla diagnosi si torna all'esame */
+ if(document.fullscreenElement)try{document.exitFullscreen()}catch(_){}
+ if(/[?&]prova=1\b/.test(location.search))location.href=location.pathname+'#anteprima';
+ else if(history.length>1)history.back();else location.hash='';
+});
+document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('sFs');if(b)b.textContent=document.fullscreenElement?'✕':'⛶'});
 function renderStudent(id){
  const c=getCase(id),g=G;if(!c)return home();closeSheet();
  const demo=!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoStart">Avvia il game</button></p>':'';

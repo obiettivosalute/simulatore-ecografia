@@ -132,6 +132,7 @@ try {
   verifica('paziente e pulsante Diagnosi visibili insieme', vis[0] >= 0 && vis[2] <= vis[3], 'paziente ' + vis[0] + '-' + vis[1] + ' · pulsante fino a ' + vis[2] + ' · altezza ' + vis[3]);
   verifica('barra in basso sempre visibile con contatori, «Dati del caso» e «Diagnosi»', await js('(()=>{const b=document.querySelector(".exbar");const r=b.getBoundingClientRect();return getComputedStyle(b).position==="fixed"&&Math.abs(r.bottom-innerHeight)<2&&!!b.querySelector("#cnt")&&!!b.querySelector("#dati")&&!!b.querySelector("#next")})()'));
   verifica('la pagina dell\'esame sta in una schermata: niente da scorrere', await js('document.documentElement.scrollHeight<=innerHeight+2'), await js('document.documentElement.scrollHeight+" px su "+innerHeight'));
+  verifica('in alto ci sono «Indietro» e il pulsante dello schermo intero', await js('(()=>{const a=document.querySelector("#sBack"),b=document.querySelector("#sFs");return !!a&&!!b&&a.getBoundingClientRect().top<120&&b.getBoundingClientRect().width>0})()'));
   await tocca('#dati');
   verifica('«Dati del caso» apre anamnesi e parametri', await js('!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").textContent.length>80'));
   await tocca('#sheet #x');
