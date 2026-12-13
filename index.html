@@ -37,6 +37,7 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .kick{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2)}
 .logo{height:44px;width:auto;display:block;filter:brightness(0) invert(1)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 12px}
+.fsb{min-height:32px;padding:5px 12px;font-size:13px;font-weight:600;border-radius:99px;background:rgba(6,11,31,.55);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}.fsb:hover{background:rgba(255,255,255,.16)}
 .ia{font-size:11px;color:var(--mu);opacity:.8}
 /* cerchi concentrici (onde) */
 .rings{position:relative;overflow:hidden}
@@ -649,7 +650,7 @@ addEventListener('hashchange',route);
 
 /* ================= HOME: pagina di presentazione al proiettore ================= */
 function home(){
- app.innerHTML=`<section class="hm"><div class="row" style="justify-content:space-between">${LOGO}<span class="pill">POCUS · Medicina d'urgenza</span></div>
+ app.innerHTML=`<section class="hm"><div class="row" style="justify-content:space-between">${LOGO}<span class="row"><span class="pill">POCUS · Medicina d'urgenza</span>${fsOK()?'<button class="fsb" id="fs"></button>':''}</span></div>
   <div><div class="kick">Convegno · Dipartimento EAS</div><h1>${EVENTO.titolo}</h1><div class="rule"></div><p class="sub">${esc(EVENTO.sotto)}</p><span class="pill w">${esc(EVENTO.data)}</span></div></section>
  <div class="gs"><div><div class="kick">Dal sospetto diagnostico alla decisione clinica</div><h2>Game simulator ecografico</h2></div>
   <p class="mu" style="max-width:34em;margin:0">Tre casi clinici. Ogni partecipante esplora il paziente con la sonda dal proprio telefono, interpreta le immagini e decide.</p></div>
@@ -660,7 +661,12 @@ function home(){
   <ol class="steps"><li><b>01</b>Video del caso, monitor e anamnesi al proiettore</li><li><b>02</b>QR code: si entra dal telefono, in forma anonima</li><li><b>03</b>Sonda sul paziente, immagini, diagnosi e decisione</li><li><b>04</b>Analisi di gruppo, risultati e classifica</li></ol></div></section>
  <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#crediti">Clip e licenze</a><a href="#docente">Strumenti del docente</a></span>
   <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi dimostrativi da validare</span></div>`;
+ const fb=document.getElementById('fs');if(fb){fsLabel();fb.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 }
+/* schermo intero del browser: resta attivo anche passando alle pagine dei casi (stessa pagina, cambia solo il #) */
+const fsOK=()=>!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+function fsLabel(){const b=document.getElementById('fs');if(!b)return;const on=!!document.fullscreenElement;b.textContent=on?'✕ Esci da schermo intero':'⛶ Schermo intero';b.setAttribute('aria-pressed',on)}
+document.addEventListener('fullscreenchange',fsLabel);
 
 /* ================= CREDITI / GALLERIA CLIP ================= */
 function credits(){

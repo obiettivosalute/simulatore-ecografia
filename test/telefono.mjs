@@ -187,6 +187,7 @@ try {
   console.log('\n5. Docente: pagina del caso, game, analisi di gruppo, storico');
   await schermo(1366, 768, false);
   await apri(''); await pulisci(); await apri('');
+  verifica('pulsante «Schermo intero» in alto a destra nella home', await js('(()=>{const b=document.querySelector("#fs");if(!b)return false;const r=b.getBoundingClientRect();return /Schermo intero/.test(b.textContent)&&r.right>innerWidth*0.8&&r.top<140})()'));
   await foto('5-home-proiettore');
   await apri('#presenta-caso-1');
   verifica('pagina del caso: monitor, QR e comandi', await aspetta('!!document.querySelector(".mon canvas")&&!!document.querySelector("#qrc svg")&&!!document.querySelector("#start")'));
