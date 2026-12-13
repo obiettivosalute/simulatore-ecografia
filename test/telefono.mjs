@@ -130,6 +130,11 @@ try {
   verifica('all\'inizio nessun punto è visibile', await js('document.querySelectorAll(".pt.seen,.pt.done").length===0&&[...document.querySelectorAll(".pt")].every(p=>getComputedStyle(p).opacity==="0")'));
   const vis = await js('(()=>{const m=document.querySelector("#exSvg").getBoundingClientRect(),n=document.querySelector("#next").getBoundingClientRect();return [Math.round(m.top),Math.round(m.bottom),Math.round(n.bottom),innerHeight]})()');
   verifica('paziente e pulsante Diagnosi visibili insieme', vis[0] >= 0 && vis[2] <= vis[3], 'paziente ' + vis[0] + '-' + vis[1] + ' · pulsante fino a ' + vis[2] + ' · altezza ' + vis[3]);
+  verifica('barra in basso sempre visibile con contatori, «Dati del caso» e «Diagnosi»', await js('(()=>{const b=document.querySelector(".exbar");const r=b.getBoundingClientRect();return getComputedStyle(b).position==="fixed"&&Math.abs(r.bottom-innerHeight)<2&&!!b.querySelector("#cnt")&&!!b.querySelector("#dati")&&!!b.querySelector("#next")})()'));
+  verifica('la pagina dell\'esame sta in una schermata: niente da scorrere', await js('document.documentElement.scrollHeight<=innerHeight+2'), await js('document.documentElement.scrollHeight+" px su "+innerHeight'));
+  await tocca('#dati');
+  verifica('«Dati del caso» apre anamnesi e parametri', await js('!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").textContent.length>80'));
+  await tocca('#sheet #x');
   await foto('3-esame-inizio');
   const finestre = await js('[...document.querySelectorAll(".pt")].map(g=>g.dataset.z)');
   let pos = await sulPaziente('#exSvg', 640, 676 - 40); /* il dito parte sulla sonda a riposo */
