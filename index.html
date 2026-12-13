@@ -135,6 +135,7 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .sheet[hidden]{display:none}
 .sheet .in{background:var(--pn);width:min(600px,100%);max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 20px;border:1px solid rgba(255,255,255,.08)}
 .sheet .in.wide{width:min(980px,100%)}
+.sheet .in{max-height:96dvh}.shh{position:sticky;top:-14px;z-index:5;margin:-14px -16px 10px;padding:12px 16px 8px;background:var(--pn);border-bottom:1px solid rgba(255,255,255,.08)}.shh #x{min-height:38px;padding:6px 14px}
 @media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:18px}}
 /* ---------- schermo da ecografo ---------- */
 .us{background:#05070c;border:2px solid #2a3558;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
@@ -249,16 +250,16 @@ const EVENTO={titolo:'Ecografia in <em>Emergenza-Urgenza</em>',sotto:'Oltre le i
 /* ================= PUNTI DI REPERE (posizione in pixel sulle immagini dei pazienti, tutte allineate a img/paziente.jpg) =================
    Destra del paziente = sinistra dello schermo. Tra due punti dello stesso caso servono almeno 45 px. */
 const WIN={
- r1:{n:'Polmone destro – anteriore superiore',t:'R1',k:'lung',x:366,y:338},
- r2:{n:'Polmone destro – anteriore inferiore',t:'R2',k:'lung',x:362,y:436},
- r3:{n:'Polmone destro – laterale',t:'R3',k:'lung',x:308,y:416},
- l1:{n:'Polmone sinistro – anteriore superiore',t:'L1',k:'lung',x:502,y:338},
- l2:{n:'Polmone sinistro – anteriore inferiore',t:'L2',k:'lung',x:506,y:436},
- l3:{n:'Polmone sinistro – laterale',t:'L3',k:'lung',x:560,y:416},
+ r1:{n:'Polmone destro – anteriore superiore',t:'R1',k:'lung',x:374,y:304},
+ r2:{n:'Polmone destro – anteriore inferiore',t:'R2',k:'lung',x:372,y:380},
+ r3:{n:'Polmone destro – laterale',t:'R3',k:'lung',x:310,y:388},
+ l1:{n:'Polmone sinistro – anteriore superiore',t:'L1',k:'lung',x:494,y:304},
+ l2:{n:'Polmone sinistro – anteriore inferiore',t:'L2',k:'lung',x:496,y:380},
+ l3:{n:'Polmone sinistro – laterale',t:'L3',k:'lung',x:558,y:388},
  pr:{n:'Torace anteriore destro',t:'TD',k:'lung',x:366,y:345},
  pl:{n:'Torace anteriore sinistro',t:'TS',k:'lung',x:502,y:345},
- bd:{n:'Base polmonare destra (seno costofrenico)',t:'BD',k:'base',x:312,y:478},
- bs:{n:'Base polmonare sinistra (seno costofrenico)',t:'BS',k:'base',x:556,y:478},
+ bd:{n:'Base polmonare destra (seno costofrenico)',t:'BD',k:'base',x:308,y:456},
+ bs:{n:'Base polmonare sinistra (seno costofrenico)',t:'BS',k:'base',x:560,y:456},
  sxf:{n:'Sottoxifoidea (pericardio)',t:'SX',k:'card',x:434,y:464},
  ivc:{n:'Vena cava inferiore',t:'VCI',k:'ivc',x:428,y:520},
  ruq:{n:'Quadrante superiore destro (Morison)',t:'QSD',k:'abd',x:330,y:534},
@@ -716,7 +717,7 @@ let sheetAfter=null;
 function closeSheet(){cancelAnimationFrame(raf);if(!sheet.hidden){sheet.hidden=true;shIn.innerHTML=''}const cb=sheetAfter;sheetAfter=null;if(cb)cb()}
 sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeQR()}});
-const shHead=t=>`<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap"><h3 id="shT" style="margin:0">${t}</h3><button class="ghost" id="x">Chiudi</button></div>`;
+const shHead=t=>`<div class="row shh" style="justify-content:space-between;flex-wrap:nowrap"><h3 id="shT" style="margin:0">${t}</h3><button class="ghost" id="x">Chiudi</button></div>`;
 function openSheet(html,wide,after){shIn.className=wide?'in wide':'in';shIn.innerHTML=html;sheetAfter=after||null;sheet.hidden=false;wireScreen(shIn);shIn.scrollTop=0;const x=shIn.querySelector('#x');if(x)x.onclick=closeSheet}
 
 /* ================= PARTECIPANTE ================= */
@@ -832,9 +833,11 @@ function openPoint(c,wid,after){
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
   ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
   <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button>
+  <button class="ghost" id="x2" style="width:100%;margin-top:8px">Chiudi senza concludere</button>
   <p class="mu sm" style="margin:8px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>`;
   fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw()});
   fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
+  fm.querySelector('#x2').onclick=closeSheet;
   fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a,done:true};saveDraft();closeSheet()};
  };
  draw();

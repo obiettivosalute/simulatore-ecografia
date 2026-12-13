@@ -160,6 +160,10 @@ try {
       verifica('  la clip si vede', await js('(()=>{const m=document.querySelector("#sheet .us video,#sheet .us img,#sheet .us canvas");if(!m)return false;return m.tagName==="VIDEO"?m.readyState>=2&&!m.paused:m.tagName==="IMG"?m.naturalWidth>0:true})()'));
       verifica('  senza scelta «Concludi» è spento', await js('document.querySelector("#sheet #ok").disabled'));
       await foto('3-punto-aperto');
+      await js('document.querySelector("#shIn").scrollTop=99999'); await pausa(200);
+      verifica('  «Chiudi» resta visibile in alto anche scorrendo la scheda', await js('(()=>{const r=document.querySelector("#sheet #x").getBoundingClientRect(),c=document.querySelector("#shIn").getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=innerHeight&&r.height>0})()'));
+      verifica('  in fondo c\'è «Chiudi senza concludere»', await js('!!document.querySelector("#sheet #x2")'));
+      await foto('3-punto-in-fondo');
       await tocca('#sheet #x');
       verifica('  chiuso senza concludere: cerchio rosso', /seen/.test(await classe(id)) && !/done/.test(await classe(id)), await classe(id));
       const via = await sulPaziente('#exSvg', 250, 690); await trascina(pos, via); pos = via; await pausa(450);
