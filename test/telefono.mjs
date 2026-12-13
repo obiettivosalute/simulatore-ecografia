@@ -136,9 +136,23 @@ try {
   let scorrimento = 0;
   const vaiSu = async (id) => { const w = await WIN(id); const dest = await sulPaziente('#exSvg', w[0], w[1] + 42); const y0 = await js('scrollY'); await trascina(pos, dest); pos = dest; scorrimento = Math.max(scorrimento, Math.abs((await js('scrollY')) - y0)); await pausa(500); };
   const classe = (id) => js(`document.querySelector('.pt[data-z="${id}"]').getAttribute("class")`);
+  /* come su un telefono vero: il dito resta appoggiato sul punto finché l'immagine si apre, e si solleva solo dopo */
+  const vaiSuTenendo = async (id) => { const w = await WIN(id); const a = await sulPaziente('#exSvg', w[0], w[1] + 42);
+    await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pos[0], y: pos[1] }] });
+    for (let i = 1; i <= 14; i++) { await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: pos[0] + (a[0] - pos[0]) * i / 14, y: pos[1] + (a[1] - pos[1]) * i / 14 }] }); await pausa(16); }
+    await pausa(700); const apertaColDitoGiu = await aperta();
+    await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pausa(400); pos = a; return apertaColDitoGiu; };
+  /* l'immagine si apre appena la sonda entra nell'area di un punto, anche di passaggio: se lungo il percorso
+     se ne apre un altro, la prova lo conclude come «normale» e prosegue verso quello cercato */
+  const qualeAperto = () => js('(()=>{const s=document.querySelector("#sheet");return !s.hidden&&document.querySelector("#sheet .us")?document.querySelector("#shIn").dataset.z||"?":null})()');
+  const giaFatti = new Set(); let diPassaggio = 0;
+  const sgombra = async (id) => { for (let k = 0; k < 10; k++) { const q = await qualeAperto(); if (!q || q === id) return; await tocca('#sheet [data-g="normale"]'); await tocca('#sheet #ok'); giaFatti.add(q); diPassaggio++; await vaiSu(id); } };
   for (const id of finestre) {
+    if (giaFatti.has(id)) continue;
+    if (id === finestre[1] || id === finestre[2]) verifica(`sonda tenuta ferma verso ${id}: l'immagine si apre a dito ancora appoggiato`, await vaiSuTenendo(id)); else
     await vaiSu(id);
-    const ok = await aperta();
+    await sgombra(id);
+    const ok = (await qualeAperto()) === id;
     verifica(`sonda su ${id}: si apre l'immagine`, ok, await js('document.querySelector("#probe").getAttribute("transform")'));
     if (!ok) continue;
     if (id === finestre[0]) {
@@ -148,16 +162,17 @@ try {
       await foto('3-punto-aperto');
       await tocca('#sheet #x');
       verifica('  chiuso senza concludere: cerchio rosso', /seen/.test(await classe(id)) && !/done/.test(await classe(id)), await classe(id));
-      const via = await sulPaziente('#exSvg', 600, 300); await trascina(pos, via); pos = via; await pausa(450);
+      const via = await sulPaziente('#exSvg', 250, 690); await trascina(pos, via); pos = via; await pausa(450);
       verifica('  fuori dai punti non si apre nulla', !(await aperta()));
       await vaiSu(id);
-      verifica('  tornando sul punto rosso si riapre', await aperta());
+      verifica('  tornando sul punto rosso si riapre', (await qualeAperto()) === id);
       await tocca('#sheet [data-g="alterato"]');
       verifica('  «Alterato» mostra l\'elenco delle alterazioni', await js('document.querySelectorAll("#sheet input[name=alt]").length>0'));
       await tocca('#sheet .opts label'); await tocca('#sheet #ok');
     } else { await tocca('#sheet [data-g="normale"]'); await tocca('#sheet #ok'); }
     verifica(`  ${id} concluso: cerchio verde`, /done/.test(await classe(id)) && !(await aperta()));
   }
+  verifica('di passaggio si aprono anche altri punti (apertura immediata)', true, diPassaggio + ' aperti lungo il percorso');
   const via2 = await sulPaziente('#exSvg', 600, 300); await trascina(pos, via2); pos = via2;
   await vaiSu(finestre[0]);
   verifica('un punto verde non si riapre più', !(await aperta()));

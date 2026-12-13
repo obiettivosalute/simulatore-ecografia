@@ -91,7 +91,8 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .pb-body{fill:#f2f5fb;stroke:#56628a;stroke-width:1.6}.pb-foot{fill:#27325c}.pb-mark{fill:var(--ac)}
 .pb-cable{fill:none;stroke:#39466f;stroke-width:5;stroke-linecap:round}
 .pb-gel{fill:rgba(160,220,255,.3)}
-#probe.hit .pb-gel{fill:rgba(255,255,255,.75)}
+#probe.hit .pb-gel{fill:rgba(127,227,255,.9);stroke:#fff;stroke-width:2;animation:glow .6s ease-in-out infinite alternate}#probe.hit .pb-body{fill:#c9f3ff;stroke:#12b5e6;stroke-width:2.4}
+@keyframes glow{from{rx:30px;ry:11px}to{rx:42px;ry:16px}}
 .cnt{font-size:13px;color:var(--mu);margin:8px 2px 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .cnt b{color:var(--ink)}.cnt .g b{color:var(--ok)}.cnt .r b{color:var(--ac2)}
 @media(min-width:821px){.exam{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}}
@@ -778,7 +779,7 @@ function renderStudent(id){
    Sonda ferma su un punto (o dito sollevato lì sopra): si apre l'immagine. «Concludi» = cerchio verde, non più modificabile.
    Chiuso senza concludere = cerchio rosso: tornandoci sopra con la sonda si riapre. */
 function renderExam(c,g){
- const fin=c.finestre.filter(f=>WIN[f.id]),R=24;
+ const fin=c.finestre.filter(f=>WIN[f.id]),R=34;
  if(PP.gid!==g.id){PP.gid=g.id;PP.x=640;PP.y=676}
  const pts=fin.map(f=>{const w=WIN[f.id],st=S.w[f.id];return `<g class="pt${st&&st.done?' done':S.seen[f.id]?' seen':''}" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="21"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
  const probe=`<g id="probe" transform="translate(${PP.x} ${PP.y})"><ellipse class="pb-gel" cx="0" cy="0" rx="30" ry="11"/>
@@ -787,7 +788,7 @@ function renderExam(c,g){
   <rect class="pb-foot" x="-21" y="-3" width="42" height="6" rx="3"/><circle class="pb-mark" cx="-17" cy="-20" r="2.6"/></g>`;
  app.innerHTML=`${sHead(c)}<h2 style="margin-bottom:8px">${esc(c.titolo)}</h2>
  <div class="exam"><div class="manq">${figure(c,{cls:'ex',id:'exSvg',vb:'174 70 520 650',wake:!Object.keys(S.seen).length,inner:pts+probe})}</div>
- <div><p class="mu sm" style="margin:0">Trascina la sonda su torace e addome: quando trovi un punto di repere si apre l'immagine ecografica.</p>
+ <div><p class="mu sm" style="margin:0">Trascina la sonda su torace e addome. Quando la sonda <b style="color:#7fe3ff">si illumina</b> hai trovato un punto di repere e si apre subito l'immagine ecografica.</p>
   <div class="cnt" id="cnt" role="status"></div>
   <button class="pri" id="next" style="width:100%">Diagnosi</button>
   <details class="sm" style="background:var(--pn2);margin-top:12px"><summary>Rivedi i dati del caso</summary><p style="margin-top:8px">${esc(c.scenario)}</p>${vitChips(c,true)}</details></div></div>`;
@@ -797,22 +798,25 @@ function renderExam(c,g){
   document.getElementById('cnt').innerHTML=`<span>Punti di repere <b>${fin.length}</b></span><span class="g">conclusi <b>${nd}</b></span><span class="r">da concludere <b>${fin.length-nd}</b></span>`;
   svg.querySelectorAll('.pt').forEach(e=>{const st=S.w[e.dataset.z];e.classList.toggle('done',!!(st&&st.done));e.classList.toggle('seen',!!S.seen[e.dataset.z])});
  };
- let drag=false,cand=null,blocked=null,tmr=0;
+ let drag=false,blocked=null,pid=null,lit=null,d0=null,far=false;
  const near=(x,y)=>{let best=null,bd=R;for(const f of fin){const st=S.w[f.id];if(st&&st.done)continue;const w=WIN[f.id],d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f.id}}return best};
- const open=id=>{clearTimeout(tmr);cand=null;drag=false;svg.classList.remove('drag');blocked=id;S.seen[id]=true;saveDraft();mark();openPoint(c,id,()=>{mark();pr.classList.toggle('hit',!!near(PP.x,PP.y))})};
+ const open=id=>{drag=false;svg.classList.remove('drag');try{if(pid!=null)svg.releasePointerCapture(pid)}catch(_){}pid=null;blocked=id;S.seen[id]=true;saveDraft();mark();openPoint(c,id,()=>{mark();pr.classList.toggle('hit',!!near(PP.x,PP.y))})};
+ /* appena la sonda entra nell'area di un punto, anche solo di passaggio, l'immagine si apre subito.
+    "blocked" = punto appena chiuso senza concludere: non si riapre finché la sonda non ne esce (oppure con un tocco sul posto). */
  const move=e=>{
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   const x=clamp(p.x,186,682),y=clamp(p.y-(e.pointerType==='touch'?42:0),86,712);
+  if(d0&&Math.hypot(x-d0.x,y-d0.y)>8)far=true;
   PP.x=x;PP.y=y;pr.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
   const id=near(x,y);pr.classList.toggle('hit',!!id);
+  if(id!==lit){lit=id;if(id&&navigator.vibrate)try{navigator.vibrate(25)}catch(_){}}
   if(id!==blocked)blocked=null;
-  if(id&&id!==blocked){if(cand!==id){cand=id;clearTimeout(tmr);tmr=setTimeout(()=>{if(cand===id&&svg.isConnected)open(id)},380)}}
-  else{cand=null;clearTimeout(tmr)}
+  if(id&&id!==blocked)open(id);
  };
- svg.addEventListener('pointerdown',e=>{drag=true;blocked=null;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');move(e);e.preventDefault()});
+ svg.addEventListener('pointerdown',e=>{drag=true;far=false;d0=null;pid=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}svg.classList.add('drag');move(e);d0={x:PP.x,y:PP.y};e.preventDefault()});
  svg.addEventListener('pointermove',e=>{if(drag)move(e)});
- const up=()=>{if(!drag)return;drag=false;svg.classList.remove('drag');if(cand)open(cand)};
- svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('pointerup',()=>{if(!drag)return;drag=false;svg.classList.remove('drag');if(!far&&blocked&&near(PP.x,PP.y)===blocked)open(blocked)});
+ svg.addEventListener('pointercancel',()=>{drag=false;svg.classList.remove('drag')});
  document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent(c.id);scrollTo(0,0)};
  mark();
 }
@@ -820,6 +824,7 @@ function openPoint(c,wid,after){
  const f=c.finestre.find(x=>x.id===wid),w=WIN[wid];if(!f||!w)return;
  const cur=S.w[wid]?{g:S.w[wid].g,a:S.w[wid].a}:{g:null,a:null};
  openSheet(`${shHead(esc(w.n))}${usScreen(f,w)}<div id="form"></div>`,false,after);
+ shIn.dataset.z=wid;
  const fm=shIn.querySelector('#form'),keep=()=>{if(cur.g){S.w[wid]={g:cur.g,a:cur.a,done:false};saveDraft()}};
  const draw=()=>{
   /* lo schermo si costruisce una volta sola: cambiare giudizio non fa ripartire la clip */
@@ -827,7 +832,7 @@ function openPoint(c,wid,after){
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
   ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
   <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button>
-  <p class="mu sm" style="margin:8px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: puoi tornarci sopra con la sonda.</p>`;
+  <p class="mu sm" style="margin:8px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>`;
   fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw()});
   fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
   fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a,done:true};saveDraft();closeSheet()};
