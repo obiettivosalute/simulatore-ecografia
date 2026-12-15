@@ -117,7 +117,7 @@ try {
   await foto('2-consenso');
   await tocca('#acc'); await tocca('#go');
   const anon = await js('(document.querySelector(".idbig")||{}).textContent||""');
-  verifica('ID anonimo assegnato e sala d\'attesa', /^[A-Z]{2}-\d{3}$/.test(anon) && await js('/sala d.attesa/.test(document.querySelector("#app").textContent)'), anon);
+  verifica('ID anonimo assegnato e sala d\'attesa', /^[A-Z]{2}-\d{4}$/.test(anon) && await js('/sala d.attesa/.test(document.querySelector("#app").textContent)'), anon);
   await foto('2-attesa');
   await tocca('#demoStart');
   verifica('all\'avvio del docente parte l\'esame', await aspetta('!!document.querySelector("#exSvg #probe")'));

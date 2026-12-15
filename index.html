@@ -428,11 +428,19 @@ const sb={
   try{for(;;){const q=ls.get('outbox',[]);if(!q.length)break;const x=q[0];
    try{await sb.call(x.k==='join'?'/rest/v1/players':'/rest/v1/responses',{method:'POST',headers:{Prefer:'return=minimal'},
      body:JSON.stringify(x.k==='join'?{game_id:x.gid,anon_id:x.anon}:{case_id:x.cid,game_id:x.gid,anon_id:x.anon,payload:x.r})})}
-   catch(e){if(e.status===409){/* già registrato: va bene */}
+   catch(e){if(e.status===409){/* iscrizione al primo tentativo: ID già preso da un altro telefono, se ne sceglie un altro; altrimenti già registrato */
+     if(x.k==='join'&&!x.rt)sb.taken(x)}
     else if([400,401,403,413].includes(e.status)){if(x.k==='resp')ls.set('rejected:'+x.gid,true)/* game già concluso o riga rifiutata: inutile riprovare */}
-    else break}
+    else{const q2=ls.get('outbox',[]);if(q2[0])q2[0].rt=1;ls.set('outbox',q2);break}}
    ls.set('outbox',ls.get('outbox',[]).slice(1))}}
   finally{sb.busy=false;dispatchEvent(new Event('ecosim-sync'))}
+ },
+ /* ID già usato da un altro telefono nello stesso game: nuovo ID nella bozza, sullo schermo e negli invii ancora in coda */
+ taken(x){
+  const n=newAnon(),q=ls.get('outbox',[]),fix=y=>y.gid===x.gid&&y.anon===x.anon?{...y,anon:n,...(y.r?{r:{...y.r,id:n}}:{})}:y;
+  ls.set('outbox',[q[0],{k:'join',gid:x.gid,anon:n},...q.slice(1).map(fix)]);
+  for(const c of cases()){const d=ls.get('draft:'+c.id,null);if(d&&d.gid===x.gid&&d.anon===x.anon){d.anon=n;ls.set('draft:'+c.id,d)}}
+  if(S&&S.gid===x.gid&&S.anon===x.anon){S.anon=n;document.querySelectorAll('[data-anon]').forEach(el=>el.textContent=n)}
  }
 };
 /* ================= GAME: ogni partita di un caso ha un proprio ID e raccoglie tutto (stato, iscritti, risposte, riepilogo) =================
@@ -604,7 +612,7 @@ function buildSummary(c,R,nPlayers){
  return{v:1,n:R.length,players:Math.max(nPlayers||0,R.length),caso:c,win,d:cnt(c.diagnosi,'d'),c:cnt(c.decisione,'c'),lb,max:maxScore(c)};
 }
 const sumOkPct=sum=>{const fs=sum.caso.finestre;return sum.n?pct(fs.reduce((s,f)=>s+sum.win[f.id].ok,0),sum.n*fs.length):0};
-const newAnon=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ',r=n=>Math.floor(Math.random()*n);return L[r(L.length)]+L[r(L.length)]+'-'+String(100+r(900))};
+const newAnon=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ',r=n=>Math.floor(Math.random()*n);return L[r(L.length)]+L[r(L.length)]+'-'+String(1000+r(9000))};
 const baseP=c=>PAZ[c.paziente]||PAZ.uomo;
 const breath=c=>{const fr=(c.parametri||[]).find(p=>/^FR/i.test(p[0])),n=fr?parseFloat(fr[1]):NaN;return(60/(n>=6&&n<=60?n:16)).toFixed(2)};
 
@@ -758,7 +766,7 @@ function syncMsg(gid){
 }
 addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.gid)});
 const saveDraft=()=>ls.set('draft:'+S.id,S);
-const sHead=c=>`<div class="top"><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="tb" id="sBack" aria-label="Indietro">← Indietro</button><span class="chip">${esc(c.protocollo)}</span></span><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="mu sm">${S&&S.ok?'ID <b style="color:var(--ink)">'+esc(S.anon)+'</b>':'Anonimo'}</span>${fsOK()?`<button class="tb" id="sFs" aria-label="Schermo intero" title="Schermo intero">${document.fullscreenElement?'✕':'⛶'}</button>`:''}</span></div>`;
+const sHead=c=>`<div class="top"><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="tb" id="sBack" aria-label="Indietro">← Indietro</button><span class="chip">${esc(c.protocollo)}</span></span><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="mu sm">${S&&S.ok?'ID <b data-anon style="color:var(--ink)">'+esc(S.anon)+'</b>':'Anonimo'}</span>${fsOK()?`<button class="tb" id="sFs" aria-label="Schermo intero" title="Schermo intero">${document.fullscreenElement?'✕':'⛶'}</button>`:''}</span></div>`;
 /* pulsanti sempre presenti in alto nella pagina del partecipante: indietro e schermo intero (utile quando la barra del browser è nascosta) */
 /* video introduttivo senza la barra del lettore: un clic avvia o mette in pausa, il pulsante in alto a destra lo porta a tutto schermo */
 const vidHTML=src=>`<video src="${esc(src)}" playsinline preload="auto"></video><button class="tb vfs" title="Video a tutto schermo" aria-label="Video a tutto schermo">⛶</button>`;
@@ -801,13 +809,13 @@ function renderStudent(id){
   return;
  }
  if(g.status==='lobby'){
-  app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><p class="mu" style="margin:0">Il tuo ID anonimo</p><div class="idbig">${esc(S.anon)}</div>
+  app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><p class="mu" style="margin:0">Il tuo ID anonimo</p><div class="idbig" data-anon>${esc(S.anon)}</div>
   <h2>Sei in sala d'attesa</h2><p class="mu">Il game parte quando il docente lo avvia. Tieni aperta questa pagina.</p></div>${demo}`;bindDemo();return;
  }
  if(S.sent){
   app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><h1>Risposte inviate</h1>
   <p class="mu">Resta su questa pagina: quando il docente conclude il game vedrai qui i tuoi risultati e la classifica anonima.</p>
-  <p>Il tuo ID: <b>${esc(S.anon)}</b></p><p class="mu sm" id="sync" role="status">${esc(syncMsg(g.id))}</p></div>
+  <p>Il tuo ID: <b data-anon>${esc(S.anon)}</b></p><p class="mu sm" id="sync" role="status">${esc(syncMsg(g.id))}</p></div>
   ${!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoEnd">Concludi il game</button></p>':''}`;
   const e=document.getElementById('demoEnd');if(e)e.onclick=async()=>{await endGame(c,g);S_tick()};
   return;
