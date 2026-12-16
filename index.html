@@ -1160,7 +1160,7 @@ async function presenta(id){
  if(needLogin())return;
  const my=nav,c=getCase(id),num=String(cases().indexOf(c)+1).padStart(2,'0');let g=null,cnt={players:0,done:0},shown='',busy=false;
  app.innerHTML='<p class="mu">Apertura del caso…</p>';
- try{g=await db.current(id);if(!g)g=await db.create(id)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ try{g=await db.current(id);/* game concluso: aprendo la pagina del caso si prepara subito un nuovo game in sala d'attesa (timer di nuovo a 05:00) */if(!g||g.status==='ended')g=await db.create(id)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
  if(my!==nav)return;
  const url=(baseURL()||'')+'#'+c.id,key=()=>g.id+g.status;
  const upd=()=>{

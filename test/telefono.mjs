@@ -311,6 +311,7 @@ try {
   await foto('5-anteprima');
   await apri('#presenta-caso-1');
   await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
+  verifica('tornando sul caso dopo un game concluso è già pronto un nuovo game (sala d\'attesa, 05:00)', await aspetta('!!document.querySelector("#start")&&document.querySelector("#tm").textContent==="05:00"&&!document.querySelector("#new")'));
   verifica('pagina del caso: «Indietro»' + (IPHONE ? '' : ' e schermo intero') + ' in alto', await js('!!document.querySelector(".pv-h .pBack")&&' + (IPHONE ? 'true' : '!!document.querySelector(".pv-h .pFs")')));
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
   verifica('video senza barra del lettore', await js('!document.querySelector("#vid video").controls'));
@@ -352,8 +353,11 @@ try {
   await apri('#anteprima-caso-1');
   if (W < 900) verifica('anteprima dal telefono: pulsante per aprire la prova a tutto schermo', await js('(()=>{const a=document.querySelector("a.ant-m");return !!a&&a.getBoundingClientRect().width>0&&/prova=1#caso-1$/.test(a.href)&&getComputedStyle(document.querySelector(".phone")).display==="none"})()'));
   await apri('?prova=1#caso-1');
-  verifica('prova a tutto schermo: pagina dello studente con la barra «Prova del docente»', await aspetta('!!document.querySelector(".prv")&&!!document.querySelector("#demoStart")'));
-  await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+  verifica('prova a tutto schermo: pagina dello studente con la barra «Prova del docente»', await aspetta('!!document.querySelector(".prv")&&(!!document.querySelector("#demoStart")||!!document.querySelector("#acc"))'));
+  /* il caso può essere già in sala d'attesa (la pagina del docente prepara un nuovo game) oppure da avviare */
+  if (await js('!!document.querySelector("#demoStart")')) await tocca('#demoStart');
+  await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+  if (await aspetta('!!document.querySelector("#demoStart")||!!document.querySelector("#exSvg")', 3000) && await js('!!document.querySelector("#demoStart")')) await tocca('#demoStart');
   verifica('  nella prova si entra nell\'esame', await aspetta('!!document.querySelector("#exSvg #probe")'));
   await foto('5b-prova-esame');
   await tocca('#prvR');
