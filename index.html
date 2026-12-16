@@ -2,7 +2,14 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* tipo di dispositivo: classi su <html> (prefisso d-) per adattare la pagina. iPhone: Safari non ha lo schermo intero e tiene sempre le sue barre.
+   iPad: Safari si presenta come un Mac, lo si riconosce dallo schermo touch. Tablet Android: Android senza "Mobile". */
+(function(){var u=navigator.userAgent,t=navigator.maxTouchPoints>1,ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&t),iph=/iPhone|iPod/.test(u),and=/Android/.test(u),
+ tab=ipad||(and&&!/Mobile/.test(u)),c=document.documentElement.classList;
+ if(iph||ipad)c.add('d-ios');if(iph)c.add('d-iphone');if(ipad)c.add('d-ipad');if(and)c.add('d-android');c.add(tab?'d-tablet':(iph||/Mobile/.test(u))?'d-phone':'d-desktop')})();
+</script>
 <title>Game simulator ecografico · Ecografia in Emergenza-Urgenza</title>
 <meta name="claude:search" content="Game simulator ecografico per il convegno Ecografia in Emergenza-Urgenza (Fondazione Poliambulanza, Brescia, 29-30 gennaio 2027): il docente presenta il caso al proiettore con video, monitor multiparametrico e QR code; i partecipanti dal telefono muovono una sonda sul paziente 2D, trovano i punti di repere FAST, eFAST e polmonari, giudicano clip reali, scelgono diagnosi e decisione. Alla chiusura: analisi di gruppo, percentuali per punto, classifica anonima e storico dei game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +114,32 @@ select:focus-visible,input[type=number]:focus-visible{outline:3px solid #fff;out
  .exbar .cnt{margin:0 2px 6px;justify-content:space-between}.exbar button{min-height:44px}
  .exam{padding-bottom:104px;gap:6px}.exam .manq{padding:4px}.exam .manq svg.ex{max-height:calc(100dvh - 300px);min-height:300px}
  .exhint{font-size:12px;line-height:1.35}
+}
+/* ---------- telefoni e tablet: i pulsanti delle scelte restano raggiungibili senza scorrere ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,.btn,label,a,.tb{touch-action:manipulation}
+.shf{position:sticky;bottom:-20px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin:12px -16px -20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--pn);border-top:1px solid rgba(255,255,255,.1)}
+.shf button{min-height:48px;padding:8px 10px;line-height:1.2}
+#altOpts{scroll-margin-bottom:100px}
+.ios-tip{margin-top:14px}
+.dxbar{margin-top:10px}.dxbar .exb{max-width:560px}
+@media(min-width:821px){.exam .manq svg.ex{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}}
+@media(max-width:820px){
+ .dxp{padding-bottom:112px}
+ .dxbar{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;background:rgba(8,13,36,.96);backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.12);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+ .dxbar .exb{max-width:none}.dxbar button{min-height:48px}.dxbar #conf .card{margin-bottom:8px!important;padding:12px}
+ .cgo{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;margin-top:4px}.cgo button{box-shadow:0 8px 24px rgba(0,0,0,.5)}
+}
+/* schermi bassi (iPhone con le barre di Safari, telefoni piccoli): tutto un po' più compatto */
+@media(max-width:820px) and (max-height:760px){
+ .top{padding-bottom:6px}.top+h2,.top+.kick+h1{font-size:21px}
+ .exam .manq svg.ex{max-height:calc(100vh - 272px);max-height:calc(100dvh - 272px);min-height:250px}
+ .shh h3{font-size:16px}
+ .sheet .us .scr{aspect-ratio:auto;height:min(36vh,72vw)}.sheet .us .hd{padding:4px 8px}.sheet .us .ft{font-size:10.5px;line-height:1.25;padding:4px 8px}
+ .sheet .seg{margin:6px 0}.sheet .seg button{min-height:42px;padding:6px}
+ .sheet .opts,.dxp .opts{gap:6px;margin:6px 0 10px}.sheet .opts label,.dxp .opts label{padding:8px 10px;min-height:40px;font-size:15px;line-height:1.25}
+ .dxp h3{font-size:16px;margin:10px 0 4px}
+ .cons{padding:10px;font-size:14px;margin:8px 0}
 }
 .opts{display:grid;gap:8px;margin:8px 0 18px}
 .opts label{display:flex;gap:10px;align-items:center;background:var(--pn2);border-radius:10px;padding:12px;min-height:44px;cursor:pointer;border:2px solid transparent}
@@ -224,7 +257,7 @@ select:focus-visible,input[type=number]:focus-visible{outline:3px solid #fff;out
 .tile{background:var(--pn2);border-radius:12px;padding:6px 16px;text-align:center;min-width:112px}
 .tile b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile small{font-size:12px;color:var(--mu);font-weight:600}
-.tile.t b{color:var(--ac2)}.tile.t.low b{color:var(--warn)}.tile.t.over{background:var(--ac)}.tile.t.over b{color:#fff;animation:blink 1s steps(2,jump-none) infinite}.tile.t.over small{color:#fff}
+.tile.t b{color:var(--ac2)}#end.conf{background:var(--warn);color:#1d1400;box-shadow:0 0 0 4px rgba(242,180,65,.35)}.tile.t.low b{color:var(--warn)}.tile.t.over{background:var(--ac)}.tile.t.over b{color:#fff;animation:blink 1s steps(2,jump-none) infinite}.tile.t.over small{color:#fff}
 .an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--pn2);font-size:13px;font-weight:700}
 .bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b1215}
@@ -852,6 +885,8 @@ function syncMsg(gid){
 }
 addEventListener('ecosim-sync',()=>{const el=document.getElementById('sync');if(el&&S)el.textContent=syncMsg(S.gid)});
 const saveDraft=()=>ls.set('draft:'+S.id,S);
+/* su iPhone lo schermo intero non esiste: si suggerisce di nascondere la barra di Safari per avere più spazio */
+const IOS_TIP=()=>document.documentElement.classList.contains('d-iphone')?'<p class="demo ios-tip">Su iPhone, per avere più spazio: tocca il pulsante a sinistra dell\'indirizzo (<b>aA</b>) e scegli <b>«Nascondi barra degli strumenti»</b>. Per farla ricomparire tocca l\'indirizzo rimasto in piccolo.</p>':'';
 const sHead=c=>`<div class="top"><span class="row" style="gap:8px;flex-wrap:nowrap"><button class="tb" id="sBack" aria-label="Indietro">← Indietro</button><span class="chip">${esc(c.protocollo)}</span></span><span class="row" style="gap:8px;flex-wrap:nowrap"><span class="mu sm">${S&&S.ok?'ID <b data-anon style="color:var(--ink)">'+esc(S.anon)+'</b>':'Anonimo'}</span>${fsOK()?`<button class="tb" id="sFs" aria-label="Schermo intero" title="Schermo intero">${document.fullscreenElement?'✕':'⛶'}</button>`:''}</span></div>`;
 /* pulsanti sempre presenti in alto nella pagina del partecipante: indietro e schermo intero (utile quando la barra del browser è nascosta) */
 /* video introduttivo senza la barra del lettore: un clic avvia o mette in pausa, il pulsante in alto a destra lo porta a tutto schermo */
@@ -887,7 +922,7 @@ function renderStudent(id){
   <div class="card rings"><h3>Partecipa al game</h3>
   <p class="mu sm">Muoverai una sonda sul torace e sull'addome del paziente per cercare i punti di repere ecografici, guarderai le immagini e indicherai se sono normali o alterate. Poi sceglierai diagnosi e decisione clinica.</p>
   <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine potrò vedere i miei risultati e una classifica generale completamente anonima.</span></label>
-  <button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div>`;
+  <div class="cgo"><button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div></div>${IOS_TIP()}`;
   const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};
   b.onclick=()=>{/* sul telefono si passa a schermo intero (serve un tocco: il browser non lo permette all'apertura della pagina) */
    if(matchMedia('(max-width:900px)').matches&&fsOK()&&!document.fullscreenElement){try{const p=document.documentElement.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(_){}}
@@ -896,7 +931,7 @@ function renderStudent(id){
  }
  if(g.status==='lobby'){
   app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><p class="mu" style="margin:0">Il tuo ID anonimo</p><div class="idbig" data-anon>${esc(S.anon)}</div>
-  <h2>Sei in sala d'attesa</h2><p class="mu">Il game parte quando il docente lo avvia. Tieni aperta questa pagina.</p></div>${demo}`;bindDemo();return;
+  <h2>Sei in sala d'attesa</h2><p class="mu">Il game parte quando il docente lo avvia. Tieni aperta questa pagina.</p></div>${IOS_TIP()}${demo}`;bindDemo();return;
  }
  if(S.sent){
   app.innerHTML=`${sHead(c)}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><h1>Risposte inviate</h1>
@@ -964,13 +999,14 @@ function openPoint(c,wid,after){
  const fm=shIn.querySelector('#form'),keep=()=>{if(cur.g){S.w[wid]={g:cur.g,a:cur.a,done:false};saveDraft()}};
  const draw=()=>{
   /* lo schermo si costruisce una volta sola: cambiare giudizio non fa ripartire la clip */
-  fm.innerHTML=`<p style="margin:14px 0 0"><b>Il reperto è:</b></p>
+  fm.innerHTML=`<p class="mu sm" style="margin:6px 0 0">Ingrandisci l'immagine con <b>+</b> o allargando con due dita.</p>
+  <p style="margin:8px 0 0"><b>Il reperto è:</b></p>
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
-  ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(f.opzioni||ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
-  <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button>
-  <button class="ghost" id="x2" style="width:100%;margin-top:8px">Chiudi senza concludere</button>
-  <p class="mu sm" style="margin:8px 0 0">Per vedere meglio i dettagli ingrandisci l'immagine con <b>+</b> (o allargando con due dita, o con un doppio tocco) e spostala trascinandola. Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>`;
-  fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw()});
+  ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts" id="altOpts">${(f.opzioni||ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
+  <p class="mu sm" style="margin:10px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>
+  <div class="shf"><button class="ghost" id="x2">Chiudi senza concludere</button><button class="pri" id="ok" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button></div>`;
+  /* scelto «Alterato», l'elenco delle alterazioni scorre in vista (sui telefoni sta sotto l'immagine) */
+  fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const was=cur.g;cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw();const o=fm.querySelector('#altOpts');if(o&&was!=='alterato')o.scrollIntoView({block:'nearest',behavior:'smooth'})});
   fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
   fm.querySelector('#x2').onclick=closeSheet;
   fm.querySelector('#ok').onclick=()=>{S.w[wid]={g:cur.g,a:cur.a,done:true};saveDraft();closeSheet()};
@@ -980,12 +1016,11 @@ function openPoint(c,wid,after){
 function renderDiag(c,g){
  const nv=c.finestre.filter(f=>!(S.w[f.id]&&S.w[f.id].done)).length;
  const opt=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
- app.innerHTML=`${sHead(c)}<h2>Diagnosi e decisione</h2>
+ app.innerHTML=`<div class="dxp">${sHead(c)}<h2>Diagnosi e decisione</h2>
  ${nv?`<p class="demo">Punti di repere non conclusi: ${nv} su ${c.finestre.length} (contano come non valutati). Puoi tornare all'esame.</p>`:''}
  <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${opt('d',c.diagnosi.opzioni,S.d)}
  <h3>Qual è la decisione clinica successiva?</h3>${opt('c',c.decisione.opzioni,S.c)}
- <div id="conf"></div>
- <div class="row"><button class="ghost" id="back">Torna all'esame</button><button class="pri" id="send">Invia le risposte</button></div>`;
+ <div class="dxbar"><div id="conf"></div><div class="exb"><button class="ghost" id="back">Torna all'esame</button><button class="pri" id="send">Invia le risposte</button></div></div></div>`;
  app.querySelectorAll('input[name=d]').forEach(i=>i.onchange=()=>{S.d=+i.value;saveDraft()});
  app.querySelectorAll('input[name=c]').forEach(i=>i.onchange=()=>{S.c=+i.value;saveDraft()});
  document.getElementById('back').onclick=()=>{S.step='esame';saveDraft();renderStudent(c.id)};
@@ -1120,9 +1155,12 @@ async function presenta(id){
   document.getElementById('qrc').onclick=()=>openQR(url);
   const vf=document.getElementById('vf');if(vf)vf.onchange=e=>{const f=e.target.files[0];if(!f)return;if(VID[id])URL.revokeObjectURL(VID[id]);VID[id]=URL.createObjectURL(f);document.getElementById('vid').innerHTML=vidHTML(VID[id]);wireVid()};
   wireVid();
-  const act=fn=>async e=>{if(busy)return;busy=true;e.currentTarget.disabled=true;try{await fn()}catch(err){sb.fail(err)}busy=false;if(my===nav){if(key()!==shown)draw();else upd()}};
+  const act=fn=>async e=>{if(busy)return;busy=true;e.currentTarget.disabled=true;try{await fn()}catch(err){sb.fail(err);shown=''/* se non riesce si ridisegna: i pulsanti tornano usabili */}busy=false;if(my===nav){if(key()!==shown)draw();else upd()}};
   const b1=document.getElementById('start');if(b1)b1.onclick=act(async()=>{const t=nowISO();await db.patch(g.id,{status:'running',started_at:t});g={...g,status:'running',started_at:t}});
-  const b2=document.getElementById('end');if(b2)b2.onclick=e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Conferma: termina il game';setTimeout(()=>{if(b.isConnected&&!busy){delete b.dataset.s;b.textContent='Termina game e analisi di gruppo'}},4000);return}
+  /* due clic per non chiudere per sbaglio: il primo rende il pulsante giallo («Clicca di nuovo»), il secondo chiude e lo mostra subito */
+  const b2=document.getElementById('end');if(b2)b2.onclick=e=>{const b=e.currentTarget;if(b.dataset.s==='2')return;
+   if(!b.dataset.s){b.dataset.s=1;b.classList.add('conf');b.textContent='⚠ Clicca di nuovo per terminare';setTimeout(()=>{if(b.isConnected&&b.dataset.s==='1'&&!busy){delete b.dataset.s;b.classList.remove('conf');b.textContent='Termina game e analisi di gruppo'}},6000);return}
+   b.dataset.s='2';b.classList.remove('conf');b.textContent='Chiusura del game…';
    act(async()=>{await endGame(c,g);if(my===nav)location.hash='analisi-'+g.id})(e)};
   const b3=document.getElementById('new');if(b3)b3.onclick=act(async()=>{g=await db.create(id);cnt={players:0,done:0}});
   const b4=document.getElementById('sim');if(b4)b4.onclick=()=>{fake(c,g,25);tick()};

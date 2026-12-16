@@ -18,11 +18,29 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ARG = process.argv.slice(2), ONLINE = ARG.includes('--online');
+/* Dispositivi (area utile del browser, non dello schermo; schermate in test/schermate/<dispositivo>/):
+   --iphone       iPhone 13/14/15 con Safari: 390x664 (Safari tiene sempre barra dell'indirizzo e barra in basso, niente schermo intero)
+   --iphone-se    iPhone SE: 375x553
+   --ipad         iPad Air verticale con Safari: 820x1106 (Safari dell'iPad si presenta come un Mac con schermo touch)
+   --ipad-orizz   iPad Air orizzontale: 1180x746
+   --tablet       tablet Android verticale con Chrome: 800x1206
+   senza opzioni  telefono Android a schermo intero: 390x844 */
+const UA_IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const UA_IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
+const UA_AND = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+const UA_TAB = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+const DISP = {
+  iphone: { w: 390, h: 664, ua: UA_IOS, pf: 'iPhone', ios: true }, 'iphone-se': { w: 375, h: 553, ua: UA_IOS, pf: 'iPhone', ios: true },
+  ipad: { w: 820, h: 1106, ua: UA_IPAD, pf: 'MacIntel', ios: true }, 'ipad-orizz': { w: 1180, h: 746, ua: UA_IPAD, pf: 'MacIntel', ios: true },
+  tablet: { w: 800, h: 1206, ua: UA_TAB, pf: 'Linux armv8l' }, android: { w: 390, h: 844, ua: UA_AND, pf: 'Linux armv8l' }
+};
+const NOME = Object.keys(DISP).find((k) => ARG.includes('--' + k)) || 'android', D = DISP[NOME];
+const IPHONE = !!D.ios; /* nei controlli: su iPhone e iPad lo schermo intero della pagina non esiste */
 const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').replace(/#.*$/, '');
 const QUI = dirname(fileURLToPath(import.meta.url));
-const OUT = join(QUI, 'schermate');
+const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-const PORTA = 9333, W = 390, H = 844;
+const PORTA = 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 if (!EDGE) { console.error('Edge o Chrome non trovati'); process.exit(2); }
@@ -52,7 +70,9 @@ const cdp = (method, params = {}) => new Promise((ok, ko) => { const id = ++nId;
 await cdp('Page.enable'); await cdp('Runtime.enable');
 await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
 await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36' });
+await cdp('Emulation.setUserAgentOverride', { userAgent: D.ua, platform: D.pf });
+/* su iPhone e iPad (Safari) lo schermo intero della pagina non esiste: lo si toglie anche al browser di prova */
+if (IPHONE) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'try{Object.defineProperty(Document.prototype,"fullscreenEnabled",{get:()=>false});Element.prototype.requestFullscreen=undefined}catch(e){}' });
 
 /* ---------- gesti ---------- */
 async function js(expr) {
@@ -90,11 +110,13 @@ const pulisci = () => js('Object.keys(localStorage).filter(k=>k.startsWith("ecos
 const WIN = (id) => js(`(()=>{const c=document.querySelector('.pt[data-z="${id}"] circle');return c?[+c.getAttribute("cx"),+c.getAttribute("cy")]:null})()`);
 const aspetta = async (expr, ms = 6000) => { for (let i = 0; i < ms / 100; i++) { if (await js(expr).catch(() => false)) return true; await pausa(100); } return false; };
 const schermo = (w, h, mobile) => cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, mobile });
+/* elemento visibile per intero nello schermo, senza scorrere */
+const inVista = (sel) => js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.height>0})()`);
 const aperta = () => js('!document.querySelector("#sheet").hidden&&!!document.querySelector("#sheet .us")');
 const LS = 'ecosim:v3:';
 
 try {
-  console.log('Telefono simulato ' + W + 'x' + H + ' su ' + BASE);
+  console.log('Dispositivo simulato: ' + NOME + ' ' + W + 'x' + H + ' su ' + BASE);
 
   /* --- 1. home --- */
   console.log('\n1. Home (pagina di presentazione)');
@@ -114,6 +136,7 @@ try {
   await js('(async()=>{const k="ecosim:v3:games";localStorage.setItem(k,JSON.stringify([{id:"prova-1",case_id:"caso-2",status:"lobby",started_at:null,ended_at:null,reveal:false}]))})()');
   verifica('con il game aperto compare il consenso', await aspetta('!!document.querySelector("#acc")'));
   verifica('senza spunta non si entra', await js('document.querySelector("#go").disabled'));
+  verifica('«Entra nel game» visibile senza scorrere', await inVista('#go'));
   await foto('2-consenso');
   await tocca('#acc'); await tocca('#go');
   const anon = await js('(document.querySelector(".idbig")||{}).textContent||""');
@@ -130,9 +153,12 @@ try {
   verifica('all\'inizio nessun punto è visibile', await js('document.querySelectorAll(".pt.seen,.pt.done").length===0&&[...document.querySelectorAll(".pt")].every(p=>getComputedStyle(p).opacity==="0")'));
   const vis = await js('(()=>{const m=document.querySelector("#exSvg").getBoundingClientRect(),n=document.querySelector("#next").getBoundingClientRect();return [Math.round(m.top),Math.round(m.bottom),Math.round(n.bottom),innerHeight]})()');
   verifica('paziente e pulsante Diagnosi visibili insieme', vis[0] >= 0 && vis[2] <= vis[3], 'paziente ' + vis[0] + '-' + vis[1] + ' · pulsante fino a ' + vis[2] + ' · altezza ' + vis[3]);
-  verifica('barra in basso sempre visibile con contatori, «Dati del caso» e «Diagnosi»', await js('(()=>{const b=document.querySelector(".exbar");const r=b.getBoundingClientRect();return getComputedStyle(b).position==="fixed"&&Math.abs(r.bottom-innerHeight)<2&&!!b.querySelector("#cnt")&&!!b.querySelector("#dati")&&!!b.querySelector("#next")})()'));
+  if (W > 820) verifica('schermo largo: contatori, «Dati del caso» e «Diagnosi» visibili accanto al paziente', await inVista('#next') && await inVista('#dati') && await inVista('#cnt'));
+  else verifica('barra in basso sempre visibile con contatori, «Dati del caso» e «Diagnosi»', await js('(()=>{const b=document.querySelector(".exbar");const r=b.getBoundingClientRect();return getComputedStyle(b).position==="fixed"&&Math.abs(r.bottom-innerHeight)<2&&!!b.querySelector("#cnt")&&!!b.querySelector("#dati")&&!!b.querySelector("#next")})()'));
   verifica('la pagina dell\'esame sta in una schermata: niente da scorrere', await js('document.documentElement.scrollHeight<=innerHeight+2'), await js('document.documentElement.scrollHeight+" px su "+innerHeight'));
-  verifica('in alto ci sono «Indietro» e il pulsante dello schermo intero', await js('(()=>{const a=document.querySelector("#sBack"),b=document.querySelector("#sFs");return !!a&&!!b&&a.getBoundingClientRect().top<120&&b.getBoundingClientRect().width>0})()'));
+  if (IPHONE) verifica('in alto c\'è «Indietro»; niente pulsante dello schermo intero (Safari non lo permette)', await js('(()=>{const a=document.querySelector("#sBack");return !!a&&a.getBoundingClientRect().top<120&&!document.querySelector("#sFs")})()'));
+  else verifica('in alto ci sono «Indietro» e il pulsante dello schermo intero', await js('(()=>{const a=document.querySelector("#sBack"),b=document.querySelector("#sFs");return !!a&&!!b&&a.getBoundingClientRect().top<120&&b.getBoundingClientRect().width>0})()'));
+  verifica('dispositivo riconosciuto', await js('document.documentElement.className'), await js('document.documentElement.className'));
   await tocca('#dati');
   verifica('«Dati del caso» apre anamnesi e parametri', await js('!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").textContent.length>80'));
   await tocca('#sheet #x');
@@ -195,6 +221,9 @@ try {
       verifica('  tornando sul punto rosso si riapre', (await qualeAperto()) === id);
       await tocca('#sheet [data-g="alterato"]');
       verifica('  «Alterato» mostra l\'elenco delle alterazioni', await js('document.querySelectorAll("#sheet input[name=alt]").length>0'));
+      await pausa(500);
+      verifica('  con le alterazioni aperte «Concludi» resta visibile senza scorrere', await inVista('#sheet #ok') && await inVista('#sheet #x2'));
+      await foto('3-punto-alterato');
       await tocca('#sheet .opts label'); await tocca('#sheet #ok');
     } else { await tocca('#sheet [data-g="normale"]'); await tocca('#sheet #ok'); }
     verifica(`  ${id} concluso: cerchio verde`, /done/.test(await classe(id)) && !(await aperta()));
@@ -212,6 +241,8 @@ try {
   console.log('\n4. Diagnosi, invio e risultati');
   await tocca('#next');
   verifica('si passa a diagnosi e decisione', await js('!!document.querySelector("input[name=d]")'));
+  verifica('«Invia le risposte» e «Torna all\'esame» visibili senza scorrere', await inVista('#send') && await inVista('#back'));
+  await foto('4-diagnosi');
   await tocca('input[name=d]'); await tocca('input[name=c]'); await tocca('#send'); await tocca('#yes');
   verifica('risposte inviate, in attesa del docente', await js('/Risposte inviate/.test(document.querySelector("#app").textContent)'));
   verifica('la risposta è registrata nel game', await js('JSON.parse(localStorage.getItem("ecosim:v3:rs:prova-1")||"[]").length===1'));
@@ -229,7 +260,7 @@ try {
   console.log('\n5. Docente: pagina del caso, game, analisi di gruppo, storico');
   await schermo(1366, 768, false);
   await apri(''); await pulisci(); await apri('');
-  verifica('pulsante «Schermo intero» in alto a destra nella home', await js('(()=>{const b=document.querySelector("#fs");if(!b)return false;const r=b.getBoundingClientRect();return /Schermo intero/.test(b.textContent)&&r.right>innerWidth*0.8&&r.top<140})()'));
+  if (!IPHONE) verifica('pulsante «Schermo intero» in alto a destra nella home', await js('(()=>{const b=document.querySelector("#fs");if(!b)return false;const r=b.getBoundingClientRect();return /Schermo intero/.test(b.textContent)&&r.right>innerWidth*0.8&&r.top<140})()'));
   await foto('5-home-proiettore');
   await apri('#presenta-caso-1');
   verifica('pagina del caso: monitor, QR e comandi', await aspetta('!!document.querySelector(".mon canvas")&&!!document.querySelector("#qrc svg")&&!!document.querySelector("#start")'));
@@ -246,7 +277,10 @@ try {
   await tocca('#sim');
   verifica('i contatori si aggiornano', await aspetta('document.querySelector("#np").textContent==="25"&&document.querySelector("#nd").textContent==="25"'), await js('document.querySelector("#np").textContent+" partecipanti, "+document.querySelector("#nd").textContent+" conclusi"'));
   await foto('5-caso-in-corso');
-  await tocca('#end'); await tocca('#end');
+  await tocca('#end');
+  verifica('«Termina game», primo clic: pulsante giallo «Clicca di nuovo»', await js('(()=>{const b=document.querySelector("#end");return b.classList.contains("conf")&&/Clicca di nuovo/.test(b.textContent)})()'));
+  await foto('5-termina-conferma');
+  await tocca('#end');
   verifica('«Termina game» porta all\'analisi di gruppo', await aspetta('location.hash.startsWith("#analisi-")&&document.querySelectorAll(".ap").length>0'), await js('[...document.querySelectorAll(".ap text:not(.lb)")].map(t=>t.textContent).join(" ")'));
   await foto('5-analisi');
   await js('document.querySelector(".ap").dispatchEvent(new MouseEvent("click",{bubbles:true}))'); await pausa(400);
@@ -264,7 +298,7 @@ try {
   await foto('5-anteprima');
   await apri('#presenta-caso-1');
   await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
-  verifica('pagina del caso: «Indietro» e schermo intero in alto', await js('!!document.querySelector(".pv-h .pBack")&&!!document.querySelector(".pv-h .pFs")'));
+  verifica('pagina del caso: «Indietro»' + (IPHONE ? '' : ' e schermo intero') + ' in alto', await js('!!document.querySelector(".pv-h .pBack")&&' + (IPHONE ? 'true' : '!!document.querySelector(".pv-h .pFs")')));
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
   verifica('video senza barra del lettore', await js('!document.querySelector("#vid video").controls'));
   /* tutta la pagina del caso in una schermata: video, anamnesi, monitor, QR e barra dei comandi visibili senza scorrere */
@@ -303,7 +337,7 @@ try {
   await apri('#anteprima'); await pausa(600); await stretto('anteprima'); await foto('5b-anteprima');
   await apri('#docente'); await stretto('strumenti');
   await apri('#anteprima-caso-1');
-  verifica('anteprima dal telefono: pulsante per aprire la prova a tutto schermo', await js('(()=>{const a=document.querySelector("a.ant-m");return !!a&&a.getBoundingClientRect().width>0&&/prova=1#caso-1$/.test(a.href)&&getComputedStyle(document.querySelector(".phone")).display==="none"})()'));
+  if (W < 900) verifica('anteprima dal telefono: pulsante per aprire la prova a tutto schermo', await js('(()=>{const a=document.querySelector("a.ant-m");return !!a&&a.getBoundingClientRect().width>0&&/prova=1#caso-1$/.test(a.href)&&getComputedStyle(document.querySelector(".phone")).display==="none"})()'));
   await apri('?prova=1#caso-1');
   verifica('prova a tutto schermo: pagina dello studente con la barra «Prova del docente»', await aspetta('!!document.querySelector(".prv")&&!!document.querySelector("#demoStart")'));
   await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
