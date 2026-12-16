@@ -394,6 +394,11 @@ try {
   verifica('voci: dall\'elenco a tendina, scritte a mano e quella giusta', await js('(()=>{const t=document.querySelector("#pc-ao").textContent;return /Voce di prova/.test(t)&&/Liquido libero/.test(t)&&/giusta/.test(t)})()'), await js('[...document.querySelectorAll("#pc-ao .vr span")].map(s=>s.textContent).join(" | ")'));
   await tocca('#pc-ao [data-im="libreria"]'); await scrivi('#pc-ao [data-pc]', 'qsd-liquido');
   verifica('immagine: clip già presente con anteprima', await aspetta('!!document.querySelector("#pc-ao [data-prev]")'));
+  const prima = await js('(()=>{const c=document.querySelector(\'.fp[data-w="ao"] circle\');return [+c.getAttribute("cx"),+c.getAttribute("cy")]})()');
+  const da = await centro('.fp[data-w="ao"] circle'); await trascina(da, [da[0] - 30, da[1] + 25]);
+  const dopo = await js('(()=>{const c=document.querySelector(\'.fp[data-w="ao"] circle\');return [+c.getAttribute("cx"),+c.getAttribute("cy")]})()');
+  verifica('trascinando un punto attivo con il dito lo si sposta (e resta attivo)', dopo[0] < prima[0] - 10 && dopo[1] > prima[1] + 10 && await js('document.querySelector(\'.fp[data-w="ao"]\').classList.contains("on")') && await js('/Posizione spostata/.test(document.querySelector("#pc-ao").textContent)'), prima.join(',') + ' → ' + dopo.join(','));
+  await foto('6b-punto-spostato');
   await tocca('#pc-r1 [data-im="archivio"]'); await scrivi('#pc-r1 [data-pf="img.note"]', 'cercare linee B');
   await scrivi('[data-ol="diagnosi"] [data-oli="0"]', 'Aneurisma rotto'); await scrivi('[data-ol="diagnosi"] [data-oli="1"]', 'Colica renale'); await tocca('[data-ol="diagnosi"] [data-olc="0"]');
   await scrivi('[data-ol="decisione"] [data-oli="0"]', 'Sala operatoria'); await scrivi('[data-ol="decisione"] [data-oli="1"]', 'Osservazione'); await tocca('[data-ol="decisione"] [data-olc="0"]');
@@ -403,6 +408,7 @@ try {
   await foto('6b-elenco');
   await tocca('[data-sum]');
   verifica('riepilogo con punti, voce giusta, file e bozza JSON', await js('(()=>{const t=document.querySelector("#shIn").textContent;return /Aorta addominale/.test(t)&&/giusta: Liquido libero/.test(t)&&/referto prova/.test(t)&&/Glicemia/.test(t)&&!!document.querySelector("#cpj")})()'));
+  verifica('  la posizione spostata è nel riepilogo e nella bozza del caso (x, y)', await js('/posizione spostata/.test(document.querySelector("#shIn").textContent)&&(()=>{const f=toCase(JSON.parse(localStorage.getItem("ecosim:v3:proposte"))[0]).finestre.find(f=>f.id==="ao");return f.x>0&&f.y>0&&f.x!==474})()'));
   await tocca('#sheet #x');
   await tocca('.pcard a.btn.pri');
   verifica('«Modifica» riapre il modulo compilato', await aspetta('document.querySelector(\'[data-f="titolo"]\')&&document.querySelector(\'[data-f="titolo"]\').value==="Caso di prova"&&document.querySelectorAll(".pc.on").length===2'));
@@ -416,6 +422,14 @@ try {
   verifica('dagli eliminati si ripristina', await aspetta('document.querySelectorAll(".pcard").length===0&&/Segnalati \\(1\\)/.test(document.querySelector(".tabs").textContent)'));
   await schermo(1366, 768, false); await apri('#proposte'); await aspetta('!!document.querySelector(".pcard a.btn.pri")'); await tocca('.pcard a.btn.pri'); await aspetta('!!document.querySelector("#pfig svg")'); await pausa(400);
   await js('document.querySelector("#pfig").scrollIntoView({block:"start"})'); await pausa(300); await foto('6b-modulo-pc');
+  {
+    const c0 = await centro('.fp[data-w="r1"] circle'), m = (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+    await m('mousePressed', c0[0], c0[1]); for (let i = 1; i <= 8; i++) { await m('mouseMoved', c0[0] + i * 4, c0[1] + i * 3); await pausa(16); } await m('mouseReleased', c0[0] + 32, c0[1] + 24); await pausa(300);
+    verifica('col mouse: trascinando il punto lo si sposta e non si disattiva', await js('document.querySelector(\'.fp[data-w="r1"]\').classList.contains("on")&&/Posizione spostata/.test(document.querySelector("#pc-r1").textContent)'));
+    await tocca('#pc-r1 [data-prs]');
+    verifica('  «Riporta nella posizione standard»', await js('!/Posizione spostata/.test(document.querySelector("#pc-r1").textContent)&&document.querySelector(\'.fp[data-w="r1"] circle\').getAttribute("cx")==="374"'));
+    verifica('nel game un punto con x, y propri si disegna lì', await js('wp({id:"ao",x:420,y:530}).x===420&&wp({id:"ao"}).x===474'));
+  }
   await schermo(W, H, true);
 
   /* --- 7. collegamento vero a Supabase (solo con --online; non lascia risposte) --- */

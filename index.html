@@ -319,6 +319,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .pts-g{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.pts-g .manq{position:sticky;top:10px}
 .fp{cursor:pointer}.fp:focus{outline:none}.fp circle{fill:rgba(10,17,48,.55);stroke:#fff;stroke-width:2;stroke-dasharray:4 3}.fp:focus-visible circle{stroke-width:4}
 .fp.on circle{fill:rgba(217,43,58,.9);stroke:#ffd9dd;stroke-dasharray:none}
+.fp.on{cursor:grab;touch-action:none}.fp.on.drag{cursor:grabbing}.fp.on.drag circle{r:21px;fill:rgba(255,100,116,.95);stroke-width:3}.fp.on.mv circle{stroke:#ffe27a}
 .fp text{font:800 12px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px}
 .pc{background:var(--pn2);border-radius:12px;margin:0 0 8px;border:2px solid transparent}.pc.on{border-color:var(--ac)}
 .pch{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:46px}.pch input{width:20px;height:20px;accent-color:var(--ac);flex:none}.pch span{color:var(--mu);font-size:14px}
@@ -806,6 +807,8 @@ function figure(c,o={}){
  <text class="pz-lat" x="226" y="306">DX</text><text class="pz-lat" x="642" y="306">SX</text>
  ${o.inner||''}</svg>`;
 }
+/* posizione del punto di repere: quella standard di WIN, oppure x/y scelti per quel caso (dal modulo dei casi segnalati) */
+function wp(f){const w=WIN[f.id];return w&&(f.x!=null||f.y!=null)?{...w,x:+f.x||w.x,y:+f.y||w.y}:w}
 const bindPts=(sel,fn)=>app.querySelectorAll(sel).forEach(g=>{g.onclick=()=>fn(g.dataset.w);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(g.dataset.w)}}});
 const vitChips=(c,all)=>{const a=(c.parametri||[]).filter(p=>all||!MON_KEYS.test(p[0]));return a.length?`<div class="vit">${a.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''};
 const LOGO='<img class="logo" src="img/logo-poliambulanza.svg" alt="Fondazione Poliambulanza – Istituto Ospedaliero Non Profit">';
@@ -961,7 +964,7 @@ function renderStudent(id){
 function renderExam(c,g){
  const fin=c.finestre.filter(f=>WIN[f.id]),R=34;
  if(PP.gid!==g.id){PP.gid=g.id;PP.x=640;PP.y=676}
- const pts=fin.map(f=>{const w=WIN[f.id],st=S.w[f.id];return `<g class="pt${st&&st.done?' done':S.seen[f.id]?' seen':''}" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="21"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
+ const pts=fin.map(f=>{const w=wp(f),st=S.w[f.id];return `<g class="pt${st&&st.done?' done':S.seen[f.id]?' seen':''}" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="21"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
  /* sonda convex: testa larga con impronta curva, collo stretto, impugnatura e cavo; il punto (0,0) è il centro dell'impronta */
  const probe=`<g id="probe" transform="translate(${PP.x} ${PP.y})"><ellipse class="pb-gel" cx="0" cy="1" rx="34" ry="12"/>
   <path class="pb-cable" d="M0 -100 C-6 -136 40 -154 70 -194"/>
@@ -981,7 +984,7 @@ function renderExam(c,g){
   svg.querySelectorAll('.pt').forEach(e=>{const st=S.w[e.dataset.z];e.classList.toggle('done',!!(st&&st.done));e.classList.toggle('seen',!!S.seen[e.dataset.z])});
  };
  let drag=false,blocked=null,pid=null,lit=null,d0=null,far=false;
- const near=(x,y)=>{let best=null,bd=R;for(const f of fin){const st=S.w[f.id];if(st&&st.done)continue;const w=WIN[f.id],d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f.id}}return best};
+ const near=(x,y)=>{let best=null,bd=R;for(const f of fin){const st=S.w[f.id];if(st&&st.done)continue;const w=wp(f),d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f.id}}return best};
  const open=id=>{drag=false;svg.classList.remove('drag');try{if(pid!=null)svg.releasePointerCapture(pid)}catch(_){}pid=null;blocked=id;S.seen[id]=true;saveDraft();mark();openPoint(c,id,()=>{mark();pr.classList.toggle('hit',!!near(PP.x,PP.y))})};
  /* appena la sonda entra nell'area di un punto, anche solo di passaggio, l'immagine si apre subito.
     "blocked" = punto appena chiuso senza concludere: non si riapre finché la sonda non ne esce (oppure con un tocco sul posto). */
@@ -1061,7 +1064,7 @@ function studentResults(c0,g){
  }
  setStud();
  const myS=scoreOf(c,{w:mine,d:S.d,c:S.c}),inLb=sum&&sum.lb.some(r=>r.id===S.anon),pos=sum?1+sum.lb.filter(x=>x.s>myS).length:null;
- const pts=fin.map(f=>{const w=WIN[f.id],ok=okWin(f,mine[f.id]),p=pw(f.id);
+ const pts=fin.map(f=>{const w=wp(f),ok=okWin(f,mine[f.id]),p=pw(f.id);
   return `<g class="rp ${ok?'ok':'ko'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${ok?'risposta esatta':mine[f.id]?'risposta errata':'non valutato'}"><circle cx="${w.x}" cy="${w.y}" r="20"/><text x="${w.x}" y="${w.y}">${ok?'✓':'✗'}</text>${p!=null?`<text class="pc" x="${w.x}" y="${w.y+31}">${p}%</text>`:''}</g>`}).join('');
  const qa=(tit,qq,sel)=>{const ok=sel===qq.corretta;return `<p style="margin:0 0 4px"><b>${tit}</b></p><p style="margin:0 0 4px">La tua risposta: <span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${sel==null?'nessuna':esc(qq.opzioni[sel])}</span></p>${ok?'':`<p style="margin:0 0 4px">Risposta esatta: <b>${esc(qq.opzioni[qq.corretta])}</b></p>`}`};
  app.innerHTML=`${sHead(c)}<div class="kick">Game concluso</div><h1>I tuoi risultati</h1>
@@ -1226,7 +1229,7 @@ async function analisi(gid){
   return `<div class="hb${good?' ok':''}"><span class="t">${good?'✓ ':''}${esc(o)}</span><b>${show?pct(m,N)+'%':''}</b>${show?`<div class="tr"><i style="width:${pct(m,N)}%"></i></div>`:''}</div>`}).join('');
  const dxHTML=()=>`<h3>Qual è la diagnosi più probabile?</h3>${hist(c.diagnosi,sum.d,rev)}<h3 style="margin-top:14px">Qual è la decisione clinica successiva?</h3>${hist(c.decisione,sum.c,rev)}
   ${rev?`<div class="ans">Diagnosi: ${esc(c.diagnosi.opzioni[c.diagnosi.corretta])}</div><p>${esc(c.spiegazione||'')}</p><p class="sm mu" style="margin:0">Fonti delle clip (esempi, non del paziente): ${caseSources(c).map(esc).join('; ')}</p>`:''}`;
- const pts=fin.map(f=>{const w=WIN[f.id],p=pw(f.id);return `<g class="ap ${p==null?'mid':p>=70?'hi':p>=40?'mid':'lo'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${p==null?'nessuna risposta':p+'% di risposte corrette'}"><circle cx="${w.x}" cy="${w.y}" r="22"/><text x="${w.x}" y="${w.y}">${p==null?'–':p+'%'}</text><text class="lb" x="${w.x}" y="${w.y+32}">${esc(w.t)}</text></g>`}).join('');
+ const pts=fin.map(f=>{const w=wp(f),p=pw(f.id);return `<g class="ap ${p==null?'mid':p>=70?'hi':p>=40?'mid':'lo'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${p==null?'nessuna risposta':p+'% di risposte corrette'}"><circle cx="${w.x}" cy="${w.y}" r="22"/><text x="${w.x}" y="${w.y}">${p==null?'–':p+'%'}</text><text class="lb" x="${w.x}" y="${w.y+32}">${esc(w.t)}</text></g>`}).join('');
  const dOk=N?pct(sum.d[c.diagnosi.corretta]||0,N):0,cOk=N?pct(sum.c[c.decisione.corretta]||0,N):0;
  const dur=g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—';
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Analisi di gruppo · ${esc(fmtD(g.ended_at))}</div><h1>${esc(c.titolo)}</h1></div></div>
@@ -1367,7 +1370,7 @@ function toCase(r){
  return{id:'caso-NUOVO',titolo:P.titolo,protocollo:P.protocollo,paziente:PAZ[P.figura]?P.figura:(P.sesso==='F'?'donna':'uomo'),
   scenario:[[subj(P),P.motivo].filter(Boolean).join('. '),P.anamnesi&&'Anamnesi: '+P.anamnesi,P.eo&&'Esame obiettivo: '+P.eo].filter(Boolean).join(' '),
   parametri:par,
-  finestre:Object.entries(P.punti||{}).sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])).map(([k,x])=>({id:k,clip:x.img&&x.img.mode==='libreria'&&x.img.clip?x.img.clip:'DA-DEFINIRE',giudizio:x.g||'normale',...(x.g==='alterato'?{alterazione:x.giusta||''}:{}),opzioni:x.voci||[]})),
+  finestre:Object.entries(P.punti||{}).sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])).map(([k,x])=>({id:k,clip:x.img&&x.img.mode==='libreria'&&x.img.clip?x.img.clip:'DA-DEFINIRE',giudizio:x.g||'normale',...(x.g==='alterato'?{alterazione:x.giusta||''}:{}),opzioni:x.voci||[],...(x.x!=null?{x:x.x,y:x.y}:{})})),
   diagnosi:qq(P.diagnosi),decisione:qq(P.decisione),spiegazione:P.spiegazione||''};
 }
 /* riepilogo leggibile di un caso segnalato */
@@ -1384,7 +1387,7 @@ function propSummary(r){
  ${line('Descrizione e altre informazioni',P.descrizione)}
  ${(P.allegati||[]).length?`<p style="margin:0 0 4px"><b>File allegati:</b></p><ul style="margin:0 0 10px;padding-left:22px">${P.allegati.map(f=>`<li>${fl(f)}</li>`).join('')}</ul>`:''}
  <h3 style="margin-top:14px">Punti di repere (${pts.length})</h3>
- ${pts.length?pts.map(([k,x])=>{const w=WIN[k]||{t:k,n:k};return `<div class="pc on" style="padding:10px 12px"><b>${esc(w.t)}</b> · ${esc(w.n)}<br>
+ ${pts.length?pts.map(([k,x])=>{const w=WIN[k]||{t:k,n:k};return `<div class="pc on" style="padding:10px 12px"><b>${esc(w.t)}</b> · ${esc(w.n)}${x.x!=null?' <span class="sm mu">· posizione spostata ('+x.x+', '+x.y+')</span>':''}<br>
   <span class="${x.g?'':'koc'}">${x.g==='alterato'?'Alterato · giusta: <b>'+esc(x.giusta||'da indicare')+'</b>':x.g==='normale'?'Normale':'giudizio da indicare'}</span>
   ${(x.voci||[]).length?`<br><span class="sm mu">Voci proposte: ${x.voci.map(esc).join(' · ')}</span>`:''}<br><span class="sm">${im(x)}</span>${x.note?`<br><span class="sm mu">Note: ${esc(x.note)}</span>`:''}</div>`}).join(''):'<p class="mu">Nessun punto indicato.</p>'}
  <h3 style="margin-top:14px">Diagnosi</h3>${ol(P.diagnosi)}<h3>Intervento successivo</h3>${ol(P.decisione)}${line('Spiegazione e note',P.spiegazione)}`;
@@ -1452,6 +1455,7 @@ async function propostaForm(id){
   let b='';
   if(on){const alt=x.g==='alterato',kk=ALT[w.k]||[],oth=vociAll.filter(v=>!kk.includes(v)),m=x.img.mode;
    b=`<div class="pcb">
+   ${x.x!=null?`<p class="sm" style="margin:0 0 10px">Posizione spostata sulla figura. <button type="button" class="xs" data-prs style="width:auto;padding:4px 10px">Riporta nella posizione standard</button></p>`:''}
    <p class="sm" style="margin:0 0 4px"><b>Il reperto è</b></p>
    <div class="seg" style="margin:0 0 10px"><button type="button" data-pg="normale" class="${x.g==='normale'?'sel':''}">Normale</button><button type="button" data-pg="alterato" class="${alt?'sel':''}">Alterato</button></div>
    <p class="sm" style="margin:0 0 4px"><b>Voci da proporre allo studente</b> <span class="mu">(se risponde «alterato» sceglie tra queste)${alt?' · segna quella giusta':''}</span></p>
@@ -1469,7 +1473,7 @@ async function propostaForm(id){
   <div class="row" style="justify-content:space-between"><button type="button" class="ghost" data-ola>+ Aggiungi opzione</button><span class="sm ${o.corretta==null?'koc':'okc'}">${o.corretta==null?'Segna con il pallino la risposta giusta':'Risposta giusta: opzione '+(o.corretta+1)}</span></div>`};
  const parHTML=()=>`${P.altriPar.map(([a,b],i)=>`<div class="olr" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input type="text" data-ap="${i},0" value="${esc(a)}" placeholder="Parametro (es. Glicemia)"><input type="text" data-ap="${i},1" value="${esc(b)}" placeholder="Valore (es. 180 mg/dl)"><button type="button" class="xs" data-apd="${i}" aria-label="Togli il parametro">×</button></div>`).join('')}<button type="button" class="ghost" data-apa>+ Aggiungi un altro parametro</button>`;
  const alHTML=()=>`${P.allegati.map((f,i)=>fileLine(f,`data-adel="${i}"`)).join('')}<label class="btn ghost" style="margin-top:6px">+ Carica file (immagini, video, PDF, documenti)<input type="file" data-up="al" multiple hidden></label>`;
- const figHTML=()=>{const pts=Object.keys(WIN).map(k=>{const w=WIN[k],on=!!P.punti[k];return `<g class="fp${on?' on':''}" data-w="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(w.n)}: ${on?'attivo':'non attivo'}"><circle cx="${w.x}" cy="${w.y}" r="17"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
+ const figHTML=()=>{const ks=Object.keys(WIN),pts=[...ks.filter(k=>!P.punti[k]),...ks.filter(k=>P.punti[k])].map(k=>{const x=P.punti[k],w=x?wp({id:k,x:x.x,y:x.y}):WIN[k],on=!!x;return `<g class="fp${on?' on':''}${on&&x.x!=null?' mv':''}" data-w="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(w.n)}: ${on?'attivo, trascinalo o usa le frecce per spostarlo':'non attivo'}"><circle cx="${w.x}" cy="${w.y}" r="17"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
   return figure(figOf(),{vb:'174 70 520 650',inner:pts})};
  const render=()=>{
   app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docenti · ${fresh?'nuovo caso':'caso segnalato'}</div><h1>${fresh?'Segnala un nuovo caso':'Modifica il caso segnalato'}</h1></div></div><a class="btn ghost" href="#proposte">Elenco dei casi segnalati</a></div>
@@ -1496,7 +1500,7 @@ async function propostaForm(id){
    <label class="fld"><span>Descrizione libera</span>${txa('descrizione','Evoluzione del caso, esami, indicazioni per il video introduttivo, qualunque altra informazione utile')}</label>
    <div class="fld"><span>File per questo caso</span><div id="al">${alHTML()}</div><small class="mu">Fino a 50 MB per file. Niente dati che permettano di riconoscere il paziente.</small></div></section>
   <section class="card"><div class="kick">6 · Punti di repere</div><p class="sm mu" style="margin:6px 0 10px">Tocca i punti sulla figura (o spunta l'elenco) per attivare quelli del caso. Per ogni punto attivo indica se il reperto è normale o alterato, le voci da proporre, quella giusta e l'immagine.</p>
-   <div class="pts-g"><div class="manq" id="pfig">${figHTML()}</div>
+   <div class="pts-g"><div><div class="manq" id="pfig">${figHTML()}</div><p class="sm mu" style="margin:6px 2px 0">Tocca un punto per attivarlo. <b>Trascina un punto attivo</b> (rosso) per metterlo nel punto esatto in cui va appoggiata la sonda.</p></div>
    <div id="pts">${WGRP.map(([g,ks])=>`<h3 style="margin:6px 0 8px">${g}</h3>${ks.map(ptHTML).join('')}`).join('')}</div></div></section>
   <section class="card"><div class="kick">7 · Diagnosi</div><p class="sm mu" style="margin:6px 0 10px">Le opzioni tra cui lo studente sceglie; segna con il pallino quella giusta.</p><div data-ol="diagnosi">${optHTML('diagnosi')}</div></section>
   <section class="card"><div class="kick">8 · Intervento successivo</div><p class="sm mu" style="margin:6px 0 10px">La decisione clinica da scegliere; segna quella giusta.</p><div data-ol="decisione">${optHTML('decisione')}</div></section>
@@ -1507,7 +1511,23 @@ async function propostaForm(id){
   wire();
  };
  const card=k=>{const el=document.getElementById('pc-'+k);if(el)el.outerHTML=ptHTML(k)};
- const drawFig=()=>{const el=document.getElementById('pfig');if(el){el.innerHTML=figHTML();bindPts('.fp',togglePt)}};
+ const drawFig=()=>{const el=document.getElementById('pfig');if(el){el.innerHTML=figHTML();bindPts('.fp',tapPt)}};
+ /* dopo un trascinamento il clic che segue non deve disattivare il punto */
+ let noTap=0;const tapPt=k=>{if(Date.now()-noTap<400)return;togglePt(k)};
+ const movePt=(k,px,py)=>{const x=P.punti[k];if(!x)return;x.x=Math.round(Math.min(690,Math.max(178,px)));x.y=Math.round(Math.min(716,Math.max(74,py)));
+  const g=app.querySelector(`.fp[data-w="${k}"]`);if(g){g.classList.add('mv');const c=g.querySelector('circle'),t=g.querySelector('text');c.setAttribute('cx',x.x);c.setAttribute('cy',x.y);t.setAttribute('x',x.x);t.setAttribute('y',x.y)}};
+ const wireDrag=()=>{const pf=document.getElementById('pfig');if(!pf)return;let dg=null;
+  const pt=e=>{const svg=pf.querySelector('svg'),m=svg.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):null};
+  pf.addEventListener('pointerdown',e=>{const g=e.target.closest('.fp.on');if(!g)return;dg={k:g.dataset.w,g,x0:e.clientX,y0:e.clientY,id:e.pointerId,mv:false}});
+  pf.addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;
+   if(!dg.mv){if(Math.hypot(e.clientX-dg.x0,e.clientY-dg.y0)<6)return;dg.mv=true;dg.g.classList.add('drag');try{pf.setPointerCapture(e.pointerId)}catch(_){}}
+   e.preventDefault();const p=pt(e);if(p)movePt(dg.k,p.x,p.y)});
+  const end=e=>{if(!dg||e.pointerId!==dg.id)return;const d=dg;dg=null;if(!d.mv)return;d.g.classList.remove('drag');noTap=Date.now();card(d.k);dirty()};
+  pf.addEventListener('pointerup',end);pf.addEventListener('pointercancel',end);
+  pf.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
+  /* da tastiera: frecce = sposta di 4 (con Maiusc 1) */
+  pf.addEventListener('keydown',e=>{const g=e.target.closest('.fp.on'),dd={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!g||!dd)return;e.preventDefault();
+   const k=g.dataset.w,w=wp({id:k,...P.punti[k]}),st=e.shiftKey?1:4;movePt(k,w.x+dd[0]*st,w.y+dd[1]*st);clearTimeout(pf._kt);pf._kt=setTimeout(()=>card(k),400);dirty()})};
  const togglePt=k=>{if(P.punti[k]){off[k]=P.punti[k];delete P.punti[k]}else P.punti[k]=off[k]||{g:'',voci:[...(ALT[WIN[k].k]||[])],giusta:'',img:{mode:'',file:null,clip:'',note:''},note:''};
   card(k);const g=app.querySelector(`.fp[data-w="${k}"]`);if(g){g.classList.toggle('on',!!P.punti[k]);g.setAttribute('aria-pressed',!!P.punti[k])}dirty()};
  const addVoce=(k,v)=>{v=String(v||'').trim();const x=P.punti[k];if(!v||!x||x.voci.includes(v))return;x.voci.push(v);if(!vociAll.includes(v))vociAll.push(v);card(k);dirty()};
@@ -1527,7 +1547,7 @@ async function propostaForm(id){
   const root=document.getElementById('pf');
   const oy=document.getElementById('ofY');if(oy)oy.onclick=()=>{P=r.data=norm(offer.r.data);document.getElementById('offer').remove();render();dirty()};
   const on=document.getElementById('ofN');if(on)on.onclick=()=>{ls.del('pdraft:'+r.id);document.getElementById('offer').remove()};
-  bindPts('.fp',togglePt);
+  bindPts('.fp',tapPt);wireDrag();
   const ptOf=t=>{const c=t.closest('.pc');return c?c.dataset.w:null};
   root.addEventListener('input',e=>{const t=e.target,k=ptOf(t);
    if(t.dataset.f){const ks=t.dataset.f.split('.');if(ks.length===2)P[ks[0]][ks[1]]=t.value;else P[ks[0]]=t.value;dirty()}
@@ -1550,6 +1570,7 @@ async function propostaForm(id){
    else if(b.dataset.vd!=null&&x){const v=x.voci.splice(+b.dataset.vd,1)[0];if(v===x.giusta)x.giusta='';card(k);dirty()}
    else if(b.hasAttribute('data-va')&&x)addVoce(k,b.parentNode.querySelector('[data-vt]').value);
    else if(b.hasAttribute('data-fdel')&&x){x.img.file=null;card(k);dirty()}
+   else if(b.hasAttribute('data-prs')&&x){delete x.x;delete x.y;card(k);drawFig();dirty()}
    else if(b.hasAttribute('data-prev')&&x&&LIB[x.img.clip])openSheet(`${shHead(esc(LIB[x.img.clip].d))}${usScreen({clip:x.img.clip},WIN[k])}`,true);
    else if(b.dataset.adel!=null){P.allegati.splice(+b.dataset.adel,1);document.getElementById('al').innerHTML=alHTML();dirty()}
    else if(b.hasAttribute('data-apa')){P.altriPar.push(['','']);document.getElementById('ap').innerHTML=parHTML();dirty();const a=document.querySelectorAll('[data-ap]');if(a.length)a[a.length-2].focus()}
