@@ -118,6 +118,9 @@ select:focus-visible,input[type=number]:focus-visible{outline:3px solid #fff;out
 /* ---------- telefoni e tablet: i pulsanti delle scelte restano raggiungibili senza scorrere ---------- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,.btn,label,a,.tb{touch-action:manipulation}
+.hbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;background:rgba(8,13,36,.96);backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.12);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.hbar .btn{width:100%;max-width:560px;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.cc.sc{grid-template-columns:minmax(0,1fr);max-width:640px}.cc.sc a{border-left-color:rgba(255,255,255,.18)}.cc.sc a.on{border-left-color:var(--ok);box-shadow:0 0 0 1px rgba(53,201,138,.4)}.cc.sc .go{color:var(--mu)}.cc.sc a.on .go{color:var(--ok)}
 .shf{position:sticky;bottom:-20px;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin:12px -16px -20px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--pn);border-top:1px solid rgba(255,255,255,.1)}
 .shf button{min-height:48px;padding:8px 10px;line-height:1.2}
 #altOpts{scroll-margin-bottom:100px}
@@ -533,6 +536,9 @@ const GSEL='id,case_id,status,started_at,ended_at,reveal';
 const q=encodeURIComponent;
 const db=SB_ON?{
  async current(cid){const a=await sb.call('/rest/v1/games?case_id=eq.'+q(cid)+'&select='+GSEL+'&order=created_at.desc&limit=1');return(a&&a[0])||null},
+ /* ultimo game di ogni caso con una sola richiesta (pagina «Home dei casi» dei partecipanti) */
+ async currentAll(ids){const a=await sb.call('/rest/v1/games?case_id=in.('+ids.map(q).join(',')+')&select='+GSEL+'&order=created_at.desc&limit=60')||[],o={};
+  for(const g of a)if(!o[g.case_id])o[g.case_id]=g;for(const id of ids)if(!(id in o))o[id]=a.length<60?null:await db.current(id);return o},
  async get(gid){const a=await sb.call('/rest/v1/games?id=eq.'+q(gid)+'&select=*');return(a&&a[0])||null},
  async create(cid){const a=await sb.call('/rest/v1/games',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({case_id:cid,status:'lobby'})},true);return a[0]},
  patch:(gid,f)=>sb.call('/rest/v1/games?id=eq.'+q(gid),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(f)},true),
@@ -545,6 +551,7 @@ const db=SB_ON?{
 }:{
  _g:()=>ls.get('games',[]),
  async current(cid){const a=db._g().filter(g=>g.case_id===cid);const g=a[a.length-1];return g?{...g,summary:undefined}:null},
+ async currentAll(ids){const o={};for(const id of ids)o[id]=await db.current(id);return o},
  async get(gid){return db._g().find(g=>g.id===gid)||null},
  async create(cid){const g={id:uid(),case_id:cid,status:'lobby',started_at:null,ended_at:null,reveal:false,created_at:nowISO()};ls.set('games',[...db._g(),g]);return g},
  async patch(gid,f){ls.set('games',db._g().map(g=>g.id===gid?{...g,...f}:g))},
@@ -816,6 +823,7 @@ function route(){
  if(h==='anteprima'||h.startsWith('anteprima-'))return anteprima(h.slice(10));
  if(h.startsWith('presenta-')&&getCase(h.slice(9)))return presenta(h.slice(9));
  if(h.startsWith('analisi-'))return analisi(h.slice(8));
+ if(h==='casi')return studentHome();
  if(getCase(h))return student(h);
  home();
 }
@@ -907,6 +915,7 @@ document.addEventListener('click',e=>{
  const b=document.getElementById('back');if(b)return b.click(); /* dalla diagnosi si torna all'esame */
  if(document.fullscreenElement)try{document.exitFullscreen()}catch(_){}
  if(/[?&]prova=1\b/.test(location.search))location.href=location.pathname+'#anteprima';
+ else if(STUD())location.hash='casi'; /* chi ha già concluso un game torna alla sua «Home dei casi», non alla home del docente */
  else if(history.length>1)history.back();else location.hash='';
 });
 document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('sFs');if(b)b.textContent=document.fullscreenElement?'✕':'⛶'});
@@ -914,9 +923,11 @@ function renderStudent(id){
  const c=getCase(id),g=G;if(!c)return home();closeSheet();
  const demo=!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoStart">Avvia il game</button></p>':'';
  const bindDemo=()=>{const b=document.getElementById('demoStart');if(b)b.onclick=async()=>{let x=await db.current(id);if(!x||x.status==='ended')x=await db.create(id);await db.patch(x.id,{status:'running',started_at:nowISO()});S_tick()}};
- if(!g){app.innerHTML=`<div class="top"><span class="chip">${esc(c.protocollo)}</span></div><div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><div class="kick">Game simulator ecografico</div><h1>${esc(c.titolo)}</h1><p class="mu">Il game non è ancora aperto. Tieni aperta questa pagina: parte quando il docente apre il caso.</p></div>${demo}`;bindDemo();return}
+ const notOpen=()=>{app.innerHTML=`${STUD()?sHead(c):`<div class="top"><span class="chip">${esc(c.protocollo)}</span></div>`}<div class="card rings" style="text-align:center;padding:28px 18px"><div class="wait"></div><div class="kick">Game simulator ecografico</div><h1>${esc(c.titolo)}</h1><p class="mu">Il game non è ancora aperto. Tieni aperta questa pagina: parte quando il docente apre il caso.</p></div>${demo}${STUD()?HOMEBAR:''}`;bindDemo()};
+ if(!g)return notOpen();
  if(!S||S.gid!==g.id)S={id,gid:g.id,ok:false,anon:'',step:'esame',w:{},seen:{},d:null,c:null,sent:false};
- if(g.status==='ended')return studentResults(c,g);
+ /* dalla «Home dei casi» un game già concluso a cui non si è partecipato vale come «non ancora aperto»: niente riepilogo, si aspetta il nuovo game */
+ if(g.status==='ended')return STUD()&&!S.ok?notOpen():studentResults(c,g);
  if(!S.ok){
   app.innerHTML=`${sHead(c)}<div class="kick">Game simulator ecografico</div><h1>${esc(c.titolo)}</h1>
   <div class="card rings"><h3>Partecipa al game</h3>
@@ -1044,10 +1055,11 @@ function studentResults(c0,g){
   return sum.lb.map(r=>{const pos=1+sum.lb.filter(x=>x.s>r.s).length,me=part&&r.id===S.anon;return `<div class="lbrow${me?' me':''}"><span>${pos}°</span><span>${esc(r.id)}${me?' · tu':''}</span><b>${r.s}/${sum.max}</b></div>`}).join('')};
  if(!part){
   app.innerHTML=`<div class="top"><span class="chip">${esc(c.protocollo)}</span></div><div class="kick">Game concluso</div><h1>${esc(c.titolo)}</h1>
-  <p class="mu">Il docente ha concluso questo game. Segui l'analisi di gruppo in aula.</p><div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>
+  <p class="mu">Il docente ha concluso questo game. Segui l'analisi di gruppo in aula.</p><div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>${STUD()?HOMEBAR:''}
   ${!SB_ON?'<p class="demo" style="margin-top:16px">Solo in prova (dati su questo dispositivo): <button class="ghost" id="demoStart">Avvia un nuovo game</button></p>':''}`;
   const b=document.getElementById('demoStart');if(b)b.onclick=async()=>{const x=await db.create(c0.id);await db.patch(x.id,{status:'running',started_at:nowISO()});S_tick()};return;
  }
+ setStud();
  const myS=scoreOf(c,{w:mine,d:S.d,c:S.c}),inLb=sum&&sum.lb.some(r=>r.id===S.anon),pos=sum?1+sum.lb.filter(x=>x.s>myS).length:null;
  const pts=fin.map(f=>{const w=WIN[f.id],ok=okWin(f,mine[f.id]),p=pw(f.id);
   return `<g class="rp ${ok?'ok':'ko'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${ok?'risposta esatta':mine[f.id]?'risposta errata':'non valutato'}"><circle cx="${w.x}" cy="${w.y}" r="20"/><text x="${w.x}" y="${w.y}">${ok?'✓':'✗'}</text>${p!=null?`<text class="pc" x="${w.x}" y="${w.y+31}">${p}%</text>`:''}</g>`}).join('');
@@ -1062,12 +1074,36 @@ function studentResults(c0,g){
   ${ls.get('rejected:'+g.id,false)||!S.sent?'<p class="demo" style="margin:0">Non avevi inviato le risposte prima della chiusura: i risultati qui sopra valgono per te, ma non entrano in classifica.</p>':''}
   <div class="card"><h3>Diagnosi e decisione</h3>${g.reveal?`${qa('Diagnosi',c.diagnosi,S.d)}<div style="height:10px"></div>${qa('Decisione clinica',c.decisione,S.c)}<p class="mu sm" style="margin:10px 0 0">${esc(c.spiegazione||'')}</p>`:'<p class="mu" style="margin:0">La soluzione compare qui quando il docente la mostra in aula.</p>'}</div>
   <div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>
- </div></div>`;
+ </div></div>${HOMEBAR}`;
  bindPts('.rp',wid=>{const f=c.finestre.find(x=>x.id===wid),w=WIN[wid],ok=okWin(f,mine[wid]),p=pw(wid);
   openSheet(`${shHead(esc(w.n))}${usScreen(f,w)}
   <p style="margin:14px 0 4px">La tua risposta: <span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${esc(ansTxt(mine[wid]))}</span></p>
   <p style="margin:0 0 4px">Risposta esatta: <b>${esc(expTxt(f))}</b></p>
   ${p!=null?`<p class="mu sm" style="margin:0">Ha risposto correttamente il ${p}% dei partecipanti.</p>`:''}`)});
+}
+
+/* ================= HOME DEI CASI (partecipanti) =================
+   Compare a chi ha concluso un game in questa scheda del browser (sessionStorage: chiusa la scheda, per rientrare serve di nuovo il QR).
+   È diversa dalla home del docente: un tocco sul caso porta subito al consenso, senza QR. */
+const STUD=()=>{try{return sessionStorage.getItem('ecosim:casi')==='1'}catch(_){return false}};
+const setStud=()=>{try{sessionStorage.setItem('ecosim:casi','1')}catch(_){}};
+const HOMEBAR='<div style="height:86px"></div><div class="hbar"><a class="btn pri" href="#casi">Vai alla home page dei casi</a></div>';
+function studentHome(){
+ const my=nav;
+ if(!STUD()){app.innerHTML=`<div class="top">${LOGO}</div><div class="card rings" style="text-align:center;padding:28px 18px;margin-top:6vh"><div class="kick">Game simulator ecografico</div><h1>Inquadra il QR code</h1>
+  <p class="mu">Per entrare in un caso inquadra con il telefono il QR code proiettato in aula.</p></div>`;return}
+ const cs=cases();
+ app.innerHTML=`<div class="top">${LOGO}<span class="mu sm">Partecipazione anonima</span></div>
+ <div class="kick">Game simulator ecografico</div><h1 style="margin-bottom:4px">Scegli il caso</h1>
+ <p class="mu" style="margin-top:0">Tocca il caso proiettato in aula: entri subito, senza inquadrare il QR.</p>
+ <div class="cc sc">${cs.map((c,i)=>`<a href="#${esc(c.id)}" id="sc-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
+  <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}</small><b>${esc(c.titolo)}</b><span class="go">…</span></div></a>`).join('')}</div>
+ <p class="mu sm" style="margin-top:16px">Se chiudi questa pagina, per rientrare inquadra di nuovo il QR code del caso.</p>`;
+ const tick=async()=>{let o;try{o=await db.currentAll(cs.map(c=>c.id))}catch(e){return}if(my!==nav)return;
+  for(const c of cs){const a=document.getElementById('sc-'+c.id);if(!a)continue;const g=o[c.id],d=ls.get('draft:'+c.id,null),mio=g&&d&&d.gid===g.id&&d.ok;
+   const t=!g?'Non ancora aperto':g.status==='ended'?(mio?'Concluso · vedi i tuoi risultati':'Non ancora aperto'):mio?'Sei dentro · riprendi':g.status==='running'?'In corso · entra':'Aperto · entra';
+   a.classList.toggle('on',!!g&&g.status!=='ended');a.querySelector('.go').textContent=t+' →'}};
+ tick();poll=setInterval(tick,SB_ON?6000:1500);
 }
 
 /* ================= DOCENTE ================= */

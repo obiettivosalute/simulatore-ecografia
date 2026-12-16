@@ -255,6 +255,19 @@ try {
   await tocca('.rp circle');
   verifica('toccando un punto: immagine, risposta data e risposta esatta', await aperta() && await js('/Risposta esatta/.test(document.querySelector("#sheet").textContent)'));
   await foto('4-risultato-punto');
+  await js('closeSheet()'); await pausa(300);
+  verifica('in fondo ai risultati: «Vai alla home page dei casi» sempre visibile', await inVista('.hbar a'));
+  await tocca('.hbar a');
+  verifica('«Home dei casi» per i partecipanti: i tre casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===3'));
+  await pausa(1700);
+  verifica('  ogni caso mostra il suo stato', await js('[...document.querySelectorAll(".cc.sc .go")].every(e=>!/…/.test(e.textContent))'), await js('[...document.querySelectorAll(".cc.sc .go")].map(e=>e.textContent).join(" | ")'));
+  await foto('4-home-casi');
+  await tocca('#sc-caso-1');
+  verifica('  toccando un altro caso non compare il riepilogo di un game vecchio (consenso o attesa)', await aspetta('location.hash==="#caso-1"&&(!!document.querySelector("#acc")||/non è ancora aperto/.test(document.querySelector("#app").textContent))') && !(await js('/Game concluso/.test(document.querySelector("#app").textContent)')));
+  await tocca('#sBack');
+  verifica('  «Indietro» riporta alla «Home dei casi», non alla home del docente', await aspetta('location.hash==="#casi"'));
+  await js('sessionStorage.removeItem("ecosim:casi")'); await apri('#casi');
+  verifica('  senza aver concluso un game (o chiusa la scheda) la pagina chiede il QR', await aspetta('/Inquadra il QR/.test(document.querySelector("#app").textContent)&&!document.querySelector(".cc.sc")'));
 
   /* --- 5. docente al proiettore --- */
   console.log('\n5. Docente: pagina del caso, game, analisi di gruppo, storico');
