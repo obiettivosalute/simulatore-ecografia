@@ -178,7 +178,7 @@ def telefono(anon, ritardo):
                 dopo_fine += 1
                 if dopo_fine >= 5:          # ancora 20 s di lettura dello stato, poi il telefono "si chiude"
                     break
-        time.sleep(max(0.0, 4 - (time.time() - inizio)) + random.uniform(-0.3, 0.3))
+        time.sleep(max(0.0, 4 - (time.time() - inizio) + random.uniform(-0.3, 0.3)))  # mai negativa (16/12: 31 telefoni virtuali si fermavano qui)
 
 def perc(v, p):
     if not v:

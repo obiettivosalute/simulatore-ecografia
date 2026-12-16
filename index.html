@@ -224,7 +224,7 @@ select:focus-visible,input[type=number]:focus-visible{outline:3px solid #fff;out
 .tile{background:var(--pn2);border-radius:12px;padding:6px 16px;text-align:center;min-width:112px}
 .tile b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile small{font-size:12px;color:var(--mu);font-weight:600}
-.tile.t b{color:var(--ac2)}
+.tile.t b{color:var(--ac2)}.tile.t.low b{color:var(--warn)}.tile.t.over{background:var(--ac)}.tile.t.over b{color:#fff;animation:blink 1s steps(2,jump-none) infinite}.tile.t.over small{color:#fff}
 .an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--pn2);font-size:13px;font-weight:700}
 .bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b1215}
@@ -429,6 +429,8 @@ const DEFAULT_CASES=[
  spiegazione:'Assenza di sliding a sinistra con sliding presente a destra, ipotensione e turgore giugulare: pneumotorace iperteso fino a prova contraria.'}
 ];
 const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3};
+/* tempo del game al proiettore: conto alla rovescia (un caso può avere un proprio "minuti"). A zero il game NON si chiude da solo: lo chiude il docente */
+const MINUTI_GAME=5;
 
 /* ================= DATI LOCALI ================= */
 const K='ecosim:v3:';
@@ -1093,7 +1095,10 @@ async function presenta(id){
  const upd=()=>{
   const tm=document.getElementById('tm');if(!tm)return;
   const t0=g.started_at?Date.parse(g.started_at):0,t1=g.status==='ended'&&g.ended_at?Date.parse(g.ended_at):Date.now();
-  tm.textContent=fmtT(t0?(t1-t0)/1000:0);document.getElementById('np').textContent=cnt.players;document.getElementById('nd').textContent=cnt.done;
+  const tot=(+c.minuti||MINUTI_GAME)*60,rest=tot-(t0?(t1-t0)/1000:0),over=g.status==='running'&&rest<=0;
+  tm.textContent=fmtT(Math.ceil(Math.max(0,rest)));
+  const tt=document.getElementById('tt');tt.classList.toggle('over',over);tt.classList.toggle('low',g.status==='running'&&rest>0&&rest<=60);
+  document.getElementById('tml').textContent=over?'tempo scaduto':'tempo rimasto';document.getElementById('np').textContent=cnt.players;document.getElementById('nd').textContent=cnt.done;
   const er=document.getElementById('net');if(er)er.textContent=sb.err?'Collegamento non riuscito, riprovo…':'';
  };
  const draw=()=>{
@@ -1107,7 +1112,7 @@ async function presenta(id){
    <button class="qrc" id="qrc" aria-label="Ingrandisci il QR code a tutto schermo"><div class="qr">${qrHTML(url)}</div><span>Scansiona con il tuo device mobile</span><span class="url">${esc(baseURL()?url:'')}</span>${isLocal()&&!ls.get('base','')?'<span class="url">Indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico.</span>':''}</button></div></div>
   <div class="bar2">
    <div class="row">${st==='lobby'?'<button class="pri" id="start">Inizia il game</button>':st==='running'?`<span class="chip" style="background:var(--ok);color:#04220f;font-size:15px;padding:8px 14px">● Game in corso</span>${!SB_ON?'<button class="ghost" id="sim">Simula 25 partecipanti</button>':''}`:'<span class="chip" style="font-size:15px;padding:8px 14px">Game concluso</span><button id="new">Nuovo game</button>'}</div>
-   <div class="mid"><div class="tile t"><b id="tm">00:00</b><small>tempo</small></div><div class="tile"><b id="np">0</b><small>${st==='lobby'?'in sala d\'attesa':'partecipanti'}</small></div><div class="tile"><b id="nd">0</b><small>hanno concluso</small></div></div>
+   <div class="mid"><div class="tile t" id="tt"><b id="tm">${fmtT((+c.minuti||MINUTI_GAME)*60)}</b><small id="tml">tempo rimasto</small></div><div class="tile"><b id="np">0</b><small>${st==='lobby'?'in sala d\'attesa':'partecipanti'}</small></div><div class="tile"><b id="nd">0</b><small>hanno concluso</small></div></div>
    <div class="row">${st==='ended'?`<a class="btn pri" href="#analisi-${esc(g.id)}">Vai all'analisi di gruppo</a>`:`<button class="pri" id="end" ${st==='running'?'':'disabled'}>Termina game e analisi di gruppo</button>`}<a class="btn ghost" href="#storico">Storico</a></div>
   <p class="sm" id="net" role="status" style="color:var(--ac2);margin:0"></p></div></div>`;
   app.classList.add('fit');

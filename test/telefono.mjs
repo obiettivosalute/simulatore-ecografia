@@ -240,8 +240,9 @@ try {
   verifica('il QR si ingrandisce a tutto schermo', await js('!!document.querySelector("#qrbig svg")'));
   await foto('5-qr-grande');
   await tocca('#qrbig');
+  verifica('prima dell\'avvio il conto alla rovescia segna 05:00', await js('document.querySelector("#tm").textContent==="05:00"'));
   await tocca('#start');
-  verifica('«Inizia il game» avvia il timer', await aspetta('!!document.querySelector("#sim")') && await aspetta('document.querySelector("#tm").textContent!=="00:00"', 4000), await js('document.querySelector("#tm").textContent'));
+  verifica('«Inizia il game» avvia il conto alla rovescia', await aspetta('!!document.querySelector("#sim")') && await aspetta('/^04:5\\d$/.test(document.querySelector("#tm").textContent)', 4000), await js('document.querySelector("#tm").textContent'));
   await tocca('#sim');
   verifica('i contatori si aggiornano', await aspetta('document.querySelector("#np").textContent==="25"&&document.querySelector("#nd").textContent==="25"'), await js('document.querySelector("#np").textContent+" partecipanti, "+document.querySelector("#nd").textContent+" conclusi"'));
   await foto('5-caso-in-corso');
