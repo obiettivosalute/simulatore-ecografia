@@ -166,6 +166,23 @@ try {
       verifica('  la clip si vede', await js('(()=>{const m=document.querySelector("#sheet .us video,#sheet .us img,#sheet .us canvas");if(!m)return false;return m.tagName==="VIDEO"?m.readyState>=2&&!m.paused:m.tagName==="IMG"?m.naturalWidth>0:true})()'));
       verifica('  senza scelta «Concludi» è spento', await js('document.querySelector("#sheet #ok").disabled'));
       await foto('3-punto-aperto');
+      /* zoom dell'immagine: + e −, due dita, trascinamento da ingrandita */
+      const scala = () => js('(()=>{const m=document.querySelector("#sheet .scr>video,#sheet .scr>img,#sheet .scr>canvas"),t=m.style.transform.match(/scale\\(([\\d.]+)\\)/);return t?+t[1]:1})()');
+      verifica('  c\'è il comando di zoom sull\'immagine', await js('!!document.querySelector("#sheet .zm")&&document.querySelector("#sheet .zm [data-z=\\"-\\"]").disabled'));
+      await tocca('#sheet .zm [data-z="+"]'); await tocca('#sheet .zm [data-z="+"]');
+      verifica('  «+» ingrandisce l\'immagine', await scala() === 2, await js('document.querySelector("#sheet .zm span").textContent'));
+      const sc = await js('(()=>{const r=document.querySelector("#sheet .scr").getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()');
+      const t0 = await js('document.querySelector("#sheet .scr>*").style.transform');
+      await trascina(sc, [sc[0] - 60, sc[1] - 40], 8);
+      verifica('  da ingrandita si sposta trascinandola', await js('document.querySelector("#sheet .scr>*").style.transform') !== t0);
+      await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]');
+      verifica('  «−» torna alla dimensione normale', await scala() === 1);
+      await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: sc[0] - 20, y: sc[1], id: 1 }, { x: sc[0] + 20, y: sc[1], id: 2 }] });
+      for (let i = 1; i <= 8; i++) { await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: sc[0] - 20 - i * 8, y: sc[1], id: 1 }, { x: sc[0] + 20 + i * 8, y: sc[1], id: 2 }] }); await pausa(20); }
+      await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pausa(250);
+      verifica('  allargando con due dita si ingrandisce', await scala() > 2.5, String(await scala()));
+      await foto('3-punto-zoom');
+      await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]');
       await js('document.querySelector("#shIn").scrollTop=99999'); await pausa(200);
       verifica('  «Chiudi» resta visibile in alto anche scorrendo la scheda', await js('(()=>{const r=document.querySelector("#sheet #x").getBoundingClientRect(),c=document.querySelector("#shIn").getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=innerHeight&&r.height>0})()'));
       verifica('  in fondo c\'è «Chiudi senza concludere»', await js('!!document.querySelector("#sheet #x2")'));
@@ -248,7 +265,15 @@ try {
   await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
   verifica('pagina del caso: «Indietro» e schermo intero in alto', await js('!!document.querySelector(".pv-h .pBack")&&!!document.querySelector(".pv-h .pFs")'));
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
-  verifica('video largo come la pagina, senza barra del lettore', await js('(()=>{const v=document.querySelector("#vid video"),r=v.getBoundingClientRect(),g=document.querySelector(".pv-g").getBoundingClientRect();return !v.controls&&Math.abs(r.width-g.width)<4&&Math.abs(r.width/r.height-16/9)<0.02})()'));
+  verifica('video senza barra del lettore', await js('!document.querySelector("#vid video").controls'));
+  /* tutta la pagina del caso in una schermata: video, anamnesi, monitor, QR e barra dei comandi visibili senza scorrere */
+  const tutto = '(()=>{const H=innerHeight,W=innerWidth,b=s=>document.querySelector(s).getBoundingClientRect(),q=b("#qrc .qr");return ["#vid",".pv-an",".mon","#qrc",".bar2"].every(s=>{const r=b(s);return r.top>=0&&r.bottom<=H+1&&r.right<=W+1&&r.height>40})&&document.documentElement.scrollHeight<=H+1&&q.width>=110?Math.round(q.width)+" px di QR":false})()';
+  for (const [w, h] of [[1366, 768], [1536, 864], [1920, 1080], [1280, 720]]) {
+    await schermo(w, h, false); await pausa(500);
+    verifica(`pagina del caso tutta visibile a ${w}x${h}`, !!await js(tutto), await js(tutto));
+    await foto(`5-caso-${w}x${h}`);
+  }
+  await schermo(1366, 768, false);
   await js('document.querySelector("#vid video").click()'); await pausa(900);
   verifica('un clic sul video lo avvia', await js('(()=>{const v=document.querySelector("#vid video");return !v.paused&&v.currentTime>0&&document.querySelector("#vid").classList.contains("play")})()'));
   await js('document.querySelector("#vid video").click()');
@@ -294,6 +319,52 @@ try {
   const rotte = clip.filter((c) => !c[1]).map((c) => c[0]);
   verifica('tutte le clip si caricano', clip.length > 0 && !rotte.length, clip.length + ' clip' + (rotte.length ? ', non caricate: ' + rotte.join(', ') : ''));
   verifica('nessun avviso "non si apre"', await js('!document.querySelector(".us .err")'));
+
+  /* --- 6b. casi segnalati dai docenti (in prova: tutto resta nel browser) --- */
+  console.log('\n6b. Casi segnalati dai docenti');
+  await schermo(W, H, true);
+  const scrivi = (sel, v) => js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+  await apri('#proposte');
+  verifica('elenco vuoto con «Segnala un nuovo caso»', await aspetta('!!document.querySelector(\'a[href="#proposta-nuova"]\')&&/Nessun caso segnalato/.test(document.querySelector("#app").textContent)'));
+  await tocca('a[href="#proposta-nuova"]');
+  verifica('si apre il modulo con la figura e tutti i punti (anche aorta)', await aspetta('!!document.querySelector("#pf")&&document.querySelectorAll(".fp").length>=16&&!!document.querySelector(\'.fp[data-w="ao"]\')') && /^#proposta-[\w-]{8,}$/.test(await js('location.hash')));
+  verifica('niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'), await js('document.documentElement.scrollWidth+" px su "+innerWidth'));
+  await scrivi('[data-f="titolo"]', 'Caso di prova'); await tocca('input[name="sesso"][value="F"]'); await scrivi('[data-f="eta"]', '71');
+  await tocca('input[name="figura"][value="donna"]'); await scrivi('[data-f="motivo"]', 'Dolore addominale e sincope');
+  await scrivi('[data-f="par.fc"]', '120'); await scrivi('[data-f="par.pa"]', '80/40'); await tocca('[data-apa]'); await scrivi('[data-ap="0,0"]', 'Glicemia'); await scrivi('[data-ap="0,1"]', '140 mg/dl');
+  await js('(()=>{const i=document.querySelector(\'[data-up="al"]\'),d=new DataTransfer();d.items.add(new File(["prova"],"referto prova.txt",{type:"text/plain"}));i.files=d.files;i.dispatchEvent(new Event("change",{bubbles:true}))})()');
+  verifica('il file allegato compare nell\'elenco', await aspetta('/referto prova\\.txt/.test(document.querySelector("#al").textContent)'));
+  await tocca('.fp[data-w="r1"]'); await tocca('#pc-ao [data-act]');
+  verifica('punti attivati dalla figura e dall\'elenco', await js('document.querySelectorAll(".pc.on").length===2&&document.querySelector(\'.fp[data-w="r1"]\').classList.contains("on")&&document.querySelector(\'.fp[data-w="ao"]\').classList.contains("on")'));
+  await tocca('#pc-ao [data-pg="alterato"]'); await scrivi('#pc-ao [data-vt]', 'Voce di prova'); await tocca('#pc-ao [data-va]');
+  await js('(()=>{const s=document.querySelector("#pc-ao [data-vs]"),o=[...s.options].find(o=>o.value==="Liquido libero");s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+  await tocca('#pc-ao [data-vg="4"]');
+  verifica('voci: dall\'elenco a tendina, scritte a mano e quella giusta', await js('(()=>{const t=document.querySelector("#pc-ao").textContent;return /Voce di prova/.test(t)&&/Liquido libero/.test(t)&&/giusta/.test(t)})()'), await js('[...document.querySelectorAll("#pc-ao .vr span")].map(s=>s.textContent).join(" | ")'));
+  await tocca('#pc-ao [data-im="libreria"]'); await scrivi('#pc-ao [data-pc]', 'qsd-liquido');
+  verifica('immagine: clip già presente con anteprima', await aspetta('!!document.querySelector("#pc-ao [data-prev]")'));
+  await tocca('#pc-r1 [data-im="archivio"]'); await scrivi('#pc-r1 [data-pf="img.note"]', 'cercare linee B');
+  await scrivi('[data-ol="diagnosi"] [data-oli="0"]', 'Aneurisma rotto'); await scrivi('[data-ol="diagnosi"] [data-oli="1"]', 'Colica renale'); await tocca('[data-ol="diagnosi"] [data-olc="0"]');
+  await scrivi('[data-ol="decisione"] [data-oli="0"]', 'Sala operatoria'); await scrivi('[data-ol="decisione"] [data-oli="1"]', 'Osservazione'); await tocca('[data-ol="decisione"] [data-olc="0"]');
+  await foto('6b-modulo');
+  await tocca('#pclose');
+  verifica('«Salva e torna all\'elenco»: il caso compare nella lista', await aspetta('location.hash==="#proposte"&&document.querySelectorAll(".pcard").length===1&&/Caso di prova/.test(document.querySelector(".pcard").textContent)'));
+  await foto('6b-elenco');
+  await tocca('[data-sum]');
+  verifica('riepilogo con punti, voce giusta, file e bozza JSON', await js('(()=>{const t=document.querySelector("#shIn").textContent;return /Aorta addominale/.test(t)&&/giusta: Liquido libero/.test(t)&&/referto prova/.test(t)&&/Glicemia/.test(t)&&!!document.querySelector("#cpj")})()'));
+  await tocca('#sheet #x');
+  await tocca('.pcard a.btn.pri');
+  verifica('«Modifica» riapre il modulo compilato', await aspetta('document.querySelector(\'[data-f="titolo"]\')&&document.querySelector(\'[data-f="titolo"]\').value==="Caso di prova"&&document.querySelectorAll(".pc.on").length===2'));
+  await scrivi('[data-f="titolo"]', 'Caso di prova modificato'); await tocca('#psave');
+  verifica('«Salva» registra la modifica', await aspetta('/Salvato/.test(document.querySelector("#pmsg").textContent)') && await js('JSON.parse(localStorage.getItem("ecosim:v3:proposte"))[0].data.titolo==="Caso di prova modificato"'));
+  await apri('#proposte'); await aspetta('!!document.querySelector("[data-del]")');
+  await tocca('[data-del]'); await tocca('[data-del]');
+  verifica('«Elimina» sposta il caso negli eliminati', await aspetta('document.querySelectorAll(".pcard").length===0&&/Eliminati \\(1\\)/.test(document.querySelector(".tabs").textContent)'));
+  await apri('#proposte-eliminati'); await aspetta('!!document.querySelector("[data-rs]")');
+  await tocca('[data-rs]');
+  verifica('dagli eliminati si ripristina', await aspetta('document.querySelectorAll(".pcard").length===0&&/Segnalati \\(1\\)/.test(document.querySelector(".tabs").textContent)'));
+  await schermo(1366, 768, false); await apri('#proposte'); await aspetta('!!document.querySelector(".pcard a.btn.pri")'); await tocca('.pcard a.btn.pri'); await aspetta('!!document.querySelector("#pfig svg")'); await pausa(400);
+  await js('document.querySelector("#pfig").scrollIntoView({block:"start"})'); await pausa(300); await foto('6b-modulo-pc');
+  await schermo(W, H, true);
 
   /* --- 7. collegamento vero a Supabase (solo con --online; non lascia risposte) --- */
   if (ONLINE) {

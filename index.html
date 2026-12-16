@@ -27,6 +27,9 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,text
 button:disabled{opacity:.4;cursor:default}
 input[type=text],input[type=email],input[type=password],textarea{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%}
 textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260px}
+input[type=number],select{font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea.tx{font-family:inherit;font-size:16px;min-height:90px;resize:vertical}
+select:focus-visible,input[type=number]:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card{background:var(--pn);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:18px}
 .mu{color:var(--mu)}.sm{font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -88,11 +91,11 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .pt.done circle{fill:rgba(53,201,138,.5);stroke:#c9ffe6}
 .pt text{font:800 14px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px}
 #probe{pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
-.pb-body{fill:#f2f5fb;stroke:#56628a;stroke-width:1.6}.pb-foot{fill:#27325c}.pb-mark{fill:var(--ac)}
+.pb-body{fill:#f2f5fb;stroke:#56628a;stroke-width:1.6}.pb-foot{fill:#27325c}.pb-mark{fill:var(--ac)}.pb-grip{fill:none;stroke:#aeb8d6;stroke-width:1.6;stroke-linecap:round}
 .pb-cable{fill:none;stroke:#39466f;stroke-width:5;stroke-linecap:round}
 .pb-gel{fill:rgba(160,220,255,.3)}
 #probe.hit .pb-gel{fill:rgba(127,227,255,.9);stroke:#fff;stroke-width:2;animation:glow .6s ease-in-out infinite alternate}#probe.hit .pb-body{fill:#c9f3ff;stroke:#12b5e6;stroke-width:2.4}
-@keyframes glow{from{rx:30px;ry:11px}to{rx:42px;ry:16px}}
+@keyframes glow{from{rx:34px;ry:12px}to{rx:46px;ry:17px}}
 .cnt{font-size:13px;color:var(--mu);margin:8px 2px 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .cnt b{color:var(--ink)}.cnt .g b{color:var(--ok)}.cnt .r b{color:var(--ac2)}
 .tb{min-height:34px;padding:4px 10px;font-size:13px;font-weight:600;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
@@ -152,7 +155,12 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .us .hd b{color:#eef2ff;font-weight:700}
 .us .scr{position:relative;background:#000;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
 .wide .us .scr{aspect-ratio:16/9;max-height:56vh;width:100%}
-.us .scr img,.us .scr video,.us .scr canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}
+.us .scr img,.us .scr video,.us .scr canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;transform-origin:50% 50%;transition:transform .15s}
+/* zoom sull'immagine ecografica: pulsanti + e −, due dita per allargare, doppio tocco; trascinando si sposta l'immagine ingrandita */
+.us .scr{touch-action:none}.us .scr.pinch>*{transition:none}.us .scr.zoomed{cursor:grab}
+.zm{position:absolute;right:6px;bottom:6px;z-index:2;display:flex;align-items:center;gap:2px;background:rgba(6,11,31,.78);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:2px}
+.zm button{min-height:36px;min-width:36px;padding:0;border-radius:50%;background:transparent;font-size:22px;font-weight:600;line-height:1}
+.zm button:disabled{opacity:.3}.zm span{font:700 12px ui-monospace,Menlo,monospace;color:#cfe0ff;min-width:32px;text-align:center}
 .us .rec{position:absolute;left:8px;top:6px;font:700 10px ui-monospace,monospace;color:#ff8a94;pointer-events:none}
 .us .err{color:var(--mu);font-size:14px;text-align:center;padding:20px}
 .us .ft{font-size:12px;color:var(--mu);padding:6px 10px;background:#0a1024;border-top:1px solid #1a2444;line-height:1.35}
@@ -184,7 +192,25 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:260p
 .vid .pl i{width:96px;height:96px;border-radius:50%;background:rgba(224,40,60,.92);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);font-style:normal;font-size:40px;color:#fff;padding-left:8px}
 .vid.play .pl{opacity:0}.vid .vfs{position:absolute;right:12px;top:12px;opacity:0;transition:opacity .2s;background:rgba(6,11,31,.7)}.vid:hover .vfs{opacity:1}
 .vid .ph{padding:16px}.vid .ph b{display:block;font-size:22px;color:var(--ink)}
-.pv-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,.8fr);gap:14px;align-items:stretch}
+.pv-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.pv-l,.pv-r{display:flex;flex-direction:column;gap:14px;min-height:0}
+.pv-an p{font-size:clamp(17px,1.45vw,23px);margin:8px 0 0}
+#net:empty{display:none}.bar2 #net{flex-basis:100%}
+/* al proiettore (e su ogni schermo largo) la pagina del caso sta tutta in una schermata: il video si restringe, monitor e QR restano visibili */
+@media(min-width:821px){
+ main.fit{max-width:none;height:100vh;height:100dvh;padding:12px 18px;overflow:hidden}
+ .fit .pv{height:100%;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+ .fit .pv-h h1{font-size:clamp(22px,2.4vw,36px)}
+ .fit .pv-g{min-height:0}
+ .fit .vid{flex:0 1 auto;min-height:0}
+ .fit .pv-an{flex:1 0 auto;max-height:55%;overflow:hidden auto;padding:14px 18px}
+ .fit .mv>b{font-size:min(clamp(26px,10.5cqw,54px),5.4vh)}.fit .mon-f .mv>b{font-size:min(clamp(26px,9.5cqw,46px),5vh)}.fit .mv .pam{font-size:min(clamp(15px,5cqw,22px),2.6vh)}
+ .fit .qrc .url{font-size:11px}
+ .fit .pv-r .mon{flex:none}
+ .fit .qrc{flex:1 1 0;min-height:0;justify-content:center;padding:10px}
+ .fit .qrc .qr{flex:1 1 0;min-height:0;width:auto;max-width:100%;padding:8px}
+ .fit .bar2{padding:8px 12px}.fit .tile b{font-size:28px}
+}
 .qrc{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:zoom-in;background:var(--pn);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;color:var(--ink);font-weight:800;min-height:0}
 .qr{background:#fff;border-radius:12px;padding:10px;aspect-ratio:1;width:100%;max-width:300px;display:grid;place-items:center}
 .qr svg,.qr img{width:100%;height:100%}
@@ -225,7 +251,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .prv{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f2b441;color:#1d1400;font-size:13px;padding:6px 12px}.prv button,.prv .btn{min-height:30px;padding:4px 12px;font-size:13px;background:#1d1400;color:#fff;border-radius:99px}
 @media(max-width:900px){.ant-m{display:inline-flex}p.ant-m{display:block}.ant-d,.ant .phone{display:none}}
 .okc{color:var(--ok);font-weight:800}.koc{color:var(--ac2);font-weight:800}
-@media(max-width:980px){.pv-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv-g .qrc{grid-column:1/-1}.cc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.cc{grid-template-columns:minmax(0,1fr)}}
 /* ---- docente dal telefono: stesse pagine, impaginate in colonna ---- */
 @media(max-width:820px){
  main{padding:12px}
@@ -248,6 +274,25 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
  .foot{flex-direction:column;align-items:flex-start}.foot .row{gap:6px 16px}
  .qrbig .qr{width:min(92vw,70vh)}
 }
+/* ---------- casi segnalati dai docenti ---------- */
+.pf{display:grid;gap:14px}.pf .kick{margin-bottom:8px}
+.fld{display:grid;gap:5px;margin:0 0 12px}.fld>span{font-weight:600;font-size:14px}.fld[hidden]{display:none}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}.fg3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opts.fgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.fc{width:46px;height:46px;border-radius:50%;flex:none;background-size:176px auto;background-position:-66px -4px;border:2px solid rgba(255,255,255,.25)}.fcn{display:grid;place-items:center;font-weight:800;background:var(--bg)}
+.pts-g{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;align-items:start}.pts-g .manq{position:sticky;top:10px}
+.fp{cursor:pointer}.fp:focus{outline:none}.fp circle{fill:rgba(10,17,48,.55);stroke:#fff;stroke-width:2;stroke-dasharray:4 3}.fp:focus-visible circle{stroke-width:4}
+.fp.on circle{fill:rgba(217,43,58,.9);stroke:#ffd9dd;stroke-dasharray:none}
+.fp text{font:800 12px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px}
+.pc{background:var(--pn2);border-radius:12px;margin:0 0 8px;border:2px solid transparent}.pc.on{border-color:var(--ac)}
+.pch{display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:46px}.pch input{width:20px;height:20px;accent-color:var(--ac);flex:none}.pch span{color:var(--mu);font-size:14px}
+.pcb{padding:2px 12px 12px}.pcb button:not(.sel):not(.ghost):not(.xs),.pcb .opts label{background:var(--bg);border:1px solid var(--ln)}.pcb .opts label:has(input:checked){border-color:var(--ac2)}
+.vr{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:8px;padding:5px 8px;margin:4px 0;min-height:42px}.vr>span{flex:1}.vr input{width:20px;height:20px;accent-color:var(--ok);flex:none}
+button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent;border:1px solid var(--ln);font-size:16px}
+.olr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 8px}.olr input[type=radio]{width:22px;height:22px;accent-color:var(--ok)}
+.savebar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(10,16,40,.95);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 14px}
+#pmsg{color:var(--warn)}
+@media(max-width:820px){.pts-g{grid-template-columns:minmax(0,1fr)}.pts-g .manq{position:static}.savebar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-radius:12px}.savebar .row{width:100%;display:grid;grid-template-columns:1fr 1.6fr}}
 @media(max-width:820px){.an-g,.band,.pv-g{grid-template-columns:minmax(0,1fr)}.band .im{min-height:160px}.hm{background:linear-gradient(180deg,rgba(6,11,31,.9),rgba(6,11,31,.8)),url(img/sfondo-sonda.jpg) 70% center/cover no-repeat}.steps{grid-template-columns:minmax(0,1fr)}.logo{height:34px}}
 </style>
 </head>
@@ -274,19 +319,21 @@ const WIN={
  bs:{n:'Base polmonare sinistra (seno costofrenico)',t:'BS',k:'base',x:560,y:456},
  sxf:{n:'Sottoxifoidea (pericardio)',t:'SX',k:'card',x:434,y:464},
  ivc:{n:'Vena cava inferiore',t:'VCI',k:'ivc',x:428,y:520},
+ ao:{n:'Aorta addominale',t:'AO',k:'aorta',x:474,y:506},
  ruq:{n:'Quadrante superiore destro (Morison)',t:'QSD',k:'abd',x:330,y:534},
  luq:{n:'Quadrante superiore sinistro (spleno-renale)',t:'QSS',k:'abd',x:538,y:534},
  pel:{n:'Sovrapubica (pelvi)',t:'SP',k:'pel',x:434,y:642}
 };
 /* impostazioni "da ecografo" mostrate sopra la clip, per tipo di finestra */
-const PROBE={lung:['Lineare','Polmone','6 cm'],base:['Convex','Torace-addome','15 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm']};
+const PROBE={lung:['Lineare','Polmone','6 cm'],base:['Convex','Torace-addome','15 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],aorta:['Convex','Aorta','18 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm']};
 const ALT={
  lung:['Assenza di sliding pleurico','B-lines multiple (sindrome interstiziale)','Consolidamento','Versamento pleurico','Lung point'],
  base:['Versamento pleurico','Consolidamento polmonare basale','Liquido libero sottodiaframmatico'],
  abd:['Liquido libero','Lesione parenchimale','Idronefrosi'],
  pel:['Liquido libero','Globo vescicale'],
  card:['Versamento pericardico','Tamponamento (collasso camere destre)','Ipocinesia globale','Ipercinesia / cuore "vuoto"','Dilatazione ventricolo destro'],
- ivc:['VCI piccola e collassabile','VCI dilatata, non collassabile']
+ ivc:['VCI piccola e collassabile','VCI dilatata, non collassabile'],
+ aorta:['Aneurisma dell\'aorta addominale','Dissezione (flap intimale)','Trombo murale']
 };
 /* pazienti (immagini generate con Figma AI, 864x1536, stessa posa e stesse coordinate): palpebre e colore della pelle */
 const PAZ={
@@ -401,6 +448,8 @@ const sb={
  online:()=>SB_ON&&!!sb.ses(),
  fail:e=>{sb.err=(e&&e.message)||'errore';console.warn('Supabase:',sb.err)},
  async call(path,opt={},auth=false,retry=false){
+  /* il token dura un'ora: se è vecchio si rinnova prima (lo spazio file non sempre risponde 401 quando è scaduto) */
+  if(auth&&!retry){const o=sb.ses();if(o&&o.t&&Date.now()-o.t>50*60e3)await sb.refresh()}
   const s=auth?sb.ses():null,h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
   if(s)h.Authorization='Bearer '+s.access_token;
   const r=await fetch(SB_URL+path,{...opt,headers:h});
@@ -412,12 +461,12 @@ const sb={
  async login(email,password){
   const r=await sb.auth('password',{email,password});
   if(!r.ok)throw new Error(r.status===400?'Email o password non corretti.':'Accesso non riuscito ('+r.status+').');
-  const j=await r.json();ls.set('sb',{access_token:j.access_token,refresh_token:j.refresh_token,email});sb.err='';
+  const j=await r.json();ls.set('sb',{access_token:j.access_token,refresh_token:j.refresh_token,email,t:Date.now()});sb.err='';
  },
  async refresh(){
   const s=sb.ses();if(!s||!s.refresh_token)return false;
   try{const r=await sb.auth('refresh_token',{refresh_token:s.refresh_token});if(!r.ok){if(r.status<500)ls.del('sb');return false}
-   const j=await r.json();ls.set('sb',{...s,access_token:j.access_token,refresh_token:j.refresh_token});return true}catch(e){return false}
+   const j=await r.json();ls.set('sb',{...s,access_token:j.access_token,refresh_token:j.refresh_token,t:Date.now()});return true}catch(e){return false}
  },
  logout(){ls.del('sb')},
  /* partecipante: iscrizione e risposte passano da una coda, così un attimo senza rete non le fa perdere */
@@ -562,7 +611,7 @@ function playClip(cv,kind){
  };
  raf=requestAnimationFrame(loop);
 }
-const SIM_FOR={lung:'lung-a',card:'card',ivc:'abd',abd:'abd',pel:'pel'};
+const SIM_FOR={lung:'lung-a',card:'card',ivc:'abd',aorta:'abd',abd:'abd',pel:'pel'};
 
 /* ================= SCHERMO DA ECOGRAFO: clip reale, URL del docente o segnaposto ================= */
 function usScreen(f,w,opt={}){
@@ -582,10 +631,43 @@ function usScreen(f,w,opt={}){
 /* attiva canvas segnaposto e gestisce clip non riproducibili (es. WebM su iPhone vecchi) */
 function wireScreen(root){
  root.querySelectorAll('canvas[data-sim]').forEach(cv=>playClip(cv,cv.dataset.sim));
+ root.querySelectorAll('.us .scr').forEach(wireZoom);
  root.querySelectorAll('.us video,.us img').forEach(m=>{
   m.addEventListener('error',()=>{m.outerHTML='<div class="err">Questa clip non si apre su questo dispositivo.<br>Prova con un altro browser o avvisa il docente.</div>'},{once:true});
   if(m.tagName==='VIDEO'){const p=m.play();if(p&&p.catch)p.catch(()=>{m.controls=true})}
  });
+}
+
+/* zoom dell'immagine ecografica (utile sul telefono): + e −, due dita, doppio tocco; da ingrandita si sposta trascinando */
+function wireZoom(scr){
+ const med=()=>scr.querySelector(':scope>video,:scope>img,:scope>canvas');if(!med()||scr.querySelector('.zm'))return;
+ const LV=[1,1.5,2,3,4],MAX=4,P=new Map();let s=1,tx=0,ty=0,pinch=null,pan=null,tap=0;
+ const ui=document.createElement('div');ui.className='zm';
+ ui.innerHTML='<button type="button" data-z="-" aria-label="Riduci lo zoom">−</button><span aria-live="polite">1×</span><button type="button" data-z="+" aria-label="Ingrandisci l\'immagine">+</button>';
+ scr.appendChild(ui);const[bm,lab,bp]=ui.children;
+ const apply=()=>{const e=med();if(!e)return;const mx=(s-1)*scr.clientWidth/2,my=(s-1)*scr.clientHeight/2;tx=clamp(tx,-mx,mx);ty=clamp(ty,-my,my);
+  e.style.transform=s>1.001?`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(3)})`:'';
+  lab.textContent=String(+s.toFixed(1)).replace('.',',')+'×';bm.disabled=s<=1.001;bp.disabled=s>=MAX-.001;scr.classList.toggle('zoomed',s>1.001)};
+ const zoomTo=(ns,cx=0,cy=0)=>{ns=clamp(ns,1,MAX);const k=ns/s;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;s=ns;if(s<1.03){s=1;tx=ty=0}apply()};
+ ui.addEventListener('pointerdown',e=>e.stopPropagation());
+ ui.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const up=b.dataset.z==='+',n=up?LV.find(v=>v>s+.01):[...LV].reverse().find(v=>v<s-.01);zoomTo(n==null?(up?MAX:1):n)};
+ const rel=e=>{const r=scr.getBoundingClientRect();return{x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}};
+ const cap=id=>{try{scr.setPointerCapture(id)}catch(_){}};
+ scr.addEventListener('pointerdown',e=>{if(e.target.closest('.zm'))return;const p=rel(e);P.set(e.pointerId,p);
+  if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,tx,ty};pan=null;scr.classList.add('pinch');for(const id of P.keys())cap(id)}
+  else if(P.size===1){pan={x:p.x,y:p.y,tx,ty,moved:false};if(s>1){cap(e.pointerId);scr.classList.add('pinch')}}});
+ scr.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=rel(e);P.set(e.pointerId,p);
+  if(pinch&&P.size>=2){const[a,b]=[...P.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ns=clamp(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,1,MAX),k=ns/pinch.s;
+   s=ns;tx=pinch.mx-(pinch.mx-pinch.tx)*k+(mx-pinch.mx);ty=pinch.my-(pinch.my-pinch.ty)*k+(my-pinch.my);apply();e.preventDefault();return}
+  if(!pan)return;if(Math.hypot(p.x-pan.x,p.y-pan.y)>6)pan.moved=true;
+  if(s>1){tx=pan.tx+p.x-pan.x;ty=pan.ty+p.y-pan.y;apply();e.preventDefault()}});
+ const end=e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);P.delete(e.pointerId);
+  if(pinch&&P.size<2){pinch=null;if(s<1.03){s=1;tx=ty=0;apply()}}
+  if(P.size===1){const o=[...P.values()][0];pan={x:o.x,y:o.y,tx,ty,moved:true};return}
+  if(!P.size){if(pan&&!pan.moved&&e.type==='pointerup'&&!(med()&&med().controls)){const t=Date.now();if(t-tap<330){tap=0;zoomTo(s>1?1:2.5,p.x,p.y)}else tap=t}
+   pan=null;scr.classList.remove('pinch')}};
+ scr.addEventListener('pointerup',end);scr.addEventListener('pointercancel',end);
+ apply();
 }
 
 /* ================= UTILI: punteggio, riepilogo, formati ================= */
@@ -689,9 +771,11 @@ const LOGO='<img class="logo" src="img/logo-poliambulanza.svg" alt="Fondazione P
 /* ================= ROUTER ================= */
 let S=null,G=null,poll=0,poll2=0,nav=0,stKey=null;const SUM={},VID={},PP={x:640,y:676,gid:''};
 function route(){
- nav++;clearInterval(poll);clearInterval(poll2);cancelAnimationFrame(raf);cancelAnimationFrame(monRaf);closeSheet();closeQR();
+ nav++;clearInterval(poll);clearInterval(poll2);cancelAnimationFrame(raf);cancelAnimationFrame(monRaf);closeSheet();closeQR();app.className='';PF.dirty=false;
  const h=location.hash.slice(1);
  if(h==='docente')return tools();
+ if(h==='proposte'||h==='proposte-eliminati')return proposte(h==='proposte-eliminati');
+ if(h.startsWith('proposta-'))return propostaForm(h.slice(9));
  if(h==='crediti')return credits();
  if(h==='storico')return storico();
  if(h==='anteprima'||h.startsWith('anteprima-'))return anteprima(h.slice(10));
@@ -713,7 +797,7 @@ function home(){
  <section class="band"><div class="im" role="img" aria-label="Medici d'urgenza eseguono un'ecografia al letto del paziente"></div>
   <div class="tx rings"><div class="kick">Come si gioca</div><h3 style="font-size:24px;margin-top:6px">Sintomi comuni. Condizioni <span style="color:var(--ac2)">tempo-dipendenti</span>. Decisioni immediate.</h3>
   <ol class="steps"><li><b>01</b>Video del caso, monitor e anamnesi al proiettore</li><li><b>02</b>QR code: si entra dal telefono, in forma anonima</li><li><b>03</b>Sonda sul paziente, immagini, diagnosi e decisione</li><li><b>04</b>Analisi di gruppo, risultati e classifica</li></ol></div></section>
- <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#anteprima">Anteprima del telefono</a><a href="#crediti">Clip e licenze</a><a href="#docente">Strumenti del docente</a></span>
+ <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#anteprima">Anteprima del telefono</a><a href="#crediti">Clip e licenze</a><a href="#proposte">Segnala un nuovo caso</a><a href="#docente">Strumenti del docente</a></span>
   <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi dimostrativi da validare</span></div>`;
  const fb=document.getElementById('fs');if(fb){fsLabel();fb.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 }
@@ -830,10 +914,12 @@ function renderExam(c,g){
  const fin=c.finestre.filter(f=>WIN[f.id]),R=34;
  if(PP.gid!==g.id){PP.gid=g.id;PP.x=640;PP.y=676}
  const pts=fin.map(f=>{const w=WIN[f.id],st=S.w[f.id];return `<g class="pt${st&&st.done?' done':S.seen[f.id]?' seen':''}" data-z="${f.id}"><circle cx="${w.x}" cy="${w.y}" r="21"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
- const probe=`<g id="probe" transform="translate(${PP.x} ${PP.y})"><ellipse class="pb-gel" cx="0" cy="0" rx="30" ry="11"/>
-  <path class="pb-cable" d="M0 -92 C-6 -130 40 -150 70 -190"/>
-  <path class="pb-body" d="M-24 -4 Q-24 -16 -19 -24 L-13 -44 Q-12 -50 -12 -58 L-12 -86 Q-12 -96 0 -96 Q12 -96 12 -86 L12 -58 Q12 -50 13 -44 L19 -24 Q24 -16 24 -4 Q24 3 17 3 L-17 3 Q-24 3 -24 -4 Z"/>
-  <rect class="pb-foot" x="-21" y="-3" width="42" height="6" rx="3"/><circle class="pb-mark" cx="-17" cy="-20" r="2.6"/></g>`;
+ /* sonda convex: testa larga con impronta curva, collo stretto, impugnatura e cavo; il punto (0,0) è il centro dell'impronta */
+ const probe=`<g id="probe" transform="translate(${PP.x} ${PP.y})"><ellipse class="pb-gel" cx="0" cy="1" rx="34" ry="12"/>
+  <path class="pb-cable" d="M0 -100 C-6 -136 40 -154 70 -194"/>
+  <path class="pb-body" d="M-30 -5 Q0 10 30 -5 L27 -19 Q24 -29 14 -37 L12.5 -88 Q12 -100 0 -100 Q-12 -100 -12.5 -88 L-14 -37 Q-24 -29 -27 -19 Z"/>
+  <path class="pb-foot" d="M-30 -5 Q0 10 30 -5 L29 -10 Q0 4 -29 -10 Z"/>
+  <rect class="pb-mark" x="-30" y="-24" width="4.5" height="8" rx="2"/><path class="pb-grip" d="M-7 -80 H7 M-7 -73 H7 M-7 -66 H7"/></g>`;
  app.innerHTML=`${sHead(c)}<h2 style="margin-bottom:8px">${esc(c.titolo)}</h2>
  <div class="exam"><div class="manq">${figure(c,{cls:'ex',id:'exSvg',vb:'174 70 520 650',wake:!Object.keys(S.seen).length,inner:pts+probe})}</div>
  <div><p class="mu sm exhint" style="margin:0">Trascina la sonda su torace e addome. Quando la sonda <b style="color:#7fe3ff">si illumina</b> hai trovato un punto di repere e si apre subito l'immagine ecografica.</p>
@@ -878,10 +964,10 @@ function openPoint(c,wid,after){
   /* lo schermo si costruisce una volta sola: cambiare giudizio non fa ripartire la clip */
   fm.innerHTML=`<p style="margin:14px 0 0"><b>Il reperto è:</b></p>
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
-  ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
+  ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts">${(f.opzioni||ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
   <button class="pri" id="ok" style="width:100%" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button>
   <button class="ghost" id="x2" style="width:100%;margin-top:8px">Chiudi senza concludere</button>
-  <p class="mu sm" style="margin:8px 0 0">Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>`;
+  <p class="mu sm" style="margin:8px 0 0">Per vedere meglio i dettagli ingrandisci l'immagine con <b>+</b> (o allargando con due dita, o con un doppio tocco) e spostala trascinandola. Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.</p>`;
   fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw()});
   fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
   fm.querySelector('#x2').onclick=closeSheet;
@@ -990,7 +1076,7 @@ function fake(c,g,n){
   const w={};
   for(const f of c.finestre){if(Math.random()<.15)continue;const k=WIN[f.id].k;
    const gg=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
-   w[f.id]={g:gg,a:gg==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(ALT[k])):null}}
+   w[f.id]={g:gg,a:gg==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(f.opzioni||ALT[k])):null}}
   const pick=(qq,p)=>Math.random()<p?qq.corretta:Math.floor(Math.random()*qq.opzioni.length),id=newAnon();
   pl.push(id);rs.push({t:Date.now(),id,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
  }
@@ -1014,15 +1100,17 @@ async function presenta(id){
   shown=key();const st=g.status,src=VID[id]||c.video||'',extra=vitChips(c,false);
   app.innerHTML=`<div class="pv">
   <div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso ${num} · ${esc(c.protocollo)}</div><h1>${esc(c.titolo)}</h1></div></div><span class="pill">Game simulator ecografico</span></div>
-  <div class="vid" id="vid">${src?vidHTML(src):`<div class="ph"><b>Video introduttivo del caso</b><p class="sm" style="margin:6px 0 12px">Carica il filmato (.mp4) per proiettarlo da qui</p><label class="btn ghost">Carica video<input type="file" id="vf" accept="video/*" hidden></label></div>`}</div>
-  <div class="pv-g"><div>${monitorHTML(c)}</div>
-   <div class="card rings"><div class="kick">Anamnesi, segni e sintomi</div><p style="font-size:clamp(17px,1.45vw,23px);margin:8px 0 0">${esc(c.scenario)}</p>${extra}</div>
-   <button class="qrc" id="qrc" aria-label="Ingrandisci il QR code a tutto schermo"><div class="qr">${qrHTML(url)}</div><span>Scansiona con il tuo device mobile</span><span class="url">${esc(baseURL()?url:'')}</span>${isLocal()&&!ls.get('base','')?'<span class="url">Indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico.</span>':''}</button></div>
+  <div class="pv-g"><div class="pv-l">
+   <div class="vid" id="vid">${src?vidHTML(src):`<div class="ph"><b>Video introduttivo del caso</b><p class="sm" style="margin:6px 0 12px">Carica il filmato (.mp4) per proiettarlo da qui</p><label class="btn ghost">Carica video<input type="file" id="vf" accept="video/*" hidden></label></div>`}</div>
+   <div class="card pv-an"><div class="kick">Anamnesi, segni e sintomi</div><p>${esc(c.scenario)}</p>${extra}</div></div>
+   <div class="pv-r">${monitorHTML(c)}
+   <button class="qrc" id="qrc" aria-label="Ingrandisci il QR code a tutto schermo"><div class="qr">${qrHTML(url)}</div><span>Scansiona con il tuo device mobile</span><span class="url">${esc(baseURL()?url:'')}</span>${isLocal()&&!ls.get('base','')?'<span class="url">Indirizzo locale: i telefoni non lo raggiungono. Per l\'aula serve il link pubblico.</span>':''}</button></div></div>
   <div class="bar2">
    <div class="row">${st==='lobby'?'<button class="pri" id="start">Inizia il game</button>':st==='running'?`<span class="chip" style="background:var(--ok);color:#04220f;font-size:15px;padding:8px 14px">● Game in corso</span>${!SB_ON?'<button class="ghost" id="sim">Simula 25 partecipanti</button>':''}`:'<span class="chip" style="font-size:15px;padding:8px 14px">Game concluso</span><button id="new">Nuovo game</button>'}</div>
    <div class="mid"><div class="tile t"><b id="tm">00:00</b><small>tempo</small></div><div class="tile"><b id="np">0</b><small>${st==='lobby'?'in sala d\'attesa':'partecipanti'}</small></div><div class="tile"><b id="nd">0</b><small>hanno concluso</small></div></div>
    <div class="row">${st==='ended'?`<a class="btn pri" href="#analisi-${esc(g.id)}">Vai all'analisi di gruppo</a>`:`<button class="pri" id="end" ${st==='running'?'':'disabled'}>Termina game e analisi di gruppo</button>`}<a class="btn ghost" href="#storico">Storico</a></div>
-  </div><p class="sm" id="net" role="status" style="color:var(--ac2);margin:0;min-height:1em"></p></div>`;
+  <p class="sm" id="net" role="status" style="color:var(--ac2);margin:0"></p></div></div>`;
+  app.classList.add('fit');
   wireMonitor(app);
   document.getElementById('qrc').onclick=()=>openQR(url);
   const vf=document.getElementById('vf');if(vf)vf.onchange=e=>{const f=e.target.files[0];if(!f)return;if(VID[id])URL.revokeObjectURL(VID[id]);VID[id]=URL.createObjectURL(f);document.getElementById('vid').innerHTML=vidHTML(VID[id]);wireVid()};
@@ -1124,7 +1212,7 @@ function anteprima(id){
 function tools(){
  if(needLogin())return;
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docente</div><h1>Strumenti</h1></div></div>
-  <div class="row"><a class="btn ghost" href="#storico">Storico</a><a class="btn ghost" href="#crediti">Clip e licenze</a><a class="btn ghost" href="#">Home</a></div></div>
+  <div class="row"><a class="btn ghost" href="#proposte">Casi segnalati</a><a class="btn ghost" href="#storico">Storico</a><a class="btn ghost" href="#crediti">Clip e licenze</a><a class="btn ghost" href="#">Home</a></div></div>
  <div class="card" style="margin-top:14px">${sb.online()?`<p style="margin:0 0 10px">Accesso: <b>${esc(sb.ses().email||'')}</b></p><button class="ghost" id="esci">Esci</button>`:'<p class="demo" style="margin:0">Modalità di prova senza collegamento: game e risposte restano solo su questo browser.</p>'}</div>
  <div class="card" style="margin-top:14px"><h3>Link pubblico del simulatore</h3><p class="sm mu">Il QR punta a questo indirizzo + #id-caso. Lascia vuoto per usare l'indirizzo attuale della pagina.</p>
   <div class="row"><input type="text" id="base" value="${esc(ls.get('base',''))}" placeholder="https://…" style="flex:1 1 260px"><button id="saveBase">Salva link</button></div></div>
@@ -1139,6 +1227,260 @@ function tools(){
  document.getElementById('apply').onclick=()=>{try{const v=JSON.parse(document.getElementById('json').value);if(!Array.isArray(v)||!v.every(x=>x.id&&Array.isArray(x.finestre)&&x.diagnosi&&x.decisione))throw new Error('struttura non valida');const bad=v.flatMap(x=>x.finestre.filter(f=>!WIN[f.id]).map(f=>f.id));if(bad.length)throw new Error('punti sconosciuti: '+bad.join(', '));ls.set('cases',v);jm.textContent='Applicato'}catch(e){jm.textContent='Errore: '+e.message}};
  document.getElementById('reset').onclick=()=>{ls.del('cases');tools()};
  document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('json').value);jm.textContent='Copiato'}catch(e){jm.textContent='Copia non consentita: seleziona il testo manualmente'}};
+}
+/* ================= CASI SEGNALATI DAI DOCENTI (solo docenti) =================
+   Il docente compila un modulo con tutto ciò che serve per un nuovo caso; Paolo e Claude lo sviluppano e lo rendono effettivo.
+   In Supabase: tabella "proposte" e spazio file "proposte" (supabase/proposte.sql). Eliminare = spostare negli eliminati (si può ripristinare). */
+const PF={dirty:false};
+addEventListener('beforeunload',e=>{if(PF.dirty){e.preventDefault();e.returnValue=''}});
+const PSTATI={segnalato:'Segnalato',sviluppo:'In sviluppo',attivo:'Reso effettivo'};
+const PROT=['FAST','eFAST','Ecografia polmonare','RUSH','Aorta addominale','Ecocardiografia focale'];
+const WGRP=[['Polmone',['r1','r2','r3','l1','l2','l3','pr','pl']],['Basi polmonari',['bd','bs']],['Cuore',['sxf']],['Addome e vasi',['ivc','ao','ruq','luq','pel']]];
+const FIGURE=[['uomo','Uomo'],['donna','Donna anziana'],['uomo2','Uomo di colore'],['nuova','Altra figura (da generare)']];
+const newProp=()=>({id:uid(),stato:'segnalato',autore:'',created_at:null,updated_at:null,deleted_at:null,
+ data:{titolo:'',protocollo:'',sesso:'',eta:'',figura:'',figuraNote:'',motivo:'',anamnesi:'',eo:'',
+  par:{fc:'',pa:'',fr:'',spo2:'',o2:'',t:'',gcs:''},altriPar:[],descrizione:'',allegati:[],punti:{},
+  diagnosi:{opzioni:['',''],corretta:null},decisione:{opzioni:['',''],corretta:null},spiegazione:''}});
+const safeName=n=>String(n||'file').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
+const encPath=p=>p.split('/').map(q).join('/');
+const PCOL='id,autore,stato,data,created_at,updated_at,deleted_at';
+const pdb=SB_ON?{
+ list:()=>sb.call('/rest/v1/proposte?select='+PCOL+'&order=updated_at.desc',{},true),
+ /* upsert: solo le colonne inviate cambiano, così stato ed eliminazione decisi dall'elenco non vengono sovrascritti */
+ save:r=>sb.call('/rest/v1/proposte?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(r)},true),
+ patch:(id,f)=>sb.call('/rest/v1/proposte?id=eq.'+q(id),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify(f)},true),
+ remove:id=>sb.call('/rest/v1/proposte?id=eq.'+q(id),{method:'DELETE',headers:{Prefer:'return=minimal'}},true),
+ async upload(pid,file){const path=pid+'/'+uid().slice(0,8)+'-'+safeName(file.name);
+  await sb.call('/storage/v1/object/proposte/'+encPath(path),{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream'},body:file},true);
+  return{path,name:file.name,size:file.size,type:file.type||''}},
+ async url(f){const j=await sb.call('/storage/v1/object/sign/proposte/'+encPath(f.path),{method:'POST',body:JSON.stringify({expiresIn:3600})},true);return SB_URL+'/storage/v1'+(j.signedURL||j.signedUrl)},
+ rmFiles:paths=>paths.length?sb.call('/storage/v1/object/proposte',{method:'DELETE',body:JSON.stringify({prefixes:paths})},true):null
+}:{
+ _a:()=>ls.get('proposte',[]),
+ _w(a){try{localStorage.setItem(K+'proposte',JSON.stringify(a))}catch(e){throw new Error('spazio del browser esaurito (in prova i file restano nel browser)')}},
+ async list(){return pdb._a().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)))},
+ async save(r){const a=pdb._a(),o=a.find(x=>x.id===r.id);pdb._w([...a.filter(x=>x.id!==r.id),{stato:'segnalato',deleted_at:null,...o,...r}])},
+ async patch(id,f){pdb._w(pdb._a().map(r=>r.id===id?{...r,...f}:r))},
+ async remove(id){pdb._w(pdb._a().filter(r=>r.id!==id))},
+ async upload(pid,file){if(file.size>1.5e6)throw new Error('in prova senza collegamento si possono allegare solo file fino a 1,5 MB');
+  const data=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ko(fr.error);fr.readAsDataURL(file)});
+  return{path:'locale/'+uid(),name:file.name,size:file.size,type:file.type||'',data}},
+ async url(f){return f.data?URL.createObjectURL(await (await fetch(f.data)).blob()):''},
+ async rmFiles(){}
+};
+const propErr=e=>{const miss=e&&(e.status===404||/PGRST205/.test(e.message||''));
+ return `<div class="card"><h2>${miss?'Archivio dei casi segnalati non ancora attivo':'Collegamento non riuscito'}</h2><p class="mu">${miss?'Nel database manca la tabella dei casi segnalati: va eseguito una volta lo script <code>supabase/proposte.sql</code> (Supabase › SQL Editor).':esc((e&&e.message)||'errore')+'. Controlla la rete e ricarica la pagina.'}</p><a class="btn ghost" href="#">Home</a></div>`};
+const fsize=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const subj=P=>[P.sesso==='M'?'Uomo':P.sesso==='F'?'Donna':'',P.eta?P.eta+' anni':''].filter(Boolean).join(', ');
+const pTitle=P=>P.titolo||(P.motivo?P.motivo.slice(0,70)+(P.motivo.length>70?'…':''):'Caso senza titolo');
+const allFiles=P=>[...(P.allegati||[]),...Object.values(P.punti||{}).map(x=>x.img&&x.img.file).filter(Boolean)];
+async function openFile(meta){
+ const w=window.open('','_blank');
+ try{const u=await pdb.url(meta);if(!u)throw new Error('file non disponibile');if(w)w.location.href=u;else location.href=u}
+ catch(e){if(w)w.close();const m=document.getElementById('pmsg');if(m)m.textContent='Apertura del file non riuscita: '+e.message}
+}
+/* bozza del caso nel formato di DEFAULT_CASES, punto di partenza per renderlo effettivo */
+function toCase(r){
+ const P=r.data,pa=P.par||{},num=v=>/^\d+([.,]\d+)?$/.test(String(v).trim()),u=(v,un)=>v?String(v).trim()+(num(v)?un:''):'';
+ const par=[['FC',u(pa.fc,' bpm')],['PA',pa.pa],['FR',u(pa.fr,'/min')],['SpO₂',pa.spo2?u(pa.spo2,'%')+(pa.o2?' '+pa.o2:''):''],['T',u(pa.t,' °C')],['GCS',pa.gcs],...(P.altriPar||[])].filter(x=>x[0]&&x[1]).map(([k,v])=>[k,String(v)]);
+ const qq=o=>{const a=[];let c=null;o.opzioni.forEach((t,i)=>{if(String(t).trim()){if(i===o.corretta)c=a.length;a.push(t.trim())}});return{opzioni:a,corretta:c}};
+ const ord=Object.keys(WIN);
+ return{id:'caso-NUOVO',titolo:P.titolo,protocollo:P.protocollo,paziente:PAZ[P.figura]?P.figura:(P.sesso==='F'?'donna':'uomo'),
+  scenario:[[subj(P),P.motivo].filter(Boolean).join('. '),P.anamnesi&&'Anamnesi: '+P.anamnesi,P.eo&&'Esame obiettivo: '+P.eo].filter(Boolean).join(' '),
+  parametri:par,
+  finestre:Object.entries(P.punti||{}).sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0])).map(([k,x])=>({id:k,clip:x.img&&x.img.mode==='libreria'&&x.img.clip?x.img.clip:'DA-DEFINIRE',giudizio:x.g||'normale',...(x.g==='alterato'?{alterazione:x.giusta||''}:{}),opzioni:x.voci||[]})),
+  diagnosi:qq(P.diagnosi),decisione:qq(P.decisione),spiegazione:P.spiegazione||''};
+}
+/* riepilogo leggibile di un caso segnalato */
+function propSummary(r){
+ const P=r.data,pa=P.par||{},line=(k,v)=>v?`<p style="margin:0 0 8px"><b>${k}:</b> ${esc(v)}</p>`:'';
+ const fl=f=>`<a href="#" data-open="${esc(f.path)}">${esc(f.name)}</a> <span class="mu sm">(${fsize(f.size)})</span>`;
+ const im=x=>!x.img||!x.img.mode?'<span class="koc">immagine da indicare</span>':x.img.mode==='carico'?(x.img.file?'File del docente: '+fl(x.img.file):'<span class="koc">file non ancora caricato</span>'):x.img.mode==='libreria'?'Clip già presente: '+esc(LIB[x.img.clip]?LIB[x.img.clip].d:x.img.clip||'da scegliere'):'Da cercare negli archivi pubblici'+(x.img.note?': '+esc(x.img.note):'');
+ const ol=o=>`<ol style="margin:0 0 10px;padding-left:22px">${o.opzioni.filter(t=>String(t).trim()).map((t,i)=>`<li${o.opzioni.indexOf(t)===o.corretta?' class="okc"':''}>${esc(t)}${o.opzioni.indexOf(t)===o.corretta?' ✓':''}</li>`).join('')}</ol>`;
+ const vit=[['FC',pa.fc],['PA',pa.pa],['FR',pa.fr],['SpO₂',pa.spo2&&pa.spo2+(pa.o2?' '+pa.o2:'')],['T',pa.t],['GCS',pa.gcs],...(P.altriPar||[])].filter(x=>x[0]&&x[1]);
+ const ord=Object.keys(WIN),pts=Object.entries(P.punti||{}).sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
+ return `${line('Protocollo',P.protocollo)}${line('Paziente',[subj(P),P.figura?'figura: '+((FIGURE.find(f=>f[0]===P.figura)||[])[1]||P.figura)+(P.figuraNote?' ('+P.figuraNote+')':''):''].filter(Boolean).join(' · '))}
+ ${line('Motivo dell\'accesso',P.motivo)}${line('Anamnesi',P.anamnesi)}${line('Esame obiettivo',P.eo)}
+ ${vit.length?`<div class="vit">${vit.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+ ${line('Descrizione e altre informazioni',P.descrizione)}
+ ${(P.allegati||[]).length?`<p style="margin:0 0 4px"><b>File allegati:</b></p><ul style="margin:0 0 10px;padding-left:22px">${P.allegati.map(f=>`<li>${fl(f)}</li>`).join('')}</ul>`:''}
+ <h3 style="margin-top:14px">Punti di repere (${pts.length})</h3>
+ ${pts.length?pts.map(([k,x])=>{const w=WIN[k]||{t:k,n:k};return `<div class="pc on" style="padding:10px 12px"><b>${esc(w.t)}</b> · ${esc(w.n)}<br>
+  <span class="${x.g?'':'koc'}">${x.g==='alterato'?'Alterato · giusta: <b>'+esc(x.giusta||'da indicare')+'</b>':x.g==='normale'?'Normale':'giudizio da indicare'}</span>
+  ${(x.voci||[]).length?`<br><span class="sm mu">Voci proposte: ${x.voci.map(esc).join(' · ')}</span>`:''}<br><span class="sm">${im(x)}</span>${x.note?`<br><span class="sm mu">Note: ${esc(x.note)}</span>`:''}</div>`}).join(''):'<p class="mu">Nessun punto indicato.</p>'}
+ <h3 style="margin-top:14px">Diagnosi</h3>${ol(P.diagnosi)}<h3>Intervento successivo</h3>${ol(P.decisione)}${line('Spiegazione e note',P.spiegazione)}`;
+}
+/* ---- elenco dei casi segnalati (ed eliminati) ---- */
+async function proposte(del){
+ if(needLogin())return;
+ const my=nav;app.innerHTML='<p class="mu">Apertura dei casi segnalati…</p>';
+ let a;try{a=await pdb.list()}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=propErr(e);return}
+ if(my!==nav)return;
+ const live=a.filter(r=>!r.deleted_at),dead=a.filter(r=>r.deleted_at),show=del?dead:live;
+ const card=r=>{const P=r.data||{},np=Object.keys(P.punti||{}).length,nf=allFiles(P).length;
+  return `<div class="card pcard"><div class="row" style="justify-content:space-between;align-items:flex-start">
+   <div style="flex:1 1 300px"><div class="kick">${esc([P.protocollo,subj(P)].filter(Boolean).join(' · ')||'Nuovo caso')}</div><h3 style="margin:4px 0">${esc(pTitle(P))}</h3>
+   <p class="sm mu" style="margin:0">Segnalato da ${esc(r.autore||'—')} · ${del?'eliminato il '+esc(fmtD(r.deleted_at)):'aggiornato il '+esc(fmtD(r.updated_at))} · ${np} punti di repere · ${nf} file</p></div>
+   ${del?'':`<label class="sm" style="display:grid;gap:4px;min-width:170px">Stato<select data-st="${esc(r.id)}">${Object.entries(PSTATI).map(([k,v])=>`<option value="${k}"${(r.stato||'segnalato')===k?' selected':''}>${v}</option>`).join('')}</select></label>`}</div>
+   <div class="row" style="margin-top:12px">${del?`<button data-rs="${esc(r.id)}">Ripristina</button><button class="ghost" data-sum="${esc(r.id)}">Riepilogo</button><button class="ghost" data-kill="${esc(r.id)}">Elimina definitivamente</button>`
+    :`<a class="btn pri" href="#proposta-${esc(r.id)}">Modifica</a><button class="ghost" data-sum="${esc(r.id)}">Riepilogo</button><button class="ghost" data-del="${esc(r.id)}">Elimina</button>`}</div></div>`};
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docenti</div><h1>${del?'Casi eliminati':'Casi segnalati'}</h1></div></div>
+  <div class="row"><a class="btn pri" href="#proposta-nuova">+ Segnala un nuovo caso</a><a class="btn ghost" href="#">Home</a></div></div>
+ <div class="tabs" style="margin-top:14px"><a class="btn${del?'':' pri'}" href="#proposte">Segnalati (${live.length})</a><a class="btn${del?' pri':''}" href="#proposte-eliminati">Eliminati (${dead.length})</a>${a.length?'<button class="ghost" id="pdl">Scarica tutto (JSON)</button>':''}</div>
+ <p class="mu sm" style="margin:12px 0">${del?'I casi eliminati restano qui: si possono ripristinare oppure eliminare definitivamente (insieme ai file caricati).':'Ogni docente può segnalare un nuovo caso compilando il modulo, e modificarlo o eliminarlo anche in seguito. Da qui i casi vengono sviluppati e resi effettivi nel simulatore.'}${SB_ON?'':' <b>Prova senza collegamento</b>: i casi restano solo su questo browser.'}</p>
+ <div style="display:grid;gap:12px">${show.length?show.map(card).join(''):`<div class="card"><p class="mu" style="margin:0">${del?'Nessun caso eliminato.':'Nessun caso segnalato. Premi «Segnala un nuovo caso» per compilare il primo.'}</p></div>`}</div>`;
+ const find=id=>a.find(r=>r.id===id);
+ const dl=document.getElementById('pdl');if(dl)dl.onclick=()=>{const b=new Blob([JSON.stringify(a.map(r=>({...r,bozza_caso:toCase(r)})),null,1)],{type:'application/json'}),u=URL.createObjectURL(b),x=document.createElement('a');x.href=u;x.download='casi-segnalati-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+ app.querySelectorAll('[data-st]').forEach(s=>s.onchange=async()=>{s.disabled=true;try{await pdb.patch(s.dataset.st,{stato:s.value})}catch(e){sb.fail(e)}s.disabled=false});
+ const two=(b,txt,fn)=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent=txt;return}b.disabled=true;try{await fn()}catch(e){sb.fail(e)}if(my===nav)proposte(del)};
+ app.querySelectorAll('[data-del]').forEach(b=>two(b,'Conferma: elimina',()=>pdb.patch(b.dataset.del,{deleted_at:nowISO()})));
+ app.querySelectorAll('[data-kill]').forEach(b=>two(b,'Conferma: elimina per sempre',async()=>{const r=find(b.dataset.kill);await pdb.rmFiles(allFiles(r.data||{}).map(f=>f.path));await pdb.remove(r.id)}));
+ app.querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await pdb.patch(b.dataset.rs,{deleted_at:null})}catch(e){sb.fail(e)}if(my===nav)proposte(del)});
+ app.querySelectorAll('[data-sum]').forEach(b=>b.onclick=()=>{const r=find(b.dataset.sum),P=r.data||{};
+  openSheet(`${shHead(esc(pTitle(P)))}<p class="sm mu">Segnalato da ${esc(r.autore||'—')} · ${esc(PSTATI[r.stato]||r.stato||'')} · aggiornato il ${esc(fmtD(r.updated_at))}</p><p class="mu sm" id="pmsg" role="status"></p>${propSummary({...r,data:{...newProp().data,...P}})}
+   <div class="row" style="margin-top:14px">${r.deleted_at?'':`<a class="btn pri" href="#proposta-${esc(r.id)}">Modifica</a>`}<button class="ghost" id="cpj">Copia la bozza del caso (JSON)</button></div>`,true);
+  shIn.querySelectorAll('[data-open]').forEach(x=>x.onclick=e=>{e.preventDefault();const f=allFiles(P).find(f=>f.path===x.dataset.open);if(f)openFile(f)});
+  shIn.querySelector('#cpj').onclick=async e=>{const t=e.currentTarget;try{await navigator.clipboard.writeText(JSON.stringify(toCase({...r,data:{...newProp().data,...P}}),null,1));t.textContent='Copiata'}catch(_){t.textContent='Copia non consentita'}}});
+}
+/* ---- modulo per segnalare (o modificare) un caso ---- */
+async function propostaForm(id){
+ if(needLogin())return;
+ const my=nav;app.innerHTML='<p class="mu">Apertura del modulo…</p>';
+ let list=[];
+ try{list=await pdb.list()}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=propErr(e);return}
+ if(my!==nav)return;
+ let r=id==='nuova'?null:list.find(x=>x.id===id)||null;
+ const dr=id==='nuova'?null:ls.get('pdraft:'+id,null);
+ if(!r&&dr)r=dr.r; /* caso nuovo mai salvato ma con una bozza su questo dispositivo */
+ const fresh=!r||!r.created_at;
+ if(!r){r=newProp();if(/^[\w-]{8,}$/.test(id)&&id!=='nuova')r.id=id}
+ r=JSON.parse(JSON.stringify(r));
+ if(id==='nuova')history.replaceState(null,'','#proposta-'+r.id);
+ const D=newProp().data;let P;
+ const norm=d=>{const x={...D,...d,par:{...D.par,...((d&&d.par)||{})}};x.diagnosi={...D.diagnosi,...x.diagnosi};x.decisione={...D.decisione,...x.decisione};return x};
+ P=r.data=norm(r.data);
+ const offer=dr&&r.created_at&&dr.t>Date.parse(r.updated_at||0)?dr:null;
+ const off={},me=(sb.ses()&&sb.ses().email)||'';let saving=false,dt=0;
+ const vociAll=[...new Set([...Object.values(ALT).flat(),...cases().flatMap(c=>c.finestre.flatMap(f=>[f.alterazione,...(f.opzioni||[])])),...list.flatMap(x=>Object.values((x.data&&x.data.punti)||{}).flatMap(p=>p.voci||[]))].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'it'));
+ const msg=t=>{const m=document.getElementById('pmsg');if(m)m.textContent=t};
+ const dirty=()=>{PF.dirty=true;msg('Modifiche non ancora salvate');clearTimeout(dt);dt=setTimeout(()=>ls.set('pdraft:'+r.id,{t:Date.now(),r:{...r,data:P}}),500)};
+ const figOf=()=>({paziente:PAZ[P.figura]?P.figura:(P.sesso==='F'?'donna':'uomo'),parametri:[['FR',P.par.fr]]});
+ const txa=(f,ph,rows)=>`<textarea class="tx" data-f="${f}" placeholder="${esc(ph)}"${rows?` style="min-height:${rows}px"`:''}>${esc(P[f])}</textarea>`;
+ const inp=(f,v,ph,type)=>`<input type="${type||'text'}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph||'')}"${type==='number'?' inputmode="numeric" min="0" max="120"':''}>`;
+ const fileLine=(f,del)=>`<div class="vr"><span><a href="#" data-open="${esc(f.path)}">${esc(f.name)}</a> <span class="mu sm">${fsize(f.size)}</span></span><button type="button" class="xs" ${del} aria-label="Togli il file ${esc(f.name)}">×</button></div>`;
+ /* scheda di un punto di repere: attivo / non attivo; se attivo giudizio, voci, voce giusta, immagine, note */
+ const ptHTML=k=>{const w=WIN[k],x=P.punti[k],on=!!x;
+  let b='';
+  if(on){const alt=x.g==='alterato',kk=ALT[w.k]||[],oth=vociAll.filter(v=>!kk.includes(v)),m=x.img.mode;
+   b=`<div class="pcb">
+   <p class="sm" style="margin:0 0 4px"><b>Il reperto è</b></p>
+   <div class="seg" style="margin:0 0 10px"><button type="button" data-pg="normale" class="${x.g==='normale'?'sel':''}">Normale</button><button type="button" data-pg="alterato" class="${alt?'sel':''}">Alterato</button></div>
+   <p class="sm" style="margin:0 0 4px"><b>Voci da proporre allo studente</b> <span class="mu">(se risponde «alterato» sceglie tra queste)${alt?' · segna quella giusta':''}</span></p>
+   ${x.voci.length?x.voci.map((v,i)=>`<label class="vr">${alt?`<input type="radio" name="ok-${k}" data-vg="${i}" ${v===x.giusta?'checked':''} aria-label="Voce giusta: ${esc(v)}">`:''}<span>${esc(v)}${alt&&v===x.giusta?' <b class="okc">· giusta</b>':''}</span><button type="button" class="xs" data-vd="${i}" aria-label="Togli la voce ${esc(v)}">×</button></label>`).join(''):'<p class="mu sm">Nessuna voce.</p>'}
+   <select data-vs aria-label="Aggiungi una voce dall'elenco" style="margin-top:6px"><option value="">+ Aggiungi una voce dall'elenco…</option><optgroup label="Voci per questo tipo di punto">${kk.filter(v=>!x.voci.includes(v)).map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup><optgroup label="Altre voci usate finora">${oth.filter(v=>!x.voci.includes(v)).map(v=>`<option>${esc(v)}</option>`).join('')}</optgroup></select>
+   <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" data-vt placeholder="Oppure scrivi una nuova voce" aria-label="Nuova voce"><button type="button" data-va>Aggiungi</button></div>
+   <p class="sm" style="margin:12px 0 4px"><b>Immagine o clip ecografica</b></p>
+   <div class="opts" style="margin:0 0 8px">${[['carico','La carico io (immagine o video)'],['archivio','Da cercare negli archivi pubblici'],['libreria','Usa una clip già presente nel simulatore']].map(([v,l])=>`<label><input type="radio" name="im-${k}" data-im="${v}" ${m===v?'checked':''}>${l}</label>`).join('')}</div>
+   ${m==='carico'?(x.img.file?fileLine(x.img.file,'data-fdel'):`<label class="btn ghost" style="width:100%">Scegli il file da caricare<input type="file" data-up="pt" accept="image/*,video/*" hidden></label>`):''}
+   ${m==='archivio'?`<textarea class="tx" data-pf="img.note" placeholder="Descrivi l'immagine da cercare (es. «linee B diffuse, clip in movimento»)" style="min-height:70px">${esc(x.img.note)}</textarea>`:''}
+   ${m==='libreria'?`<div class="row" style="flex-wrap:nowrap"><select data-pc aria-label="Clip già presente"><option value="">Scegli la clip…</option>${Object.entries(LIB).map(([c,l])=>`<option value="${esc(c)}"${x.img.clip===c?' selected':''}>${esc(l.d)}</option>`).join('')}</select>${x.img.clip?'<button type="button" class="ghost" data-prev>Guarda</button>':''}</div>`:''}
+   <label class="fld" style="margin-top:10px"><span>Note sul punto</span><textarea class="tx" data-pf="note" style="min-height:60px">${esc(x.note)}</textarea></label></div>`}
+  return `<div class="pc${on?' on':''}" id="pc-${k}" data-w="${k}"><label class="pch"><input type="checkbox" data-act ${on?'checked':''}><b>${esc(w.t)}</b><span>${esc(w.n)}</span></label>${b}</div>`};
+ const optHTML=key=>{const o=P[key];return `${o.opzioni.map((t,i)=>`<div class="olr"><input type="radio" name="ok-${key}" data-olc="${i}" ${o.corretta===i?'checked':''} aria-label="Risposta giusta: opzione ${i+1}"><input type="text" data-oli="${i}" value="${esc(t)}" placeholder="Opzione ${i+1}"><button type="button" class="xs" data-old="${i}" aria-label="Togli l'opzione ${i+1}" ${o.opzioni.length<3?'disabled':''}>×</button></div>`).join('')}
+  <div class="row" style="justify-content:space-between"><button type="button" class="ghost" data-ola>+ Aggiungi opzione</button><span class="sm ${o.corretta==null?'koc':'okc'}">${o.corretta==null?'Segna con il pallino la risposta giusta':'Risposta giusta: opzione '+(o.corretta+1)}</span></div>`};
+ const parHTML=()=>`${P.altriPar.map(([a,b],i)=>`<div class="olr" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><input type="text" data-ap="${i},0" value="${esc(a)}" placeholder="Parametro (es. Glicemia)"><input type="text" data-ap="${i},1" value="${esc(b)}" placeholder="Valore (es. 180 mg/dl)"><button type="button" class="xs" data-apd="${i}" aria-label="Togli il parametro">×</button></div>`).join('')}<button type="button" class="ghost" data-apa>+ Aggiungi un altro parametro</button>`;
+ const alHTML=()=>`${P.allegati.map((f,i)=>fileLine(f,`data-adel="${i}"`)).join('')}<label class="btn ghost" style="margin-top:6px">+ Carica file (immagini, video, PDF, documenti)<input type="file" data-up="al" multiple hidden></label>`;
+ const figHTML=()=>{const pts=Object.keys(WIN).map(k=>{const w=WIN[k],on=!!P.punti[k];return `<g class="fp${on?' on':''}" data-w="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${esc(w.n)}: ${on?'attivo':'non attivo'}"><circle cx="${w.x}" cy="${w.y}" r="17"/><text x="${w.x}" y="${w.y}">${esc(w.t)}</text></g>`}).join('');
+  return figure(figOf(),{vb:'174 70 520 650',inner:pts})};
+ const render=()=>{
+  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docenti · ${fresh?'nuovo caso':'caso segnalato'}</div><h1>${fresh?'Segnala un nuovo caso':'Modifica il caso segnalato'}</h1></div></div><a class="btn ghost" href="#proposte">Elenco dei casi segnalati</a></div>
+  ${offer?`<div class="card" id="offer" style="margin-top:14px;border:2px solid var(--warn)"><p style="margin:0 0 8px">Su questo dispositivo ci sono modifiche non salvate del ${esc(fmtD(new Date(offer.t).toISOString()))}.</p><div class="row"><button type="button" class="pri" id="ofY">Ripristinale</button><button type="button" class="ghost" id="ofN">Scartale</button></div></div>`:''}
+  <p class="mu" style="margin:12px 0">Compila quello che sai: ogni parte si può completare o correggere anche in seguito. Le informazioni servono a costruire il caso nel simulatore; i testi restano «da validare» finché non vengono approvati.${SB_ON?'':' <b>Prova senza collegamento</b>: i dati restano solo su questo browser.'}</p>
+  <form class="pf" id="pf" autocomplete="off" onsubmit="return false">
+  <datalist id="protDL">${PROT.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <section class="card"><div class="kick">1 · Il caso</div><div class="fg">
+   <label class="fld"><span>Titolo del caso</span>${inp('titolo',P.titolo,'es. Dolore addominale e ipotensione')}</label>
+   <label class="fld"><span>Protocollo ecografico</span><input type="text" data-f="protocollo" list="protDL" value="${esc(P.protocollo)}" placeholder="es. eFAST"></label></div></section>
+  <section class="card"><div class="kick">2 · Il paziente</div>
+   <div class="fg"><div class="fld"><span>Sesso</span><div class="opts" style="grid-template-columns:1fr 1fr;margin:0">${[['M','Uomo'],['F','Donna']].map(([v,l])=>`<label><input type="radio" name="sesso" data-f="sesso" value="${v}" ${P.sesso===v?'checked':''}>${l}</label>`).join('')}</div></div>
+   <label class="fld"><span>Età (anni)</span>${inp('eta',P.eta,'es. 56','number')}</label></div>
+   <div class="fld"><span>Figura del paziente sul telefono</span><div class="opts fgrid" style="margin:0">${FIGURE.map(([v,l])=>`<label><input type="radio" name="figura" data-f="figura" value="${v}" ${P.figura===v?'checked':''}>${PAZ[v]?`<span class="fc" style="background-image:url(${PAZ[v].img})"></span>`:'<span class="fc fcn">?</span>'}${l}</label>`).join('')}</div></div>
+   <label class="fld" id="fnote" ${P.figura==='nuova'?'':'hidden'}><span>Descrivi la figura da generare</span>${inp('figuraNote',P.figuraNote,'es. donna giovane, gravidanza al terzo trimestre')}</label></section>
+  <section class="card"><div class="kick">3 · Accesso, anamnesi, esame obiettivo</div>
+   <label class="fld"><span>Motivo dell'accesso</span>${txa('motivo','es. Caduta dalla moto ad alta velocità, dolore all\'ipocondrio destro',70)}</label>
+   <label class="fld"><span>Anamnesi</span>${txa('anamnesi','Patologie note, farmaci, allergie, storia recente')}</label>
+   <label class="fld"><span>Esame obiettivo</span>${txa('eo','Segni rilevati all\'arrivo')}</label></section>
+  <section class="card"><div class="kick">4 · Parametri vitali</div><p class="sm mu" style="margin:6px 0 10px">Alimentano il monitor del caso (FC, PA, FR, SpO₂, T); gli altri compaiono come etichette.</p>
+   <div class="fg fg3">${[['fc','FC (bpm)','es. 128'],['pa','PA (mmHg)','es. 82/50'],['fr','FR (atti/min)','es. 26'],['spo2','SpO₂ (%)','es. 95'],['o2','Ossigeno','es. aria ambiente / O₂ 4 l/min'],['t','Temperatura (°C)','es. 35,9'],['gcs','GCS','es. 14']].map(([k,l,ph])=>`<label class="fld"><span>${l}</span><input type="text" data-f="par.${k}" value="${esc(P.par[k])}" placeholder="${esc(ph)}"></label>`).join('')}</div>
+   <div id="ap">${parHTML()}</div></section>
+  <section class="card"><div class="kick">5 · Descrizione e altre informazioni</div>
+   <label class="fld"><span>Descrizione libera</span>${txa('descrizione','Evoluzione del caso, esami, indicazioni per il video introduttivo, qualunque altra informazione utile')}</label>
+   <div class="fld"><span>File per questo caso</span><div id="al">${alHTML()}</div><small class="mu">Fino a 50 MB per file. Niente dati che permettano di riconoscere il paziente.</small></div></section>
+  <section class="card"><div class="kick">6 · Punti di repere</div><p class="sm mu" style="margin:6px 0 10px">Tocca i punti sulla figura (o spunta l'elenco) per attivare quelli del caso. Per ogni punto attivo indica se il reperto è normale o alterato, le voci da proporre, quella giusta e l'immagine.</p>
+   <div class="pts-g"><div class="manq" id="pfig">${figHTML()}</div>
+   <div id="pts">${WGRP.map(([g,ks])=>`<h3 style="margin:6px 0 8px">${g}</h3>${ks.map(ptHTML).join('')}`).join('')}</div></div></section>
+  <section class="card"><div class="kick">7 · Diagnosi</div><p class="sm mu" style="margin:6px 0 10px">Le opzioni tra cui lo studente sceglie; segna con il pallino quella giusta.</p><div data-ol="diagnosi">${optHTML('diagnosi')}</div></section>
+  <section class="card"><div class="kick">8 · Intervento successivo</div><p class="sm mu" style="margin:6px 0 10px">La decisione clinica da scegliere; segna quella giusta.</p><div data-ol="decisione">${optHTML('decisione')}</div></section>
+  <section class="card"><div class="kick">9 · Spiegazione e note per lo sviluppo</div>
+   <label class="fld"><span>Spiegazione mostrata con la soluzione</span>${txa('spiegazione','Perché la diagnosi e la decisione giuste sono queste')}</label></section>
+  <div class="savebar"><span id="pmsg" class="sm" role="status">${fresh?'Nuovo caso, non ancora salvato':''}</span><div class="row"><button type="button" class="ghost" id="psave">Salva</button><button type="button" class="pri" id="pclose">Salva e torna all'elenco</button></div></div>
+  </form>`;
+  wire();
+ };
+ const card=k=>{const el=document.getElementById('pc-'+k);if(el)el.outerHTML=ptHTML(k)};
+ const drawFig=()=>{const el=document.getElementById('pfig');if(el){el.innerHTML=figHTML();bindPts('.fp',togglePt)}};
+ const togglePt=k=>{if(P.punti[k]){off[k]=P.punti[k];delete P.punti[k]}else P.punti[k]=off[k]||{g:'',voci:[...(ALT[WIN[k].k]||[])],giusta:'',img:{mode:'',file:null,clip:'',note:''},note:''};
+  card(k);const g=app.querySelector(`.fp[data-w="${k}"]`);if(g){g.classList.toggle('on',!!P.punti[k]);g.setAttribute('aria-pressed',!!P.punti[k])}dirty()};
+ const addVoce=(k,v)=>{v=String(v||'').trim();const x=P.punti[k];if(!v||!x||x.voci.includes(v))return;x.voci.push(v);if(!vociAll.includes(v))vociAll.push(v);card(k);dirty()};
+ const upload=async(inp,k)=>{const fs=[...inp.files];inp.value='';
+  for(const f of fs){if(f.size>50*1048576){msg(f.name+': file troppo grande (massimo 50 MB)');continue}
+   msg('Caricamento di «'+f.name+'»…');
+   try{const meta=await pdb.upload(r.id,f);if(k==='al')P.allegati.push(meta);else if(P.punti[k])P.punti[k].img.file=meta;dirty();msg('Caricato «'+f.name+'». Ricorda di salvare.')}
+   catch(e){msg('Caricamento di «'+f.name+'» non riuscito: '+(e.status===400||e.status===404?'spazio file non ancora attivo (script supabase/proposte.sql)':e.message))}}
+  if(k==='al')document.getElementById('al').innerHTML=alHTML();else card(k)};
+ const save=async close=>{if(saving)return;saving=true;const bs=[document.getElementById('psave'),document.getElementById('pclose')];bs.forEach(b=>b.disabled=true);msg('Salvataggio…');
+  const t=nowISO(),row={id:r.id,autore:r.autore||me||'prova senza collegamento',data:{...P,modificatoDa:me},created_at:r.created_at||t,updated_at:t};
+  try{await pdb.save(row);r.autore=row.autore;r.created_at=row.created_at;r.updated_at=t;clearTimeout(dt);ls.del('pdraft:'+r.id);PF.dirty=false;
+   msg('Salvato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));if(close&&location.hash==='#proposta-'+r.id)location.hash='proposte'}
+  catch(e){msg('Salvataggio non riuscito: '+(e.status===404?'manca la tabella nel database (script supabase/proposte.sql)':e.message)+'. Le modifiche restano su questo dispositivo.')}
+  saving=false;bs.forEach(b=>{if(b)b.disabled=false})};
+ const wire=()=>{
+  const root=document.getElementById('pf');
+  const oy=document.getElementById('ofY');if(oy)oy.onclick=()=>{P=r.data=norm(offer.r.data);document.getElementById('offer').remove();render();dirty()};
+  const on=document.getElementById('ofN');if(on)on.onclick=()=>{ls.del('pdraft:'+r.id);document.getElementById('offer').remove()};
+  bindPts('.fp',togglePt);
+  const ptOf=t=>{const c=t.closest('.pc');return c?c.dataset.w:null};
+  root.addEventListener('input',e=>{const t=e.target,k=ptOf(t);
+   if(t.dataset.f){const ks=t.dataset.f.split('.');if(ks.length===2)P[ks[0]][ks[1]]=t.value;else P[ks[0]]=t.value;dirty()}
+   else if(t.dataset.pf&&k&&P.punti[k]){const ks=t.dataset.pf.split('.');if(ks.length===2)P.punti[k][ks[0]][ks[1]]=t.value;else P.punti[k][ks[0]]=t.value;dirty()}
+   else if(t.dataset.oli!=null){P[t.closest('[data-ol]').dataset.ol].opzioni[+t.dataset.oli]=t.value;dirty()}
+   else if(t.dataset.ap){const[i,j]=t.dataset.ap.split(',').map(Number);P.altriPar[i][j]=t.value;dirty()}});
+  root.addEventListener('change',e=>{const t=e.target,k=ptOf(t);
+   if(t.dataset.f==='figura'||t.dataset.f==='sesso'){drawFig();document.getElementById('fnote').hidden=P.figura!=='nuova'}
+   else if(t.hasAttribute('data-act')&&k)togglePt(k);
+   else if(t.hasAttribute('data-vs')&&k)addVoce(k,t.value);
+   else if(t.dataset.vg!=null&&k){P.punti[k].giusta=P.punti[k].voci[+t.dataset.vg];card(k);dirty()}
+   else if(t.dataset.im&&k){P.punti[k].img.mode=t.dataset.im;card(k);dirty()}
+   else if(t.hasAttribute('data-pc')&&k){P.punti[k].img.clip=t.value;card(k);dirty()}
+   else if(t.dataset.olc!=null){const ol=t.closest('[data-ol]');P[ol.dataset.ol].corretta=+t.dataset.olc;ol.innerHTML=optHTML(ol.dataset.ol);dirty()}
+   else if(t.dataset.up)upload(t,t.dataset.up==='al'?'al':k)});
+  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.hasAttribute('data-vt')){e.preventDefault();const k=ptOf(e.target);addVoce(k,e.target.value)}});
+  root.addEventListener('click',e=>{const b=e.target.closest('button,a[data-open]');if(!b||!root.contains(b))return;const k=ptOf(b),x=k&&P.punti[k],ol=b.closest('[data-ol]');
+   if(b.dataset.open!=null){e.preventDefault();const f=allFiles(P).find(f=>f.path===b.dataset.open);if(f)openFile(f);return}
+   if(b.dataset.pg&&x){x.g=b.dataset.pg;card(k);dirty()}
+   else if(b.dataset.vd!=null&&x){const v=x.voci.splice(+b.dataset.vd,1)[0];if(v===x.giusta)x.giusta='';card(k);dirty()}
+   else if(b.hasAttribute('data-va')&&x)addVoce(k,b.parentNode.querySelector('[data-vt]').value);
+   else if(b.hasAttribute('data-fdel')&&x){x.img.file=null;card(k);dirty()}
+   else if(b.hasAttribute('data-prev')&&x&&LIB[x.img.clip])openSheet(`${shHead(esc(LIB[x.img.clip].d))}${usScreen({clip:x.img.clip},WIN[k])}`,true);
+   else if(b.dataset.adel!=null){P.allegati.splice(+b.dataset.adel,1);document.getElementById('al').innerHTML=alHTML();dirty()}
+   else if(b.hasAttribute('data-apa')){P.altriPar.push(['','']);document.getElementById('ap').innerHTML=parHTML();dirty();const a=document.querySelectorAll('[data-ap]');if(a.length)a[a.length-2].focus()}
+   else if(b.dataset.apd!=null){P.altriPar.splice(+b.dataset.apd,1);document.getElementById('ap').innerHTML=parHTML();dirty()}
+   else if(ol&&b.hasAttribute('data-ola')){P[ol.dataset.ol].opzioni.push('');ol.innerHTML=optHTML(ol.dataset.ol);dirty();const a=ol.querySelectorAll('[data-oli]');a[a.length-1].focus()}
+   else if(ol&&b.dataset.old!=null){const o=P[ol.dataset.ol],i=+b.dataset.old;o.opzioni.splice(i,1);if(o.corretta===i)o.corretta=null;else if(o.corretta>i)o.corretta--;ol.innerHTML=optHTML(ol.dataset.ol);dirty()}
+   else if(b.id==='psave')save(false);else if(b.id==='pclose')save(true)});
+ };
+ render();
+ if(dr&&!offer&&!r.created_at){PF.dirty=true;msg('Bozza ripresa da questo dispositivo: non ancora salvata')}
 }
 route();
 }
