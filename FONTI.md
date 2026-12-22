@@ -37,7 +37,7 @@ Le clip sono copiate dal progetto ALS_IRC (`../ALS_IRC/programma/assets/esami/ec
 | base-sx-normale | polmone_base-sx_normale.mp4 | Base sinistra normale: seno costofrenico, in inspirazione il polmone copre la milza (segno della tendina) (OGV→MP4, ridotta da 800 a 640 px, nessun taglio) | Gargani L, Volpicelli G (Cardiovasc Ultrasound 2014;12:25, Additional file 3) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:How-I-do-it-Lung-ultrasound-1476-7120-12-25-S3.ogv |
 
 ## Materiale fornito dai docenti (cardiologia)
-Caso 4 (`caso-4`), dalla presentazione del cardiologo «Embolia_polmonare_PS» (cartella locale non pubblicata). Pubblicato il 22/12/2026 su decisione del responsabile del progetto; conferma scritta del cardiologo da acquisire. Controllo del 22/12/2026: nessun nome, data o codice visibile; metadati dei filmati rimossi.
+Caso 4 (`caso-4`), dalla presentazione del cardiologo «Embolia_polmonare_PS» (cartella locale non pubblicata). Pubblicato il 22/12/2026 con l'autorizzazione del cardiologo, riferita dal responsabile del progetto. Controllo del 22/12/2026: nessun nome, data o codice visibile; metadati dei filmati rimossi.
 
 | codice | file | contenuto | modifiche |
 |---|---|---|---|
