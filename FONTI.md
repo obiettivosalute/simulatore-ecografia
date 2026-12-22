@@ -50,7 +50,18 @@ Caso 4 (`caso-4`), dalla presentazione del cardiologo «Embolia_polmonare_PS» (
 | (approfondimento) | cardio1_quadro1-4.jpg, cardio1_fermo-asse-corto.jpg, cardio1_fermo-apicale.jpg | Fermi immagine delle diapositive 11-13 | ridotti e ricompressi |
 | (esami) | img/caso-4-ecg.png, img/caso-4-rx.jpg | ECG e radiografia del torace | ECG ritagliato come nella diapositiva; RX: tolto il bordo e sfumata una scritta dello strumento di cattura, fuori dal torace |
 
-Immagini generate con Figma AI e Figma Weave, Nano Banana 2.1 (persone inventate): `img/paziente-donna-87.jpg`, `img/caso-4-ingresso.jpg`.
+Immagini generate con Figma AI e Figma Weave, Nano Banana 2.1 (persone inventate): `img/paziente-donna-87.jpg`, `img/caso-4-ingresso.jpg`, `img/paziente-donna-35.jpg`, `img/caso-5-ingresso.jpg`.
+
+Caso 5 (`caso-5`), dalla presentazione del cardiologo «Tamponamento_cardiaco_PS» (cartella locale non pubblicata). Pubblicato il 22/12/2026 su indicazione del responsabile del progetto. Data e ora dell'esame, impresse su filmati e immagini, sono state coperte; metadati rimossi.
+
+| ID | File | Contenuto | Autore, licenza, modifiche |
+|---|---|---|---|
+| cardio2-plax, -psax, -a4c, -sottocostale, -diaframma, -vci | cardio2_*.mp4 | Filmati del caso | Docenti del corso (cardiologia); H.264 crf 25, data coperta |
+| cardio2-doppler, -misure | cardio2_doppler-mitrale.jpg, cardio2_misure.jpg | Doppler mitralico, misura della falda | Docenti del corso (cardiologia); data coperta |
+| (esami) | img/caso-5-ecg.jpg | ECG: alternanza elettrica, tachicardia, bassi voltaggi | James Heilman, MD, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Electrical_Alternans.JPG (ridimensionata). Sostituisce quello della diapositiva (NZ Med J 2020), senza licenza libera trovata |
+| (esami) | img/caso-5-rx.jpg | RX torace, versamento pleurico | Doppalapudi S et al., Cureus 2024;16(1):e53344, fig. 1, CC BY 4.0, https://doi.org/10.7759/cureus.53344 (ridimensionata) |
+| (approfondimento) | cardio2_pericardico-pleurico.jpg | Versamento pericardico e pleurico in PLAX | Goodman A et al., J Emerg Trauma Shock 2012;5:72-75, fig. 6, CC BY-NC-SA, https://doi.org/10.4103/0974-2700.93118 |
+| (approfondimento) | cardio2_segno-atrio.jpg, -ventricolo, -setto, cardio2_flusso-mitrale.jpg, -tricuspide, cardio2_sovraepatiche.jpg | Segni di tamponamento, Doppler | Pérez-Casares A et al., Front Pediatr 2017;5:79, CC BY 4.0, https://doi.org/10.3389/fped.2017.00079 (ritagliate; per le sovraepatiche provenienza dedotta dalla bibliografia della diapositiva) |
 
 ## Candidati già verificati in ALS_IRC, non ancora copiati qui (utili per i casi)
 - FAST positiva Morison **in movimento** (oggi abbiamo solo un'immagine fissa): Gillman et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S1.ogv

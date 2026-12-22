@@ -317,7 +317,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .prj button{min-height:48px;padding:6px 10px;justify-content:flex-start;text-align:left;font-size:15px;line-height:1.2;border:2px solid var(--ln)}
 .prj i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:13px;font-weight:800}
 .prj button.on{border-color:#ff9d2e}.prj button.seen i{background:var(--bad)}.prj button.done i{background:var(--ok);color:#04220f}.prj button.seen:not(.on){border-color:var(--bad)}.prj button.done:not(.on){border-color:var(--ok)}
-.prj.an{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.prj.an .hi b,.prj.an .ok b{color:var(--ok)}.prj.an .mid b{color:var(--warn)}.prj.an .lo b,.prj.an .ko b{color:var(--ac2)}.prj.an .ok i{background:var(--ok);color:#04220f}.prj.an .ko i{background:var(--bad)}.prj.an .rev:not(.on){border-color:#ffe27a}@media(max-width:820px){.prj.an{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.prj.an button{font-size:12px;padding:5px 7px;gap:6px}.prj.an i{width:20px;height:20px}.prj.an b{font-size:13px}}@media(min-width:821px){.prj.an+.manq svg{max-height:calc(100vh - 262px);min-height:300px}}.prj.an span{flex:1}.prj.an b{flex:none;font-size:18px}
+.prj.an{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.prj.an .hi b,.prj.an .ok b{color:var(--ok)}.prj.an .mid b{color:var(--warn)}.prj.an .lo b,.prj.an .ko b{color:var(--ac2)}.prj.an .ok i{background:var(--ok);color:#04220f}.prj.an .ko i{background:var(--bad)}.prj.an .rev:not(.on){border-color:#ffe27a}@media(max-width:820px){.prj.an{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.prj.an button{font-size:12px;padding:5px 7px;gap:6px}.prj.an i{width:20px;height:20px}.prj.an b{font-size:13px}}@media(min-width:821px){.prj.an+.manq svg{max-height:calc(100vh - 300px);min-height:300px}}.prj.an span{flex:1}.prj.an b{flex:none;font-size:18px}
 .manq .pj svg.ex,.exam.pj svg.ex{cursor:default;touch-action:auto}
 #probe.eco{transform-box:view-box;transform-origin:0 0;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
 .eco .pb-pad{fill:#4f7da8;stroke:#33597e;stroke-width:1.2}.eco .pb-grip{stroke:#dbe8f5}.eco .pb-cable{stroke:#d5dbe6;stroke-width:6}
@@ -343,7 +343,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 @media(max-width:820px){.pv-e{grid-template-columns:minmax(0,1fr)}.pv-e .us .scr{aspect-ratio:4/3;flex:none}}
 /* approfondimento */
 .sheet .in.deck{width:min(1240px,100%)}.apr{display:grid;gap:14px 24px}.apr h2{grid-column:1/-1;margin:0}.apr h3{color:var(--ac2);margin:0 0 4px;font-size:clamp(17px,1.5vw,21px)}.aprb{display:grid;gap:14px;align-content:start}.aprb p,.aprq p{margin:0;font-size:clamp(16px,1.35vw,19px)}
-.aprq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.aprq .us{margin-bottom:8px}.aprf{margin:14px 0 0}.aprn{position:sticky;bottom:-20px;display:flex;justify-content:space-between;gap:8px;align-items:center;margin:12px -16px -20px;padding:10px 16px 14px;background:var(--pn);border-top:1px solid rgba(255,255,255,.1)}
+.ecr{font-size:11.5px!important;margin:0!important}.aprq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.aprq .us{margin-bottom:8px}.aprf{margin:14px 0 0}.aprn{position:sticky;bottom:-20px;display:flex;justify-content:space-between;gap:8px;align-items:center;margin:12px -16px -20px;padding:10px 16px 14px;background:var(--pn);border-top:1px solid rgba(255,255,255,.1)}
 @media(min-width:900px){.apr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.apr.q{grid-template-columns:minmax(0,1fr)}.apr.q .aprb{grid-template-columns:1fr 1fr}.deck .apr .us:not(.r):not(.big) .scr{aspect-ratio:4/3;max-height:42vh}}
 @media(max-width:820px){.aprn button{padding:8px 12px}.aprn .row button{display:none}}
 /* ---------- casi segnalati dai docenti ---------- */
@@ -402,7 +402,11 @@ const WIN={
  psax:{n:'Parasternale asse corto',t:'PSAX',k:'eco',x:452,y:396,s:{x:458,y:392,r:217,a:[570,292]}},
  a4c:{n:'Apicale 4 camere',t:'A4C',k:'eco',x:540,y:448,s:{x:540,y:486,r:140,a:[640,486]}},
  a4cd:{n:'Apicale 4 camere, color e CW',t:'COLOR',k:'eco',x:540,y:518,s:{x:540,y:486,r:140,a:[640,486]}},
- subc:{n:'Sottocostale',t:'SOTTOC',k:'eco',x:436,y:500,s:{x:438,y:500,r:238,a:[552,500]}}
+ subc:{n:'Sottocostale',t:'SOTTOC',k:'eco',x:436,y:500,s:{x:438,y:500,r:238,a:[552,500]}},
+ pslc:{n:'Parasternale asse lungo e corto',t:'PLAX-PSAX',k:'eco',x:452,y:326,s:{x:458,y:392,r:143,a:[312,288]}},
+ a4pw:{n:'Apicale 4 camere, Doppler mitralico',t:'PW',k:'eco',x:540,y:518,s:{x:540,y:486,r:140,a:[640,486]}},
+ subd:{n:'Sottocostale verso il diaframma',t:'DIAFR',k:'eco',x:436,y:500,s:{x:438,y:500,r:238,a:[552,500]}},
+ vcil:{n:'Vena cava inferiore asse lungo',t:'VCI',k:'eco',x:436,y:500,s:{x:438,y:500,r:180,a:[438,392]}}
 };
 /* punti da cercare con la sonda e proposti nel modulo dei casi segnalati (le proiezioni cardiache no) */
 const WIN_KEYS=Object.keys(WIN).filter(k=>!WIN[k].s);
@@ -422,6 +426,7 @@ const PAZ={
  uomo:{img:'img/paziente.jpg',nome:'uomo',lid:['#b08672','#b48b78'],cr:'#4a3228',ex:[408,458],ey:131.5,rx:13,ry:7.5},
  donna:{img:'img/paziente-donna.jpg',nome:'donna anziana',lid:['#cdaa97','#d0ad9a'],cr:'#6b4a3e',ex:[407,459.5],ey:132,rx:13.5,ry:7.5},
  uomo2:{img:'img/paziente-uomo2.jpg',nome:'uomo',lid:['#8a5e44','#8f6248'],cr:'#2a170e',ex:[409,460],ey:131.5,rx:15,ry:8.5},
+ donna35:{img:'img/paziente-donna-35.jpg',nome:'donna, 35 anni',lid:['#b58776','#b58776'],cr:'#5b3f36',ex:[409.5,457],ey:131.5,rx:12,ry:6.5},
  donna87:{img:'img/paziente-donna-87.jpg',nome:'donna anziana',lid:['#d3a793','#d3a793'],cr:'#6b4a3e',ex:[409,458],ey:131,rx:12,ry:6.5}
 };
 
@@ -462,7 +467,15 @@ const LIB={
  'cardio1-a4c':{f:'cardio1_a4c.mp4',d:'Cardiologia, caso 4: apicale 4 camere',...DOC},
  'cardio1-color':{f:'cardio1_a4c-color.mp4',d:'Cardiologia, caso 4: apicale 4 camere, color Doppler',tt:'Color Doppler',...DOC},
  'cardio1-cw':{f:'cardio1_a4c-cw.jpg',d:'Cardiologia, caso 4: Doppler continuo sulla tricuspide (immagine fissa)',tt:'Doppler continuo (CW)',area:[.883,.7665,.112,.124],...DOC},
- 'cardio1-sottocostale':{f:'cardio1_sottocostale.mp4',d:'Cardiologia, caso 4: sottocostale',...DOC}
+ 'cardio1-sottocostale':{f:'cardio1_sottocostale.mp4',d:'Cardiologia, caso 4: sottocostale',...DOC},
+ 'cardio2-plax':{f:'cardio2_plax.mp4',d:'Cardiologia, caso 5: parasternale asse lungo',tt:'Asse lungo (PLAX)',...DOC,r:[1016,708]},
+ 'cardio2-psax':{f:'cardio2_psax.mp4',d:'Cardiologia, caso 5: parasternale asse corto',tt:'Asse corto (PSAX)',...DOC,r:[1016,708]},
+ 'cardio2-a4c':{f:'cardio2_a4c.mp4',d:'Cardiologia, caso 5: apicale 4 camere',...DOC,r:[1016,708]},
+ 'cardio2-doppler':{f:'cardio2_doppler-mitrale.jpg',d:'Cardiologia, caso 5: Doppler pulsato mitralico (immagine fissa)',...DOC,r:[1016,708]},
+ 'cardio2-sottocostale':{f:'cardio2_sottocostale.mp4',d:'Cardiologia, caso 5: sottocostale',...DOC,r:[1016,708]},
+ 'cardio2-misure':{f:'cardio2_misure.jpg',d:'Cardiologia, caso 5: misura della falda in sottocostale (immagine fissa)',tt:'Misure: 9,92 mm e 15,38 mm',area:[.35,.16,.126,.1],...DOC,r:[1016,708]},
+ 'cardio2-diaframma':{f:'cardio2_diaframma.mp4',d:'Cardiologia, caso 5: sottocostale estesa al diaframma',...DOC,r:[1016,708]},
+ 'cardio2-vci':{f:'cardio2_vci.mp4',d:'Cardiologia, caso 5: vena cava inferiore in asse lungo',...DOC,r:[1016,708]}
 };
 const CLIP_DIR='clip/';
 const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
@@ -503,9 +516,9 @@ const DEFAULT_CASES=[
  decisione:{opzioni:['TC total body prima di decidere','Attivazione sala operatoria / controllo emorragico','Osservazione e FAST seriate','Pericardiocentesi'],corretta:1},
  spiegazione:'eFAST positiva per liquido libero (Morison e pelvi) in paziente instabile, basi polmonari libere: indicazione a controllo emorragico immediato.'},
 {id:'caso-3',titolo:'Trauma toracico e ipotensione',protocollo:'eFAST',paziente:'uomo2',
- video:'video/caso-3.mp4?v=3',
- scenario:'Uomo, 45 anni, investito da un\'auto. Dolore toracico sinistro, dispnea crescente, turgore giugulare.',
- parametri:[['FC','135 bpm'],['PA','78/45'],['FR','34/min'],['SpO₂','84%'],['T','36,2 °C'],['GCS','15']],
+ video:'video/caso-3.mp4?v=4',
+ scenario:'Uomo, 45 anni, investito da un\'auto. Dolore toracico sinistro, dispnea crescente.',
+ parametri:[['FC','135 bpm'],['PA','95/60'],['FR','34/min'],['SpO₂','84%'],['T','36,2 °C'],['GCS','15']],
  finestre:[
   {id:'pr',clip:'polmone-sliding',giudizio:'normale'},
   {id:'pl',clip:'polmone-pnx',giudizio:'alterato',alterazione:'Assenza di sliding pleurico'},
@@ -515,9 +528,9 @@ const DEFAULT_CASES=[
   {id:'pel',clip:'pelvi-normale',giudizio:'normale'},
   {id:'bd',clip:'base-dx-normale',giudizio:'normale'},
   {id:'bs',clip:'base-sx-normale',giudizio:'normale'}],
- diagnosi:{opzioni:['Tamponamento cardiaco','Pneumotorace iperteso sinistro','Emoperitoneo','Contusione polmonare'],corretta:1},
+ diagnosi:{opzioni:['Tamponamento cardiaco','Pneumotorace sinistro','Emoperitoneo','Contusione polmonare'],corretta:1},
  decisione:{opzioni:['Decompressione / drenaggio toracico sinistro immediato','TC torace urgente','Pericardiocentesi','Intubazione e attesa'],corretta:0},
- spiegazione:'Assenza di sliding a sinistra con sliding presente a destra, ipotensione e turgore giugulare: pneumotorace iperteso fino a prova contraria.'},
+ spiegazione:'Assenza di sliding a sinistra con sliding presente a destra, in paziente traumatizzato e instabile: pneumotorace sinistro.'},
 /* ---- casi di cardiologia ("modo":"proiezioni"): niente ricerca dei punti, si sceglie la proiezione e la sonda si posiziona ---- */
 {id:'caso-4',titolo:'Ipotensione e polipnea',protocollo:'Ecocardiografia',paziente:'donna87',modo:'proiezioni',
  immagine:'img/caso-4-ingresso.jpg',ritmo:'fa',
@@ -554,7 +567,46 @@ const DEFAULT_CASES=[
    fonte:'Mukherjee et al. Raccomandazioni ASE sul cuore destro, JASE 2025. Konstantinides et al. Linee guida ESC 2019 sull\'embolia polmonare, § 5.2.1.',doi:['10.1016/j.echo.2025.01.006','10.1093/eurheartj/ehz405']},
   {titolo:'Rigurgito tricuspidalico e congestione',img:'clip/cardio1_a4c-cw.jpg',dida:'Perché una velocità bassa può ingannare? Nell\'insufficienza tricuspidalica massiva le pressioni di VD e atrio destro si avvicinano rapidamente. Il gradiente si riduce e la PAPs può risultare sottostimata.',
    blocchi:[['Doppler continuo sul rigurgito','Allinea il fascio al jet guidandoti con il colore. Usa il profilo completo con la velocità più alta. Una Vmax ≤ 2,8 m/s non esclude ipertensione polmonare.'],['Vena cava inferiore in sottocostale','In respiro spontaneo, un diametro > 21 mm a fine espirazione e un collasso < 50% con inspirazione rapida suggeriscono pressione atriale destra elevata.'],['Vene sovraepatiche','Cerca l\'inversione sistolica del flusso. Anche il rigurgito tricuspidalico severo può causarla.']],
-   fonte:'Humbert et al. Linee guida ESC/ERS 2022 sull\'ipertensione polmonare, § 5.1.5. Mukherjee et al. Raccomandazioni ASE sul cuore destro, JASE 2025.',doi:['10.1093/eurheartj/ehac237','10.1016/j.echo.2025.01.006']}]}
+   fonte:'Humbert et al. Linee guida ESC/ERS 2022 sull\'ipertensione polmonare, § 5.1.5. Mukherjee et al. Raccomandazioni ASE sul cuore destro, JASE 2025.',doi:['10.1093/eurheartj/ehac237','10.1016/j.echo.2025.01.006']}]},
+{id:'caso-5',titolo:'Febbre e ipotensione',protocollo:'Ecocardiografia',paziente:'donna35',modo:'proiezioni',
+ immagine:'img/caso-5-ingresso.jpg',
+ scenario:'Donna, 35 anni, dipendenza da cocaina. Tre giorni fa, dopo un\'iniezione endovenosa nell\'avambraccio destro, è comparsa una ferita purulenta. Nei giorni successivi febbre, tosse, dispnea ingravescente e dolore toracico che aumenta con l\'inspirazione. Non riferisce altre patologie note.',
+ parametri:[['FC','115 bpm'],['PA','86/58'],['FR','26/min'],['SpO₂','93% aa'],['T','38 °C']],
+ esami:[
+  {titolo:'Elettrocardiogramma',img:'img/caso-5-ecg.jpg',referto:'Tachicardia sinusale a 115 bpm, bassi voltaggi e lieve alternanza dell\'ampiezza dei QRS.',crediti:'Immagine: James Heilman, MD, Wikimedia Commons, CC BY-SA 3.0 (ridimensionata)'},
+  {titolo:'Radiografia del torace',img:'img/caso-5-rx.jpg',referto:'Modesto versamento pleurico bilaterale.',crediti:'Immagine: Doppalapudi S et al., Cureus 2024;16(1):e53344, CC BY 4.0 (ridimensionata)'}],
+ finestre:[
+  {id:'pslc',clip:'cardio2-plax',altre:['cardio2-psax'],giudizio:'alterato',alterazione:'Falda di versamento pericardico, movimento paradosso del setto con l\'inspirio',
+   opzioni:['Falda di versamento pleurico sinistro','Falda di versamento pericardico, movimento paradosso del setto con l\'inspirio','Falda di versamento pleurico sinistro (dietro la parete posteriore) e lieve versamento pericardico','Lieve versamento pericardico, importante versamento pleurico causante movimento paradosso del setto']},
+  {id:'a4c',clip:'cardio2-a4c',giudizio:'alterato',alterazione:'Versamento pericardico emodinamicamente rilevante, con deviazione del setto a sinistra verosimilmente inspiratoria',
+   opzioni:['Setto discinetico come da IMA in evoluzione e versamento pericardico da possibile rottura di cuore','Versamento pericardico emodinamicamente rilevante, con deviazione del setto a sinistra verosimilmente inspiratoria','Versamento pericardico moderato, segni di costrizione pleuro-pericardica','Versamento pericardico lieve-moderato e segni di embolia polmonare']},
+  {id:'a4pw',clip:'cardio2-doppler',giudizio:'alterato',alterazione:'La variazione è marcata, va verificata la sua relazione con il respiro',
+   opzioni:['Variazione del riempimento ventricolare sinistro minima, improbabile il tamponamento','I picchi più alti corrispondono con certezza all\'inspirazione','La variazione è marcata, va verificata la sua relazione con il respiro','L\'ampiezza delle onde E permette di misurare la pressione pericardica: 4 × (0,7 m/s)² ≈ 2 mmHg']},
+  {id:'subc',clip:'cardio2-sottocostale',altre:['cardio2-misure'],giudizio:'alterato',alterazione:'Falda di versamento: se è il massimo in telediastole, la falda è moderata e può causare tamponamento',
+   opzioni:['Falda di versamento: se è il massimo in telediastole, la falda è moderata e può causare tamponamento','Versamento pericardico lieve, perché una delle due misure è inferiore a 10 mm','Versamento pericardico severo, perché le due misure sommate superano 20 mm','Con uno spessore inferiore a 20 mm si può escludere il tamponamento']},
+  {id:'subd',clip:'cardio2-diaframma',giudizio:'alterato',alterazione:'Due falde di versamento: una pericardica, l\'altra in pleura sopra il diaframma, a destra',
+   opzioni:['Due raccolte liquide, comprese nel pericardio','Due versamenti liquidi tra il fegato e il diaframma','Due raccolte liquide nel cavo pleurico destro','Due falde di versamento: una pericardica, l\'altra in pleura sopra il diaframma, a destra']},
+  {id:'vcil',clip:'cardio2-vci',giudizio:'alterato',alterazione:'Vena cava inferiore congesta: pressione atriale destra elevata, da integrare con gli altri reperti',
+   opzioni:['Vena cava inferiore congesta: pressione atriale destra ridotta','Vena cava inferiore congesta: pressione atriale destra elevata, da integrare con gli altri reperti','Vena cava inferiore con ecocontrasto spontaneo: tromboembolismo venoso','Dilatazione della cava: conferma del tamponamento, anche senza altri segni']}],
+ rivalutazione:'Alla rivalutazione la PA è 80/54 mmHg. Le giugulari sono turgide.',
+ diagnosi:{opzioni:['Shock settico isolato da infezione dell\'avambraccio','Shock ipovolemico da ridotta assunzione di liquidi','Tamponamento cardiaco, con possibile sepsi concomitante','Embolia polmonare con sovraccarico acuto del cuore destro'],corretta:2},
+ decisione:{opzioni:['Attivare l\'emodinamica per il drenaggio urgente, fare emocolture e avviare antibiotici ev','Iniziare FANS e antibiotici ev e decidere se drenare dopo la risposta alla terapia','Eseguire una TC del torace prima di richiedere il drenaggio pericardico','Somministrare un diuretico ev per ridurre la congestione e rivalutare la vena cava'],corretta:0},
+ spiegazione:'Falda pericardica, marcata variabilità del flusso mitralico, vena cava inferiore ampia e poco collassabile, ipotensione e giugulari turgide: tamponamento cardiaco, causa ostruttiva da trattare subito. Febbre e ferita purulenta fanno sospettare anche una pericardite batterica: la sepsi può coesistere.',
+ approfondimento:[
+  {titolo:'Versamento pericardico o pleurico?',img:'clip/cardio2_pericardico-pleurico.jpg',et:'Esempio pubblicato',r:[529,400],dida:'Cercate l\'aorta discendente dietro l\'atrio sinistro. Nell\'immagine sono presenti entrambe le falde.',
+   blocchi:[['Parasternale in asse lungo (PLAX)','Il liquido pericardico passa davanti all\'aorta discendente. Quello pleurico passa dietro.'],['Asse corto (PSAX) e apicale 4 camere','Seguite la falda in più piani. Osservate il setto e la parete libera delle cavità destre durante il respiro.'],['Sottocostale e vena cava inferiore','Usate il fegato come finestra per vedere il cuore. Ruotate la sonda per seguire la cava in asse lungo fino all\'atrio destro.']],
+   fonte:'Immagine: Goodman A et al., J Emerg Trauma Shock 2012;5:72-75, fig. 6 (CC BY-NC-SA). EACVI, Eur Heart J Cardiovasc Imaging 2025. ESC 2025, sez. 11.7-11.8.',doi:['10.4103/0974-2700.93118','10.1093/ehjci/jeaf246','10.1093/eurheartj/ehaf192']},
+  {titolo:'Segni di tamponamento in 2D e M-mode',
+   blocchi:[['Vena cava inferiore','Una cava > 20 mm con collasso inspiratorio < 50% è un segno sensibile ma poco specifico.']],
+   quadri:[['clip/cardio2_segno-atrio.jpg','Atrio destro','La parete rientra tra fine diastole e inizio sistole. Il segno è più specifico se dura oltre ⅓ del ciclo.'],['clip/cardio2_segno-ventricolo.jpg','Ventricolo destro','La parete libera collassa a inizio diastole. Per riconoscere la fase, guardate quando si apre la mitrale.'],['clip/cardio2_segno-setto.jpg','Moto paradosso del setto','In inspirazione il ventricolo destro si espande e il setto si sposta verso sinistra: il ventricolo sinistro si restringe. In espirazione accade l\'opposto.']],
+   fonte:'ESC 2025, tab. 17. EACVI 2025. Immagini: Pérez-Casares et al., Front Pediatr 2017;5:79, figg. 7, 8 e 10 (CC BY 4.0, ritagliate).',doi:['10.3389/fped.2017.00079','10.1093/eurheartj/ehaf192','10.1093/ehjci/jeaf246']},
+  {titolo:'Doppler in respiro spontaneo',
+   blocchi:[['Come registrare','In apicale 4 camere posizionate il campione del Doppler pulsato alle punte dei lembi. Registrate più battiti con la traccia del respiro.'],['Nel tamponamento con shock','Attivate subito l\'emodinamica. TC del torace: utile se si sospetta dissezione aortica o rottura di cuore, può evidenziare uno spandimento attivo.']],
+   quadri:[['clip/cardio2_flusso-mitrale.jpg','Flusso mitralico','In inspirazione il picco E si riduce di oltre il 25%.'],['clip/cardio2_flusso-tricuspide.jpg','Flusso tricuspidale','In inspirazione il picco E aumenta di oltre il 40%.'],['clip/cardio2_sovraepatiche.jpg','Vene sovraepatiche','All\'inizio dell\'espirazione il flusso diastolico si riduce o si inverte.']],
+   fonte:'EACVI 2025. Klein et al., J Am Soc Echocardiogr 2013. Tracciati: Pérez-Casares et al., Front Pediatr 2017;5:79 (CC BY 4.0, ritagliati).',doi:['10.3389/fped.2017.00079','10.1093/ehjci/jeaf246','10.1016/j.echo.2013.06.023']},
+  {titolo:'Tre domande al letto della paziente',
+   blocchi:[['Dove si trova il liquido?','Confermate la falda in più proiezioni. In parasternale asse lungo il liquido pericardico si trova davanti all\'aorta discendente, quello pleurico dietro.'],['Il versamento ostacola il riempimento?','Cercate il collasso del ventricolo destro a inizio diastole, una cava poco collassabile e un calo inspiratorio della velocità dell\'onda E mitralica oltre il 25-30% in respiro spontaneo.'],['La paziente è instabile?','Anche una falda di 15 mm può causare tamponamento. Se il quadro clinico ed ecografico è concordante, attivate subito il drenaggio.']],
+   fonte:'Schulz-Menger et al., Eur Heart J 2025, tab. 17. EACVI, Eur Heart J Cardiovasc Imaging 2025. Klein et al., J Am Soc Echocardiogr 2013.',doi:['10.1093/eurheartj/ehaf192','10.1093/ehjci/jeaf246','10.1016/j.echo.2013.06.023']}]}
 ];
 const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3};
 /* tempo del game al proiettore: conto alla rovescia (un caso può avere un proprio "minuti"). A zero il game NON si chiude da solo: lo chiude il docente */
@@ -1069,7 +1121,7 @@ function renderStudent(id){
  renderExam(c,g);
 }
 /* dati del caso sul telefono: anamnesi, parametri, ECG e radiografia */
-const openDati=c=>openSheet(`${shHead('Dati del caso')}<p style="margin:0 0 10px">${esc(c.scenario)}</p>${vitChips(c,true)}${(c.esami||[]).map(e=>`<div class="esm">${imgScreen(e.titolo,e.img)}<p>${esc(e.referto)}</p></div>`).join('')}`);
+const openDati=c=>openSheet(`${shHead('Dati del caso')}<p style="margin:0 0 10px">${esc(c.scenario)}</p>${vitChips(c,true)}${(c.esami||[]).map(e=>`<div class="esm">${imgScreen(e.titolo,e.img)}<p>${esc(e.referto)}</p>${e.crediti?`<p class="mu ecr">${esc(e.crediti)}</p>`:''}</div>`).join('')}`);
 /* sonda phased array con freccia del marker: usata nell'esame, nei risultati e nell'analisi di gruppo dei casi per proiezioni */
 const ecoProbe=hid=>`<g id="pfr" class="pfr" style="opacity:0"><path id="pfrL"/><path id="pfrP" d="M0 0 L-17 -8 L-17 8 Z"/></g>
   <g id="probe" class="eco" style="${hid?'opacity:0;':''}transform:translate(610px,560px) rotate(140deg)"><path class="pb-cable" d="M0 -98 C0 -130 -14 -150 -10 -200"/>
@@ -1087,7 +1139,7 @@ let prT=0;
 const prBtns=(fin,cell)=>`<div class="prj an" role="group" aria-label="Proiezioni">${fin.map((f,i)=>{const x=cell(f);return `<button class="${x.c||''}" data-w="${f.id}" aria-label="${esc(WIN[f.id].n)}: ${esc(x.a)}"><i>${x.i||i+1}</i><span>${esc(WIN[f.id].n)}</span><b>${x.t}</b></button>`}).join('')}</div>`;
 const bindPr=fn=>app.querySelectorAll('.prj.an button').forEach(b=>b.onclick=()=>{clearTimeout(prT);app.querySelectorAll('.prj.an button').forEach(x=>x.classList.toggle('on',x===b));placeProbe(b.dataset.w);prT=setTimeout(()=>{if(b.isConnected&&sheet.hidden)fn(b.dataset.w)},1000)});
 /* ---- esame per proiezioni (cardiologia): un tocco sul pulsante posiziona la sonda phased array con la direzione del marker;
-   dopo un secondo si apre l'immagine. Verde = conclusa, rosso = aperta e non conclusa. ---- */
+   dopo un secondo si apre l'immagine. Verde = confermata, rosso = aperta e non conclusa. ---- */
 function renderProj(c,g){
  const fin=c.finestre.filter(f=>WIN[f.id]&&WIN[f.id].s);let tmr=0,cur=null;
  app.innerHTML=`${sHead(c)}<h2 class="ptit">${esc(c.titolo)}</h2>
@@ -1098,10 +1150,10 @@ function renderProj(c,g){
   <div class="exb"><button class="ghost" id="dati">Dati del caso</button><button class="pri" id="next">Diagnosi</button></div></div></div></div>`;
  const $=id=>document.getElementById(id),svg=$('exSvg');
  const mark=()=>{const nd=fin.filter(f=>S.w[f.id]&&S.w[f.id].done).length;
-  $('cnt').innerHTML=`<span>Proiezioni <b>${fin.length}</b></span><span class="g">concluse <b>${nd}</b></span><span class="r">da concludere <b>${fin.length-nd}</b></span>`;
-  app.querySelectorAll('.prj button').forEach(b=>{const k=b.dataset.p,d=!!(S.w[k]&&S.w[k].done);b.classList.toggle('done',d);b.classList.toggle('seen',!d&&!!S.seen[k]);b.classList.toggle('on',k===cur);b.setAttribute('aria-label',WIN[k].n+(d?', conclusa':S.seen[k]?', da concludere':''))})};
+  $('cnt').innerHTML=`<span>Proiezioni <b>${fin.length}</b></span><span class="g">confermate <b>${nd}</b></span><span class="r">da confermare <b>${fin.length-nd}</b></span>`;
+  app.querySelectorAll('.prj button').forEach(b=>{const k=b.dataset.p,d=!!(S.w[k]&&S.w[k].done);b.classList.toggle('done',d);b.classList.toggle('seen',!d&&!!S.seen[k]);b.classList.toggle('on',k===cur);b.setAttribute('aria-label',WIN[k].n+(d?', confermata':S.seen[k]?', da confermare':''))})};
  app.querySelectorAll('.prj button').forEach(b=>b.onclick=()=>{const k=b.dataset.p,done=S.w[k]&&S.w[k].done;clearTimeout(tmr);cur=k;mark();placeProbe(k);
-  $('pjh').innerHTML=done?`<b>${esc(WIN[k].n)}</b>: già conclusa, la risposta non si può più cambiare.`:`<b>${esc(WIN[k].n)}</b>: la freccia indica la direzione del marker della sonda.`;
+  $('pjh').innerHTML=done?`<b>${esc(WIN[k].n)}</b>: già confermata, la risposta non si può più cambiare.`:`<b>${esc(WIN[k].n)}</b>: la freccia indica la direzione del marker della sonda.`;
   if(done)return;
   tmr=setTimeout(()=>{if(!svg.isConnected||!sheet.hidden||cur!==k)return;S.seen[k]=true;saveDraft();mark();openPoint(c,k,()=>{if(svg.isConnected)mark()})},1000)});
  $('dati').onclick=()=>{clearTimeout(tmr);openDati(c)};
@@ -1109,8 +1161,8 @@ function renderProj(c,g){
  mark();
 }
 /* ---- esame: si trascina la sonda; i punti di repere sono invisibili finché non vengono trovati ----
-   Sonda ferma su un punto (o dito sollevato lì sopra): si apre l'immagine. «Concludi» = cerchio verde, non più modificabile.
-   Chiuso senza concludere = cerchio rosso: tornandoci sopra con la sonda si riapre. */
+   Sonda ferma su un punto (o dito sollevato lì sopra): si apre l'immagine. «Conferma» = cerchio verde, non più modificabile.
+   Chiuso senza confermare = cerchio rosso: tornandoci sopra con la sonda si riapre. */
 function renderExam(c,g){
  const fin=c.finestre.filter(f=>WIN[f.id]),R=34;
  if(PP.gid!==g.id){PP.gid=g.id;PP.x=640;PP.y=676}
@@ -1130,14 +1182,14 @@ function renderExam(c,g){
  const svg=document.getElementById('exSvg'),pr=document.getElementById('probe');
  const mark=()=>{
   const nd=fin.filter(f=>S.w[f.id]&&S.w[f.id].done).length;
-  document.getElementById('cnt').innerHTML=`<span>Punti di repere <b>${fin.length}</b></span><span class="g">conclusi <b>${nd}</b></span><span class="r">da concludere <b>${fin.length-nd}</b></span>`;
+  document.getElementById('cnt').innerHTML=`<span>Punti di repere <b>${fin.length}</b></span><span class="g">confermati <b>${nd}</b></span><span class="r">da confermare <b>${fin.length-nd}</b></span>`;
   svg.querySelectorAll('.pt').forEach(e=>{const st=S.w[e.dataset.z];e.classList.toggle('done',!!(st&&st.done));e.classList.toggle('seen',!!S.seen[e.dataset.z])});
  };
  let drag=false,blocked=null,pid=null,lit=null,d0=null,far=false;
  const near=(x,y)=>{let best=null,bd=R;for(const f of fin){const st=S.w[f.id];if(st&&st.done)continue;const w=wp(f),d=Math.hypot(w.x-x,w.y-y);if(d<bd){bd=d;best=f.id}}return best};
  const open=id=>{drag=false;svg.classList.remove('drag');try{if(pid!=null)svg.releasePointerCapture(pid)}catch(_){}pid=null;blocked=id;S.seen[id]=true;saveDraft();mark();openPoint(c,id,()=>{mark();pr.classList.toggle('hit',!!near(PP.x,PP.y))})};
  /* appena la sonda entra nell'area di un punto, anche solo di passaggio, l'immagine si apre subito.
-    "blocked" = punto appena chiuso senza concludere: non si riapre finché la sonda non ne esce (oppure con un tocco sul posto). */
+    "blocked" = punto appena chiuso senza confermare: non si riapre finché la sonda non ne esce (oppure con un tocco sul posto). */
  const move=e=>{
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
   const x=clamp(p.x,186,682),y=clamp(p.y-(e.pointerType==='touch'?42:0),86,712);
@@ -1167,8 +1219,8 @@ function openPoint(c,wid,after){
   <p style="margin:8px 0 0"><b>Il reperto è:</b></p>
   <div class="seg"><button data-g="normale" class="${cur.g==='normale'?'sel':''}">Normale</button><button data-g="alterato" class="${cur.g==='alterato'?'sel':''}">Alterato</button></div>
   ${cur.g==='alterato'?`<p style="margin:6px 0 0"><b>Quale alterazione?</b></p><div class="opts" id="altOpts">${(f.opzioni||ALT[w.k]||[]).map(a=>`<label><input type="radio" name="alt" value="${esc(a)}" ${cur.a===a?'checked':''}>${esc(a)}</label>`).join('')}</div>`:''}
-  <p class="mu sm" style="margin:10px 0 0">${isPr(c)?'Dopo «Concludi» la proiezione diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rossa: per riaprirla tocca di nuovo il suo pulsante.':'Dopo «Concludi» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza concludere resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.'}</p>
-  <div class="shf"><button class="ghost" id="x2">Chiudi senza concludere</button><button class="pri" id="ok" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Concludi</button></div>`;
+  <p class="mu sm" style="margin:10px 0 0">${isPr(c)?'Dopo «Conferma» la proiezione diventa verde e la risposta non si può più cambiare. Se chiudi senza confermare resta rossa: per riaprirla tocca di nuovo il suo pulsante.':'Dopo «Conferma» il punto diventa verde e la risposta non si può più cambiare. Se chiudi senza confermare resta rosso: per riaprirlo toccalo o ripassaci sopra con la sonda.'}</p>
+  <div class="shf"><button class="ghost" id="x2">Chiudi senza confermare</button><button class="pri" id="ok" ${cur.g&&(cur.g==='normale'||cur.a)?'':'disabled'}>Conferma</button></div>`;
   /* scelto «Alterato», l'elenco delle alterazioni scorre in vista (sui telefoni sta sotto l'immagine) */
   fm.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const was=cur.g;cur.g=b.dataset.g;if(cur.g==='normale')cur.a=null;keep();draw();const o=fm.querySelector('#altOpts');if(o&&was!=='alterato')o.scrollIntoView({block:'nearest',behavior:'smooth'})});
   fm.querySelectorAll('input[name=alt]').forEach(i=>i.onchange=()=>{cur.a=i.value;keep();fm.querySelector('#ok').disabled=false});
@@ -1181,7 +1233,8 @@ function renderDiag(c,g){
  const nv=c.finestre.filter(f=>!(S.w[f.id]&&S.w[f.id].done)).length;
  const opt=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
  app.innerHTML=`<div class="dxp">${sHead(c)}<h2>Diagnosi e decisione</h2>
- ${nv?`<p class="demo">${isPr(c)?'Proiezioni non concluse':'Punti di repere non conclusi'}: ${nv} su ${c.finestre.length} (contano come non valutati). Puoi tornare all'esame.</p>`:''}
+ ${nv?`<p class="demo">${isPr(c)?'Proiezioni non confermate':'Punti di repere non confermati'}: ${nv} su ${c.finestre.length} (contano come non valutati). Puoi tornare all'esame.</p>`:''}
+ ${c.rivalutazione?`<p class="demo" id="riv" style="margin-top:12px">${esc(c.rivalutazione)}</p>`:''}
  <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${opt('d',c.diagnosi.opzioni,S.d)}
  <h3>Qual è la decisione clinica successiva?</h3>${opt('c',c.decisione.opzioni,S.c)}
  <div class="dxbar"><div id="conf"></div><div class="exb"><button class="ghost" id="back">Torna all'esame</button><button class="pri" id="send">Invia le risposte</button></div></div></div>`;
@@ -1329,7 +1382,7 @@ async function presenta(id){
   shown=key();const st=g.status,src=VID[id]||c.video||'',extra=vitChips(c,false);
   app.innerHTML=`<div class="pv">
   <div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso ${num} · ${esc(c.protocollo)}</div><h1>${esc(c.titolo)}</h1></div></div>${c.esami?`<div class="row pgs" role="group" aria-label="Pagine del caso"><button data-pg="1" class="${pag===1?'pri':'ghost'}">1 · Paziente</button><button data-pg="2" class="${pag===2?'pri':'ghost'}">2 · ECG e RX</button>${pag===2?'<button class="ghost" id="qrb">QR code</button>':''}</div>`:'<span class="pill">Game simulator ecografico</span>'}</div>
-  ${pag===2?`<div class="pv-g pv-e">${c.esami.map(e=>`<div class="card">${imgScreen(e.titolo,e.img)}<p>${esc(e.referto)}</p></div>`).join('')}</div>`:`<div class="pv-g"><div class="pv-l">
+  ${pag===2?`<div class="pv-g pv-e">${c.esami.map(e=>`<div class="card">${imgScreen(e.titolo,e.img)}<p>${esc(e.referto)}</p>${e.crediti?`<p class="mu ecr">${esc(e.crediti)}</p>`:''}</div>`).join('')}</div>`:`<div class="pv-g"><div class="pv-l">
    <div class="vid" id="vid">${src?vidHTML(src):c.immagine?`<img src="${esc(c.immagine)}" alt="La paziente all'arrivo in pronto soccorso">`:`<div class="ph"><b>Video introduttivo del caso</b><p class="sm" style="margin:6px 0 12px">Carica il filmato (.mp4) per proiettarlo da qui</p><label class="btn ghost">Carica video<input type="file" id="vf" accept="video/*" hidden></label></div>`}</div>
    <div class="card pv-an"><div class="kick">Anamnesi, segni e sintomi</div><p>${esc(c.scenario)}</p>${extra}</div></div>
    <div class="pv-r">${monitorHTML(c)}
@@ -1411,7 +1464,7 @@ function openAppr(c,i){
  const A=c.approfondimento,a=A[i];
  const go=k=>{if(k>=0&&k<A.length)openAppr(c,k)};
  openSheet(`${shHead('Approfondimento · '+(i+1)+' di '+A.length)}<div class="apr${a.img?'':' q'}"><h2>${esc(a.titolo)}</h2>
- ${a.img?`<div>${imgScreen('Immagine del caso',a.img,a.dida)}<p class="mu" style="margin:10px 0 0">${esc(a.dida)}</p></div>`:''}
+ ${a.img?`<div>${imgScreen(a.et||'Immagine del caso',a.img,a.dida,a.r)}<p class="mu" style="margin:10px 0 0">${esc(a.dida)}</p></div>`:''}
  <div class="aprb">${a.blocchi.map(([t,x])=>`<div><h3>${esc(t)}</h3><p>${esc(x)}</p></div>`).join('')}</div>
  ${a.quadri?`<div class="aprq">${a.quadri.map(([im,t,x])=>`<div>${imgScreen(t,im,t,[900,466])}<p>${esc(x)}</p></div>`).join('')}</div>`:''}</div>
  <p class="sm mu aprf">${esc(a.fonte)}<br>${a.doi.map(d=>`<a href="https://doi.org/${esc(d)}" target="_blank" rel="noopener">doi.org/${esc(d)}</a>`).join(' · ')}</p>
@@ -1448,7 +1501,7 @@ function anteprima(id){
  <div class="ant"><div><div class="tabs">${cs.map((x,i)=>`<a class="btn${x.id===c.id?' pri':''}" href="#anteprima-${esc(x.id)}">Caso ${String(i+1).padStart(2,'0')}</a>`).join('')}</div>
   <div class="card rings" style="margin-top:14px"><h3>${esc(c.titolo)}</h3>
   <p class="mu">Qui a fianco c'è la pagina che i partecipanti vedono sul telefono inquadrando il QR di questo caso. È una <b>prova</b>: non apre nessun game vero, non scrive nulla nel database e i partecipanti non vedono niente.</p>
-  <ol class="mu" style="padding-left:20px;margin:0 0 12px"><li>Premi «Avvia il game» (pulsante «solo in prova» in fondo alla pagina del telefono).</li><li>Spunta il consenso ed entra: ricevi un ID di prova.</li><li>Trascina la sonda sul paziente, apri i punti di repere, concludi, poi «Diagnosi» e invia.</li><li>Premi «Concludi il game» per vedere la schermata dei risultati e della classifica.</li></ol>
+  <ol class="mu" style="padding-left:20px;margin:0 0 12px"><li>Premi «Avvia il game» (pulsante «solo in prova» in fondo alla pagina del telefono).</li><li>Spunta il consenso ed entra: ricevi un ID di prova.</li><li>Trascina la sonda sul paziente, apri i punti di repere, conferma, poi «Diagnosi» e invia.</li><li>Premi «Concludi il game» per vedere la schermata dei risultati e della classifica.</li></ol>
   <div class="row"><a class="btn pri ant-m" href="${esc(full)}">Apri la prova su questo dispositivo</a><button class="pri ant-d" id="antR">Ricomincia da capo</button><a class="btn ghost ant-d" href="${esc(full)}" target="_blank" rel="noopener">Apri in una scheda</a></div>
   <p class="sm mu ant-m" style="margin:10px 0 0">Si apre la pagina del partecipante a tutto schermo, come la vede lo studente. In alto resta una barra con «Ricomincia» ed «Esci» per tornare qui.</p>
   <p class="sm mu" style="margin:12px 0 0">${isPr(c)?'Proiezioni di questo caso':'Punti di repere di questo caso (nel game sono nascosti)'}: ${c.finestre.map(f=>esc((WIN[f.id]||{}).t||f.id)).join(' · ')}.</p></div></div>
