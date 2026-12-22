@@ -213,7 +213,10 @@ try {
       await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pausa(250);
       verifica('  allargando con due dita si ingrandisce', await scala() > 2.5, String(await scala()));
       await foto('3-punto-zoom');
-      await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]'); await tocca('#sheet .zm [data-z="-"]');
+      for (let i = 0; i < 5; i++) await tocca('#sheet .zm [data-z="-"]');
+      await tocca('#sheet .pp'); await pausa(250);
+      verifica('  in primo piano: video già a 2,5×, immagine fissa intera', await scala() === (await js('!!document.querySelector(".us.big .scr>video")') ? 2.5 : 1), String(await scala()));
+      await tocca('#sheet .pp');
       await js('document.querySelector("#shIn").scrollTop=99999'); await pausa(200);
       verifica('  «Chiudi» resta visibile in alto anche scorrendo la scheda', await js('(()=>{const r=document.querySelector("#sheet #x").getBoundingClientRect(),c=document.querySelector("#shIn").getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=innerHeight&&r.height>0})()'));
       verifica('  in fondo c\'è «Chiudi senza confermare»', await js('!!document.querySelector("#sheet #x2")'));
@@ -399,6 +402,8 @@ try {
       await tocca('#sheet #x'); verifica('  chiusa senza confermare: pulsante rosso', await js('document.querySelector(\'[data-p="plax"]\').classList.contains("seen")'));
       await tocca('[data-p="plax"]'); await aspetta('!document.querySelector("#sheet").hidden', 2500);
       await tocca('#sheet .pp'); verifica('  «Primo piano» porta l\'immagine a tutto schermo', await js('(()=>{const r=document.querySelector(".us.big").getBoundingClientRect();return r.width>=innerWidth-1&&r.height>=innerHeight-1})()'));
+      verifica('  il video parte già a 2,5×', await js('document.querySelector(".us.big video").style.transform.includes("scale(2.5")&&document.querySelector(".us.big .zm span").textContent==="2,5×"'));
+      verifica('  pulsanti di zoom grandi e spiegazione dei gesti visibili', await js('(()=>{const ok=e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>0};return [...document.querySelectorAll(".us.big .zm button")].every(b=>ok(b)&&b.offsetWidth>=56)&&ok(document.querySelector(".us.big .zh"))&&document.querySelector(".us.big .zh").innerText.trim().length>30})()'));
       await foto('5c-primo-piano'); await tocca('#sheet .pp'); verifica('  e si torna alla scheda', await js('!document.querySelector(".us.big")'));
     }
     if (id === 'a4cd') {
@@ -435,7 +440,8 @@ try {
   await schermo(1366, 768, false); await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await tocca('#end'); await tocca('#end');
   verifica('analisi: percentuali sui pulsanti, nessun cerchio sul paziente', await aspetta('document.querySelectorAll(".prj.an button").length===5&&!!document.querySelector("#appr")&&!document.querySelector(".ap")&&document.querySelector("#probe").style.opacity==="0"')); await foto('5c-analisi');
   verifica('  figura libera, pulsanti e paziente insieme nella schermata', await js('(()=>{scrollTo(0,0);const a=document.querySelector(".prj.an").getBoundingClientRect(),b=document.querySelector("#app .manq svg").getBoundingClientRect();return a.top>=0&&b.bottom<=innerHeight+1})()'));
-  await tocca('.prj.an [data-w="a4cd"]'); await pausa(400); verifica('  clic su una proiezione: prima la sonda, poi la scheda', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"')); await foto('5c-analisi-sonda'); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto('5c-analisi-color'); await tocca('#sheet #x');
+  await tocca('.prj.an [data-w="a4cd"]'); await pausa(400); verifica('  clic su una proiezione: prima la sonda, poi la scheda', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"')); await foto('5c-analisi-sonda'); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto('5c-analisi-color');
+  await js('document.querySelector("#sheet .us:has(video) .pp").click()'); await pausa(500); verifica('  primo piano al proiettore: video a 2,5× e spiegazione per il mouse', await js('document.querySelector(".us.big video").style.transform.includes("scale(2.5")&&document.querySelector(".us.big .zh").getBoundingClientRect().bottom<=innerHeight')); await foto('5c-analisi-primo-piano'); await tocca('#sheet .pp'); await tocca('#sheet #x');
   await tocca('#dxb'); await foto('5c-analisi-diagnosi');
   await tocca('#appr');
   for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}: immagini e riferimenti`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .apr img").length>0&&document.querySelectorAll("#sheet .aprf a").length===2'), await js('document.querySelector("#sheet .apr h2").textContent')); await foto('5c-appr-' + (i + 1)); if (i < 3) await tocca('.aprn>button:last-child'); }
