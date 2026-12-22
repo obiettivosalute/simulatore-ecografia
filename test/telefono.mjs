@@ -40,7 +40,9 @@ const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-const PORTA = 9333, W = D.w, H = D.h;
+/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati): parti indipendenti, da lanciare insieme con PORTA diversa */
+const PARTE = (ARG.find((x) => x.startsWith('--parte=')) || '').slice(8), fa = (p) => !PARTE || PARTE === p;
+const PORTA = +process.env.PORTA || 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 if (!EDGE) { console.error('Edge o Chrome non trovati'); process.exit(2); }
@@ -118,14 +120,16 @@ const LS = 'ecosim:v3:';
 try {
   console.log('Dispositivo simulato: ' + NOME + ' ' + W + 'x' + H + ' su ' + BASE);
 
+  const tutto = '(()=>{const H=innerHeight,W=innerWidth,b=s=>document.querySelector(s).getBoundingClientRect(),q=b("#qrc .qr");return ["#vid",".pv-an",".mon","#qrc",".bar2"].every(s=>{const r=b(s);return r.top>=0&&r.bottom<=H+1&&r.right<=W+1&&r.height>40})&&document.documentElement.scrollHeight<=H+1&&q.width>=110?Math.round(q.width)+" px di QR":false})()';
+  if (fa('a')) {
   /* --- 1. home --- */
   console.log('\n1. Home (pagina di presentazione)');
   await apri(''); await pulisci(); await apri('');
   const ridotto = await js('matchMedia("(prefers-reduced-motion: reduce)").matches');
   if (ridotto) { console.log('  nota: questo PC chiede "animazioni ridotte" (impostazione di Windows). Per la prova le riattivo.'); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await apri(''); }
-  verifica('la home si apre con i tre casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===3'));
+  verifica('la home si apre con i quattro casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===4'));
   verifica('niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'), await js('document.documentElement.scrollWidth+" px su "+innerWidth'));
-  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
+  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/paziente-donna-87.jpg","img/caso-4-ingresso.jpg","img/caso-4-ecg.png","img/caso-4-rx.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
   verifica('pazienti, logo e sfondi caricati', imgs.every((x) => !x), imgs.filter(Boolean).join(', '));
   await foto('1-home');
 
@@ -258,7 +262,7 @@ try {
   await js('closeSheet()'); await pausa(300);
   verifica('in fondo ai risultati: «Vai alla home page dei casi» sempre visibile', await inVista('.hbar a'));
   await tocca('.hbar a');
-  verifica('«Home dei casi» per i partecipanti: i tre casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===3'));
+  verifica('«Home dei casi» per i partecipanti: i quattro casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===4'));
   await pausa(1700);
   verifica('  ogni caso mostra il suo stato', await js('[...document.querySelectorAll(".cc.sc .go")].every(e=>!/…/.test(e.textContent))'), await js('[...document.querySelectorAll(".cc.sc .go")].map(e=>e.textContent).join(" | ")'));
   await foto('4-home-casi');
@@ -269,6 +273,8 @@ try {
   await js('sessionStorage.removeItem("ecosim:casi")'); await apri('#casi');
   verifica('  senza aver concluso un game (o chiusa la scheda) la pagina chiede il QR', await aspetta('/Inquadra il QR/.test(document.querySelector("#app").textContent)&&!document.querySelector(".cc.sc")'));
 
+  }
+  if (fa('b')) {
   /* --- 5. docente al proiettore --- */
   console.log('\n5. Docente: pagina del caso, game, analisi di gruppo, storico');
   await schermo(1366, 768, false);
@@ -316,7 +322,6 @@ try {
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
   verifica('video senza barra del lettore', await js('!document.querySelector("#vid video").controls'));
   /* tutta la pagina del caso in una schermata: video, anamnesi, monitor, QR e barra dei comandi visibili senza scorrere */
-  const tutto = '(()=>{const H=innerHeight,W=innerWidth,b=s=>document.querySelector(s).getBoundingClientRect(),q=b("#qrc .qr");return ["#vid",".pv-an",".mon","#qrc",".bar2"].every(s=>{const r=b(s);return r.top>=0&&r.bottom<=H+1&&r.right<=W+1&&r.height>40})&&document.documentElement.scrollHeight<=H+1&&q.width>=110?Math.round(q.width)+" px di QR":false})()';
   for (const [w, h] of [[1366, 768], [1536, 864], [1920, 1080], [1280, 720]]) {
     await schermo(w, h, false); await pausa(500);
     verifica(`pagina del caso tutta visibile a ${w}x${h}`, !!await js(tutto), await js(tutto));
@@ -364,6 +369,79 @@ try {
   verifica('  «Ricomincia» riporta all\'inizio', await aspetta('/non è ancora aperto/.test(document.querySelector("#app").textContent)'));
   verifica('  «Esci» torna all\'anteprima del sito', await js('/#anteprima$/.test(document.querySelector("#prvX").href)&&!/locale=1/.test(document.querySelector("#prvX").href)'));
 
+  }
+  if (fa('c')) {
+  /* --- 5c. caso di cardiologia: proiezioni invece dei punti da cercare --- */
+  console.log('\n5c. Caso 4 (cardiologia): proiezioni, sonda, due immagini, approfondimento');
+  await schermo(W, H, true);
+  await apri('#caso-4'); await pulisci(); await apri('#caso-4');
+  await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await foto('5c-consenso'); await tocca('#acc'); await tocca('#go');
+  verifica('un pulsante per proiezione, nessun punto da cercare', await aspetta('document.querySelectorAll(".prj button").length===5&&!document.querySelector(".pt")'));
+  verifica('  niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'));
+  verifica('  proiezioni e «Diagnosi» visibili senza scorrere', await inVista('.prj button:last-child') && await inVista('#next'), await js('document.documentElement.scrollHeight+" px su "+innerHeight'));
+  verifica('  paziente intero sopra la barra in basso', await js('(()=>{const m=document.querySelector("#exSvg").getBoundingClientRect(),b=document.querySelector(".exbar").getBoundingClientRect();return innerWidth>820?m.bottom<=innerHeight:m.bottom<=b.top+1})()'));
+  await foto('5c-esame');
+  await tocca('#dati'); await pausa(500);
+  verifica('  «Dati del caso» mostra anche ECG e radiografia', await js('document.querySelectorAll("#sheet .esm img").length===2&&[...document.querySelectorAll("#sheet .esm img")].every(i=>i.naturalWidth>0)'));
+  await foto('5c-dati'); await tocca('#sheet #x');
+  /* risposte del cardiologo (riquadri rossi delle sue diapositive) */
+  const giuste = [['plax', 'Stenosi aortica e sovraccarico ventricolare destro'], ['psax', 'Sovraccarico sisto-diastolico del ventricolo destro'], ['a4c', 'Sovraccarico del ventricolo destro, sospetto trombo in transito nelle sezioni destre'],
+    ['a4cd', 'Insufficienza tricuspidalica massiva, PAPs non ben stimabile'], ['subc', 'Congestione della cava inferiore, possibile trombo in transito nelle sezioni destre']];
+  const posti = [];
+  for (const [id, alt] of giuste) {
+    await tocca(`.prj [data-p="${id}"]`);
+    verifica(`${id}: la sonda si posiziona prima dell'immagine`, !(await aperta()) && await js(`document.querySelector("#probe").style.transform.includes("translate(${await js(`wp({id:"${id}"}).s.x`)}px")`));
+    await pausa(450); await foto('5c-sonda-' + id);
+    verifica('  dopo un secondo si apre l\'immagine giusta', await aspetta(`!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").dataset.z==="${id}"`, 2500));
+    await pausa(700); await foto('5c-scheda-' + id);
+    if (id === 'plax') {
+      await tocca('#sheet #x'); verifica('  chiusa senza concludere: pulsante rosso', await js('document.querySelector(\'[data-p="plax"]\').classList.contains("seen")'));
+      await tocca('[data-p="plax"]'); await aspetta('!document.querySelector("#sheet").hidden', 2500);
+      await tocca('#sheet .pp'); verifica('  «Primo piano» porta l\'immagine a tutto schermo', await js('(()=>{const r=document.querySelector(".us.big").getBoundingClientRect();return r.width>=innerWidth-1&&r.height>=innerHeight-1})()'));
+      await foto('5c-primo-piano'); await tocca('#sheet .pp'); verifica('  e si torna alla scheda', await js('!document.querySelector(".us.big")'));
+    }
+    if (id === 'a4cd') {
+      verifica('  due immagini insieme: color e Doppler continuo', await js('document.querySelectorAll("#sheet .us").length===2&&!!document.querySelector("#sheet .us video")&&!!document.querySelector("#sheet .us img")'));
+      await tocca('#sheet .za'); await pausa(300);
+      verifica('  il riquadro rosso si ingrandisce ed è nello schermo', await js('(()=>{const r=document.querySelector("#sheet .ar rect").getBoundingClientRect(),s=document.querySelector("#sheet .ar").parentNode.getBoundingClientRect();return r.width>60&&r.left>=s.left-2&&r.right<=s.right+4&&r.top>=s.top&&r.bottom<=s.bottom})()'));
+      await foto('5c-riquadro'); await tocca('#sheet .za');
+    }
+    await tocca('#sheet [data-g="alterato"]'); await pausa(400);
+    verifica('  «Concludi» visibile senza scorrere', await inVista('#sheet #ok'));
+    posti.push(await js(`[...document.querySelectorAll("#sheet input[name=alt]")].findIndex(i=>i.value===${JSON.stringify(alt)})+1`));
+    await js(`[...document.querySelectorAll("#sheet input[name=alt]")].find(i=>i.value===${JSON.stringify(alt)}).click()`);
+    if (id === 'a4c') await foto('5c-alterazioni');
+    await tocca('#sheet #ok');
+    verifica('  conclusa: pulsante verde', await js(`document.querySelector('[data-p="${id}"]').classList.contains("done")`));
+  }
+  verifica('risposte esatte in posizioni diverse, non sempre ultime', new Set(posti).size > 1 && posti.some((x) => x < 4), posti.join(' '));
+  await tocca('.prj [data-p="plax"]'); await pausa(1500); verifica('una proiezione conclusa non si riapre', !(await aperta()));
+  await foto('5c-esame-fine');
+  await tocca('#next'); await foto('5c-diagnosi'); await tocca('input[name=d][value="2"]'); await tocca('input[name=c][value="1"]'); await tocca('#send'); await tocca('#yes'); await tocca('#demoEnd');
+  verifica('risultati: 5 su 5 e punteggio pieno', await aspetta('document.querySelectorAll(".prj.an .rp.ok").length===5&&!document.querySelector("#app svg .rp")') && await js('/16\\/16 punti/.test(document.querySelector("#app").textContent)'), await js('(document.querySelector(".lbrow.me")||{}).textContent||""'));
+  await foto('5c-risultati');
+  await tocca('.prj.an [data-w="subc"]'); verifica('  dai risultati: la sonda si posiziona e poi si apre la soluzione', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"') && await aspetta('/Risposta esatta/.test(document.querySelector("#sheet").textContent)', 2500)); await foto('5c-risultati-scheda'); await tocca('#sheet #x'); await foto('5c-risultati-sonda');
+  await schermo(1366, 768, false); await apri('#presenta-caso-4'); await aspetta('!!document.querySelector("#start")'); await pausa(900);
+  verifica('monitor con FC 108 e FR 28', await js('/108/.test(document.querySelector(".mv.ecg b").textContent)&&/28/.test(document.querySelector(".mv.rsp b").textContent)'));
+  verifica('proiettore: immagine d\'ingresso al posto del video', await js('(()=>{const i=document.querySelector("#vid>img");return !!i&&i.naturalWidth>0&&!document.querySelector("#vid video")})()'));
+  for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+    await schermo(w, h, false); await pausa(400);
+    verifica(`  pagina 1 tutta visibile a ${w}x${h}`, !!await js(tutto) && await js('(()=>{const e=document.querySelector(".pv-an");return e.scrollHeight<=e.clientHeight+2})()'), await js(tutto)); await foto(`5c-caso-${w}x${h}`);
+    await tocca('[data-pg="2"]'); await pausa(500);
+    verifica(`  pagina 2 (ECG e radiografia) tutta visibile a ${w}x${h}`, await js('document.querySelectorAll(".pv-e img").length===2&&[...document.querySelectorAll(".pv-e .card,.bar2,.pv-e img")].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.height>40})')); await foto(`5c-esami-${w}x${h}`);
+    await tocca('[data-pg="1"]');
+  }
+  await schermo(1366, 768, false); await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await tocca('#end'); await tocca('#end');
+  verifica('analisi: percentuali sui pulsanti, nessun cerchio sul paziente', await aspetta('document.querySelectorAll(".prj.an button").length===5&&!!document.querySelector("#appr")&&!document.querySelector(".ap")&&document.querySelector("#probe").style.opacity==="0"')); await foto('5c-analisi');
+  verifica('  figura libera, pulsanti e paziente insieme nella schermata', await js('(()=>{scrollTo(0,0);const a=document.querySelector(".prj.an").getBoundingClientRect(),b=document.querySelector("#app .manq svg").getBoundingClientRect();return a.top>=0&&b.bottom<=innerHeight+1})()'));
+  await tocca('.prj.an [data-w="a4cd"]'); await pausa(400); verifica('  clic su una proiezione: prima la sonda, poi la scheda', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"')); await foto('5c-analisi-sonda'); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto('5c-analisi-color'); await tocca('#sheet #x');
+  await tocca('#dxb'); await foto('5c-analisi-diagnosi');
+  await tocca('#appr');
+  for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}: immagini e riferimenti`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .apr img").length>0&&document.querySelectorAll("#sheet .aprf a").length===2'), await js('document.querySelector("#sheet .apr h2").textContent')); await foto('5c-appr-' + (i + 1)); if (i < 3) await tocca('.aprn>button:last-child'); }
+  await tocca('#sheet #x'); await pulisci(); await schermo(W, H, true);
+
+  }
+  if (fa('d')) {
   /* --- 6. tutte le clip della libreria --- */
   console.log('\n6. Clip della libreria (pagina crediti)');
   await apri('#crediti'); await pausa(2500);
@@ -432,6 +510,7 @@ try {
   }
   await schermo(W, H, true);
 
+  }
   /* --- 7. collegamento vero a Supabase (solo con --online; non lascia risposte) --- */
   if (ONLINE) {
     console.log('\n7. Collegamento a Supabase');

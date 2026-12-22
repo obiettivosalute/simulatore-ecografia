@@ -9,3 +9,6 @@ password*.txt
 # materiali dell'evento (reel, programma): restano solo in locale
 documenti evento e reel/
 video/lavoro/
+
+# materiali clinici ricevuti dai docenti: mai pubblicare la cartella originale
+cardiologo - casi da sviluppare/

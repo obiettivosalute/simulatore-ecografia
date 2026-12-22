@@ -5,7 +5,7 @@ Le clip sono copiate dal progetto ALS_IRC (`../ALS_IRC/programma/assets/esami/ec
 **Regole d'uso**
 - CC BY e CC BY-SA: citare a schermo autore e licenza (il simulatore lo fa sotto ogni clip e nella pagina `#crediti`). CC BY-SA: le versioni modificate vanno ridistribuite con la stessa licenza.
 - CC BY-NC 4.0 (The POCUS Atlas): solo uso non commerciale. Il corso è gratuito e senza scopo di lucro, quindi è ammesso; se diventasse a pagamento o sponsorizzato queste clip vanno tolte o sostituite.
-- Nessuna clip è del paziente dei casi: sono esempi didattici. Reperti da validare con la docente.
+- Le clip degli archivi non sono del paziente dei casi: sono esempi didattici (fanno eccezione le immagini dei docenti, vedi sotto). Reperti da validare con la docente.
 - Le clip sono state guardate nel progetto ALS_IRC: nessun dato identificativo di pazienti (alcune riportano loghi, data dell'esame, ringraziamenti dell'autore).
 
 **Modifica dichiarata (12/12/2026)**: tutte le clip in movimento (in origine WebM o GIF) sono state convertite in MP4 H.264 con ffmpeg 9.1 (`-an -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 25 -preset slow -movflags +faststart`; lati resi pari), senza tagli né ritocchi al contenuto, perché si aprano anche su iPhone. Le versioni convertite restano sotto la stessa licenza dell'originale. Gli originali sono in `../ALS_IRC/programma/assets/esami/eco/`. Le immagini fisse JPG non sono state toccate.
@@ -35,6 +35,22 @@ Le clip sono copiate dal progetto ALS_IRC (`../ALS_IRC/programma/assets/esami/ec
 | base-sx-versamento | polmone_base-sx_versamento.mp4 | Base sinistra: versamento pleurico con polmone che fluttua, diaframma, milza (scritta «LEFT BASE»; GIF→MP4, nessun taglio) | Justin Bowra et al., The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com/lung («Large Pleural Effusion») |
 | base-dx-normale | polmone_base-dx_normale.mp4 | Base destra normale: segno della tendina sul fegato, nessun liquido (GIF→MP4, tolto il primo fotogramma nero) | Gordon Johnson, The POCUS Atlas | CC BY-NC 4.0 | https://www.thepocusatlas.com/lung («Lung Curtain») |
 | base-sx-normale | polmone_base-sx_normale.mp4 | Base sinistra normale: seno costofrenico, in inspirazione il polmone copre la milza (segno della tendina) (OGV→MP4, ridotta da 800 a 640 px, nessun taglio) | Gargani L, Volpicelli G (Cardiovasc Ultrasound 2014;12:25, Additional file 3) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:How-I-do-it-Lung-ultrasound-1476-7120-12-25-S3.ogv |
+
+## Materiale fornito dai docenti (cardiologia)
+Caso 4 (`caso-4`), dalla presentazione del cardiologo «Embolia_polmonare_PS» (cartella locale non pubblicata). Pubblicato il 22/12/2026 su decisione del responsabile del progetto; conferma scritta del cardiologo da acquisire. Controllo del 22/12/2026: nessun nome, data o codice visibile; metadati dei filmati rimossi.
+
+| codice | file | contenuto | modifiche |
+|---|---|---|---|
+| cardio1-plax | cardio1_plax.mp4 | Parasternale asse lungo | 1536→1152 px, 30 fps, H.264 crf 26 |
+| cardio1-psax | cardio1_psax.mp4 | Parasternale asse corto | come sopra |
+| cardio1-a4c | cardio1_a4c.mp4 | Apicale 4 camere | come sopra |
+| cardio1-color | cardio1_a4c-color.mp4 | Apicale 4 camere, color Doppler | come sopra |
+| cardio1-cw | cardio1_a4c-cw.jpg | Doppler continuo sulla tricuspide (fissa) | ricompressa; il riquadro rosso è disegnato dalla pagina |
+| cardio1-sottocostale | cardio1_sottocostale.mp4 | Sottocostale | come i filmati sopra |
+| (approfondimento) | cardio1_quadro1-4.jpg, cardio1_fermo-asse-corto.jpg, cardio1_fermo-apicale.jpg | Fermi immagine delle diapositive 11-13 | ridotti e ricompressi |
+| (esami) | img/caso-4-ecg.png, img/caso-4-rx.jpg | ECG e radiografia del torace | ECG ritagliato come nella diapositiva; RX: tolto il bordo e sfumata una scritta dello strumento di cattura, fuori dal torace |
+
+Immagini generate con Figma AI e Figma Weave, Nano Banana 2.1 (persone inventate): `img/paziente-donna-87.jpg`, `img/caso-4-ingresso.jpg`.
 
 ## Candidati già verificati in ALS_IRC, non ancora copiati qui (utili per i casi)
 - FAST positiva Morison **in movimento** (oggi abbiamo solo un'immagine fissa): Gillman et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S1.ogv
