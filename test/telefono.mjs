@@ -40,7 +40,7 @@ const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia): parti indipendenti, da lanciare insieme con PORTA diversa */
+/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto): parti indipendenti, da lanciare insieme con PORTA diversa */
 const PARTE = (ARG.find((x) => x.startsWith('--parte=')) || '').slice(8), fa = (p) => !PARTE || PARTE === p;
 const PORTA = +process.env.PORTA || 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -127,9 +127,9 @@ try {
   await apri(''); await pulisci(); await apri('');
   const ridotto = await js('matchMedia("(prefers-reduced-motion: reduce)").matches');
   if (ridotto) { console.log('  nota: questo PC chiede "animazioni ridotte" (impostazione di Windows). Per la prova le riattivo.'); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await apri(''); }
-  verifica('la home si apre con i cinque casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===5'));
+  verifica('la home si apre con i sette casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===7'));
   verifica('niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'), await js('document.documentElement.scrollWidth+" px su "+innerWidth'));
-  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/paziente-donna-87.jpg","img/caso-4-ingresso.jpg","img/paziente-donna-35.jpg","img/caso-5-ingresso.jpg","img/caso-5-ecg.jpg","img/caso-5-rx.jpg","img/caso-4-ecg.png","img/caso-4-rx.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
+  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/paziente-donna-87.jpg","img/caso-4-ingresso.jpg","img/paziente-donna-35.jpg","img/caso-5-ingresso.jpg","img/caso-5-ecg.jpg","img/paziente-uomo-42.jpg","img/caso-6-ingresso.jpg","img/caso-6-ecg.png","img/paziente-donna-73.jpg","img/caso-7-ingresso.jpg","img/caso-7-ecg.jpg","img/caso-5-rx.jpg","img/caso-4-ecg.png","img/caso-4-rx.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
   verifica('pazienti, logo e sfondi caricati', imgs.every((x) => !x), imgs.filter(Boolean).join(', '));
   await foto('1-home');
 
@@ -263,7 +263,7 @@ try {
   await js('closeSheet()'); await pausa(300);
   verifica('in fondo ai risultati: «Vai alla home page dei casi» sempre visibile', await inVista('.hbar a'));
   await tocca('.hbar a');
-  verifica('«Home dei casi» per i partecipanti: i cinque casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===5'));
+  verifica('«Home dei casi» per i partecipanti: i sette casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===7'));
   await pausa(1700);
   verifica('  ogni caso mostra il suo stato', await js('[...document.querySelectorAll(".cc.sc .go")].every(e=>!/…/.test(e.textContent))'), await js('[...document.querySelectorAll(".cc.sc .go")].map(e=>e.textContent).join(" | ")'));
   await foto('4-home-casi');
@@ -479,6 +479,47 @@ try {
   for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .aprf a").length===3') && await js('document.querySelectorAll("#sheet .apr img").length') === [1, 3, 3, 0][i]); await foto('5d-appr-' + (i + 1)); if (i < 3) await tocca('.aprn>button:last-child'); }
   await tocca('#sheet #x'); await pulisci(); await schermo(W, H, true);
 
+  }
+  /* --- 5e/5f. terzo e quarto caso di cardiologia: [proiezione, risposta (0 = normale), immagini nella scheda] --- */
+  for (const T of [
+    { p: 'f', n: 6, f: [['plax', 4, 2], ['psao', 2, 2], ['psci', 0, 3], ['a4c', 4, 1], ['a5c', 1, 1], ['a4cw', 3, 1], ['sbsx', 0, 1], ['sste', 2, 2]], d: 2, c: 1, appr: [0, 4, 1, 1] },
+    { p: 'g', n: 7, f: [['plax', 2, 2], ['psax', 4, 2], ['a42c', 1, 2], ['a5cw', 3, 2], ['a4cm', 3, 2], ['a4vd', 2, 3], ['vcil', 4, 1]], d: 2, c: 3, appr: [3, 1, 1, 1] }]) {
+    if (!fa(T.p)) continue;
+    const N = T.f.length, k = '5' + T.p, id = 'caso-' + T.n, max = T.f.reduce((s, x) => s + (x[1] ? 2 : 1), 6);
+    console.log(`\n${k}. Caso ${T.n} (cardiologia): ${N} proiezioni`);
+    await schermo(W, H, true); await apri('#' + id); await pulisci(); await apri('#' + id);
+    await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+    verifica(N + ' proiezioni', await aspetta(`document.querySelectorAll(".prj button").length===${N}`));
+    verifica('  niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'));
+    verifica('  proiezioni e «Diagnosi» visibili senza scorrere', await inVista('.prj button:last-child') && await inVista('#next'));
+    verifica('  paziente intero sopra la barra in basso', await js('(()=>{const m=document.querySelector("#exSvg").getBoundingClientRect(),b=document.querySelector(".exbar").getBoundingClientRect();return innerWidth>820?m.bottom<=innerHeight:m.bottom<=b.top+1})()'), await js('Math.round(document.querySelector("#exSvg").getBoundingClientRect().height)+" px di figura"'));
+    await foto(k + '-esame'); await tocca('#dati'); await pausa(500);
+    verifica('  ECG e tabella degli esami', await js('document.querySelectorAll("#sheet .esm img").length===1&&document.querySelector("#sheet .esm img").naturalWidth>0&&document.querySelectorAll("#sheet .etb tr").length>=5')); await foto(k + '-dati'); await tocca('#sheet #x');
+    for (const [w, pos, nimg] of T.f) {
+      await tocca(`.prj [data-p="${w}"]`); await pausa(450); await foto(k + '-sonda-' + w);
+      verifica(`${w}: si apre la scheda con ${nimg} immagini`, await aspetta(`!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").dataset.z==="${w}"`, 2500) && await aspetta(`document.querySelectorAll("#sheet .us").length===${nimg}&&[...document.querySelectorAll("#sheet .us video,#sheet .us .scr img")].every(e=>(e.videoWidth||e.naturalWidth)>0)`, 5000));
+      await pausa(400); await foto(k + '-scheda-' + w);
+      await tocca(`#sheet [data-g="${pos ? 'alterato' : 'normale'}"]`); await pausa(400); verifica('  «Conferma» visibile senza scorrere', await inVista('#sheet #ok'));
+      if (pos) await js(`document.querySelectorAll("#sheet input[name=alt]")[${pos - 1}].click()`); await tocca('#sheet #ok');
+      verifica('  confermata: pulsante verde', await js(`document.querySelector('[data-p="${w}"]').classList.contains("done")`));
+    }
+    await tocca('#next'); await foto(k + '-diagnosi');
+    await tocca(`input[name=d][value="${T.d}"]`); await tocca(`input[name=c][value="${T.c}"]`); await tocca('#send'); await tocca('#yes'); await tocca('#demoEnd');
+    verifica(`risultati: ${N} su ${N} e punteggio pieno`, await aspetta(`document.querySelectorAll(".prj.an .rp.ok").length===${N}`) && await js(`/${max}\\/${max} punti/.test(document.querySelector("#app").textContent)`), await js('(document.querySelector(".lbrow.me")||{}).textContent||""')); await foto(k + '-risultati');
+    await schermo(1366, 768, false); await apri('#presenta-' + id); await aspetta('!!document.querySelector("#start")'); await pausa(700);
+    for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720]]) {
+      await schermo(w, h, false); await pausa(400);
+      verifica(`pagina 1 tutta visibile a ${w}x${h}`, !!await js(tutto) && await js('(()=>{const e=document.querySelector(".pv-an");return e.scrollHeight<=e.clientHeight+2})()'), await js(tutto)); await foto(`${k}-caso-${w}x${h}`);
+      await tocca('[data-pg="2"]'); await pausa(500);
+      verifica(`  pagina 2 (ECG ed esami) tutta visibile a ${w}x${h}`, await js('document.querySelectorAll(".pv-e img").length===1&&[...document.querySelectorAll(".pv-e .card,.bar2,.pv-e img,.pv-e tr")].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.height>10})')); await foto(`${k}-esami-${w}x${h}`); await tocca('[data-pg="1"]');
+    }
+    await schermo(1366, 768, false); await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await tocca('#end'); await tocca('#end');
+    verifica('analisi: pulsanti e paziente insieme nella schermata', await aspetta(`document.querySelectorAll(".prj.an button").length===${N}`) && await js('(()=>{scrollTo(0,0);return document.querySelector("#app .manq svg").getBoundingClientRect().bottom<=innerHeight+1})()'));
+    const tre = T.f.find((x) => x[2] === 3)[0];
+    await tocca(`.prj.an [data-w="${tre}"]`); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto(k + '-analisi-scheda'); await tocca('#sheet #x'); await foto(k + '-analisi');
+    await tocca('#appr');
+    for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .aprf a").length>0') && await js('document.querySelectorAll("#sheet .apr img").length') === T.appr[i]); await foto(`${k}-appr-${i + 1}`); if (i < 3) await tocca('.aprn>button:last-child'); }
+    await tocca('#sheet #x'); await pulisci(); await schermo(W, H, true);
   }
   if (fa('d')) {
   /* --- 6. tutte le clip della libreria --- */
