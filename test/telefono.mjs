@@ -215,7 +215,7 @@ try {
       await foto('3-punto-zoom');
       for (let i = 0; i < 5; i++) await tocca('#sheet .zm [data-z="-"]');
       await tocca('#sheet .pp'); await pausa(250);
-      verifica('  in primo piano: video già a 2,5×, immagine fissa intera', await scala() === (await js('!!document.querySelector(".us.big .scr>video")') ? 2.5 : 1), String(await scala()));
+      verifica('  in primo piano: video a 2,5× (intero sugli schermi grandi), immagine fissa intera', await scala() === (await js('!matchMedia("(min-width:1000px) and (orientation:landscape)").matches&&!!document.querySelector(".us.big .scr>video")') ? 2.5 : 1), String(await scala()));
       await tocca('#sheet .pp');
       await js('document.querySelector("#shIn").scrollTop=99999'); await pausa(200);
       verifica('  «Chiudi» resta visibile in alto anche scorrendo la scheda', await js('(()=>{const r=document.querySelector("#sheet #x").getBoundingClientRect(),c=document.querySelector("#shIn").getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=innerHeight&&r.height>0})()'));
@@ -319,9 +319,9 @@ try {
   await js('document.querySelector("#antF").contentDocument.querySelector("#demoStart").click()');
   verifica('  dall\'anteprima si avvia il game di prova senza toccare il database', await aspetta('!!document.querySelector("#antF").contentDocument.querySelector("#acc")', 6000));
   await foto('5-anteprima');
-  await apri('#presenta-caso-1');
+  await apri('#'); await pausa(300); await js('location.hash="presenta-caso-1"');
   await aspetta('!!document.querySelector("#vid video")'); await pausa(1500);
-  verifica('tornando sul caso dopo un game concluso è già pronto un nuovo game (sala d\'attesa, 05:00)', await aspetta('!!document.querySelector("#start")&&document.querySelector("#tm").textContent==="05:00"&&!document.querySelector("#new")'));
+  verifica('riaprendo il caso dalla home dopo un game concluso è già pronto un nuovo game (sala d\'attesa, 05:00)', await aspetta('!!document.querySelector("#start")&&document.querySelector("#tm").textContent==="05:00"&&!document.querySelector("#new")'));
   verifica('pagina del caso: «Indietro»' + (IPHONE ? '' : ' e schermo intero') + ' in alto', await js('!!document.querySelector(".pv-h .pBack")&&' + (IPHONE ? 'true' : '!!document.querySelector(".pv-h .pFs")')));
   verifica('video introduttivo intero nel riquadro, senza tagli', await js('(()=>{const v=document.querySelector("#vid video"),b=document.querySelector("#vid").getBoundingClientRect(),r=v.getBoundingClientRect();return v.videoWidth>0&&getComputedStyle(v).objectFit==="contain"&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})()'), await js('(()=>{const r=document.querySelector("#vid video").getBoundingClientRect(),b=document.querySelector("#vid").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" in "+Math.round(b.width)+"x"+Math.round(b.height)})()'));
   verifica('video senza barra del lettore', await js('!document.querySelector("#vid video").controls'));
@@ -402,7 +402,7 @@ try {
       await tocca('#sheet #x'); verifica('  chiusa senza confermare: pulsante rosso', await js('document.querySelector(\'[data-p="plax"]\').classList.contains("seen")'));
       await tocca('[data-p="plax"]'); await aspetta('!document.querySelector("#sheet").hidden', 2500);
       await tocca('#sheet .pp'); verifica('  «Primo piano» porta l\'immagine a tutto schermo', await js('(()=>{const r=document.querySelector(".us.big").getBoundingClientRect();return r.width>=innerWidth-1&&r.height>=innerHeight-1})()'));
-      verifica('  il video parte già a 2,5×', await js('document.querySelector(".us.big video").style.transform.includes("scale(2.5")&&document.querySelector(".us.big .zm span").textContent==="2,5×"'));
+      verifica('  il video parte a 2,5× (intero sugli schermi grandi)', await js('(()=>{const g=matchMedia("(min-width:1000px) and (orientation:landscape)").matches,t=document.querySelector(".us.big video").style.transform;return (g?t==="":t.includes("scale(2.5"))&&document.querySelector(".us.big .zm span").textContent===(g?"1×":"2,5×")})()'));
       verifica('  pulsanti di zoom grandi e spiegazione dei gesti visibili', await js('(()=>{const ok=e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>0};return [...document.querySelectorAll(".us.big .zm button")].every(b=>ok(b)&&b.offsetWidth>=56)&&ok(document.querySelector(".us.big .zh"))&&document.querySelector(".us.big .zh").innerText.trim().length>30})()'));
       await foto('5c-primo-piano'); await tocca('#sheet .pp'); verifica('  e si torna alla scheda', await js('!document.querySelector(".us.big")'));
     }
@@ -441,11 +441,19 @@ try {
   verifica('analisi: percentuali sui pulsanti, nessun cerchio sul paziente', await aspetta('document.querySelectorAll(".prj.an button").length===5&&!!document.querySelector("#appr")&&!document.querySelector(".ap")&&document.querySelector("#probe").style.opacity==="0"')); await foto('5c-analisi');
   verifica('  figura libera, pulsanti e paziente insieme nella schermata', await js('(()=>{scrollTo(0,0);const a=document.querySelector(".prj.an").getBoundingClientRect(),b=document.querySelector("#app .manq svg").getBoundingClientRect();return a.top>=0&&b.bottom<=innerHeight+1})()'));
   await tocca('.prj.an [data-w="a4cd"]'); await pausa(400); verifica('  clic su una proiezione: prima la sonda, poi la scheda', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"')); await foto('5c-analisi-sonda'); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto('5c-analisi-color');
-  await js('document.querySelector("#sheet .us:has(video) .pp").click()'); await pausa(500); verifica('  primo piano al proiettore: video a 2,5× e spiegazione per il mouse', await js('document.querySelector(".us.big video").style.transform.includes("scale(2.5")&&document.querySelector(".us.big .zh").getBoundingClientRect().bottom<=innerHeight')); await foto('5c-analisi-primo-piano'); await tocca('#sheet .pp'); await tocca('#sheet #x');
+  await js('document.querySelector("#sheet .us:has(video) .pp").click()'); await pausa(500); verifica('  primo piano al proiettore: video intero e spiegazione per il mouse', await js('document.querySelector(".us.big video").style.transform===""&&document.querySelector(".us.big .zh").getBoundingClientRect().bottom<=innerHeight')); await foto('5c-analisi-primo-piano'); await tocca('#sheet .pp'); await tocca('#sheet #x');
   await tocca('#dxb'); await foto('5c-analisi-diagnosi');
   await tocca('#appr');
   for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}: immagini e riferimenti`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .apr img").length>0&&document.querySelectorAll("#sheet .aprf a").length===2'), await js('document.querySelector("#sheet .apr h2").textContent')); await foto('5c-appr-' + (i + 1)); if (i < 3) await tocca('.aprn>button:last-child'); }
-  await tocca('#sheet #x'); await pulisci(); await schermo(W, H, true);
+  await tocca('#sheet #x');
+  const gid = await js('location.hash.slice(9)');
+  await js('document.querySelector(\'a[href="#presenta-caso-4"]\').click()');
+  verifica('«Torna al caso»: resta il game concluso, con «Nuovo game»', await aspetta('!!document.querySelector("#new")&&!document.querySelector("#start")') && await js(`!!document.querySelector('a[href="#analisi-${gid}"]')&&+document.querySelector("#np").textContent>=25&&+document.querySelector("#nd").textContent>0`), await js('document.querySelector("#np").textContent+" partecipanti, "+document.querySelector("#nd").textContent+" conclusi"')); await foto('5c-torna-al-caso');
+  await js('location.reload()'); await pausa(1200); verifica('  anche ricaricando la pagina', await aspetta('!!document.querySelector("#new")'));
+  await tocca('#new'); verifica('  «Nuovo game» apre la sala d\'attesa', await aspetta('!!document.querySelector("#start")'));
+  await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#end'); await tocca('#end'); await aspetta('!!document.querySelector("#dxb")');
+  await js('location.hash=""'); await pausa(400); await js('document.querySelector(\'a[href="#presenta-caso-4"]\').click()'); verifica('  dalla home si prepara un nuovo game', await aspetta('!!document.querySelector("#start")'));
+  await pulisci(); await schermo(W, H, true);
 
   }
   if (fa('e')) {

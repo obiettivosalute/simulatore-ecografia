@@ -933,6 +933,7 @@ function wireScreen(root){
 }
 
 /* zoom dell'immagine ecografica (utile sul telefono): + e −, due dita, doppio tocco; da ingrandita si sposta trascinando */
+const GRANDE=()=>matchMedia('(min-width:1000px) and (orientation:landscape)').matches;
 function wireZoom(scr){
  const med=()=>scr.querySelector(':scope>video,:scope>img,:scope>canvas');if(!med()||scr.querySelector('.zm'))return;
  const LV=[1,1.5,2,2.5,3,4],MAX=4,P=new Map(),ar=scr.querySelector('.ar'),za=scr.querySelector('.za');let s=1,tx=0,ty=0,pinch=null,pan=null,tap=0;
@@ -947,8 +948,8 @@ function wireZoom(scr){
  ui.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const up=b.dataset.z==='+',n=up?LV.find(v=>v>s+.01):[...LV].reverse().find(v=>v<s-.01);zoomTo(n==null?(up?MAX:1):n)};
  /* riquadro rosso: un tocco sul pulsante lo porta al centro, ingrandito */
  if(za)za.onclick=()=>{if(s>1.001)return zoomTo(1);const[a,b,c,d]=scr.dataset.area.split(',').map(Number),[w,h]=scr.dataset.r.split(',').map(Number),k=Math.min(scr.clientWidth/w,scr.clientHeight/h);s=3.5;tx=-(a+c/2-.5)*w*k*s;ty=-(b+d/2-.5)*h*k*s;apply()};
- /* i video ecografici in primo piano partono già ingranditi; immagini fisse, ECG e RX intere */
- scr.addEventListener('zreset',()=>{s=scr.closest('.us.big')&&med()&&med().tagName==='VIDEO'?2.5:1;tx=ty=0;apply()});
+ /* in primo piano i video ecografici partono già ingranditi sugli schermi piccoli, interi su proiettore, computer e tablet orizzontale; immagini fisse, ECG e RX sempre intere */
+ scr.addEventListener('zreset',()=>{s=scr.closest('.us.big')&&med()&&med().tagName==='VIDEO'&&!GRANDE()?2.5:1;tx=ty=0;apply()});
  const rel=e=>{const r=scr.getBoundingClientRect();return{x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}};
  const cap=id=>{try{scr.setPointerCapture(id)}catch(_){}};
  scr.addEventListener('pointerdown',e=>{if(e.target.closest('.zm,.za'))return;const p=rel(e);P.set(e.pointerId,p);
@@ -1090,6 +1091,7 @@ addEventListener('hashchange',route);
 
 /* ================= HOME: pagina di presentazione al proiettore ================= */
 function home(){
+ setTenuto('');
  app.innerHTML=`<section class="hm"><div class="row" style="justify-content:space-between">${LOGO}<span class="row"><span class="pill">POCUS · Medicina d'urgenza</span>${fsOK()?'<button class="fsb" id="fs"></button>':''}</span></div>
   <div><div class="kick">Convegno · Dipartimento EAS</div><h1>${EVENTO.titolo}</h1><div class="rule"></div><p class="sub">${esc(EVENTO.sotto)}</p><span class="pill w">${esc(EVENTO.data)}</span></div></section>
  <div class="gs"><div><div class="kick">Dal sospetto diagnostico alla decisione clinica</div><h2>Game simulator ecografico</h2></div>
@@ -1457,11 +1459,14 @@ function fake(c,g,n){
  ls.set('rs:'+g.id,rs);ls.set('pl:'+g.id,pl);
 }
 /* ---- pagina del caso al proiettore: video, monitor, anamnesi, QR, comandi del game ---- */
+/* game appena analizzato: tornando dall'analisi alla pagina del caso resta quello concluso (i telefoni tengono i risultati) finché il docente non preme «Nuovo game» o riparte dalla home */
+const tenuto=()=>{try{return sessionStorage.getItem('ecosim:tenuto')||''}catch(_){return ''}};
+const setTenuto=x=>{try{sessionStorage.setItem('ecosim:tenuto',x)}catch(_){}};
 async function presenta(id){
  if(needLogin())return;
  const my=nav,c=getCase(id),num=String(cases().indexOf(c)+1).padStart(2,'0');let g=null,cnt={players:0,done:0},shown='',busy=false,pag=1;
  app.innerHTML='<p class="mu">Apertura del caso…</p>';
- try{g=await db.current(id);/* game concluso: aprendo la pagina del caso si prepara subito un nuovo game in sala d'attesa (timer di nuovo a 05:00) */if(!g||g.status==='ended')g=await db.create(id)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ try{g=await db.current(id);/* game concluso: aprendo la pagina del caso dalla home si prepara subito un nuovo game in sala d'attesa (timer di nuovo a 05:00) */if(!g||(g.status==='ended'&&tenuto()!==String(g.id)))g=await db.create(id);if(g.status==='ended')cnt=await db.counts(g.id)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
  if(my!==nav)return;
  const url=(baseURL()||'')+'#'+c.id,key=()=>g.id+g.status;
  const upd=()=>{
@@ -1522,6 +1527,7 @@ async function analisi(gid){
  }catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
  if(my!==nav)return;
  if(!g||!g.summary){app.innerHTML='<div class="card"><h2>Game non trovato</h2><p class="mu">Potrebbe essere stato eliminato dallo storico.</p><a class="btn ghost" href="#storico">Storico</a></div>';return}
+ setTenuto(String(g.id));
  sum=g.summary;const c=sum.caso,N=sum.n,fin=c.finestre.filter(f=>WIN[f.id]),revW={};let rev=!!g.reveal;
  const pw=id=>N?pct(sum.win[id].ok,N):null;
  const hist=(qq,arr,show)=>qq.opzioni.map((o,i)=>{const m=arr[i]||0,good=show&&i===qq.corretta;
