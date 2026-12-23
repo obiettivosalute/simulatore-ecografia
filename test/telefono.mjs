@@ -116,6 +116,10 @@ const schermo = (w, h, mobile) => cdp('Emulation.setDeviceMetricsOverride', { wi
 const inVista = (sel) => js(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.height>0})()`);
 const aperta = () => js('!document.querySelector("#sheet").hidden&&!!document.querySelector("#sheet .us")');
 const LS = 'ecosim:v3:';
+/* primo piano: posizione sullo schermo del ventaglio ecografico (riquadro in data-vent, in frazioni del fotogramma) rispetto allo spazio disponibile */
+const VENT_F = '(()=>{const v=document.querySelector(".us.big .scr>video");if(!v||!v.parentElement.dataset.vent)return null;const q=v.parentElement.getBoundingClientRect(),r=v.getBoundingClientRect(),b=v.parentElement.dataset.vent.split(",").map(Number),k=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k,x=r.left+r.width/2-w/2,y=r.top+r.height/2-h/2;return {l:x+b[0]*w,t:y+b[1]*h,r:x+(b[0]+b[2])*w,b:y+(b[1]+b[3])*h,q,z:document.querySelector(".us.big .zm").getBoundingClientRect().top}})()';
+const VENT_OK = `(()=>{const f=${VENT_F};return !!f&&f.l>=f.q.left-1&&f.r<=f.q.right+1&&f.t>=f.q.top-1&&f.b<=Math.max(f.z,f.q.height<=400?f.q.bottom:0)+1&&Math.abs(f.l+f.r-f.q.left-f.q.right)<4})()`;
+const VENT_MIS = `(()=>{const f=${VENT_F};return f?"occupa "+Math.round((f.r-f.l)/f.q.width*100)+"% in larghezza, "+Math.round((f.b-f.t)/f.q.height*100)+"% in altezza, zoom "+document.querySelector(".us.big .zm span").textContent:"immagine fissa"})()`;
 
 try {
   console.log('Dispositivo simulato: ' + NOME + ' ' + W + 'x' + H + ' su ' + BASE);
@@ -215,7 +219,7 @@ try {
       await foto('3-punto-zoom');
       for (let i = 0; i < 5; i++) await tocca('#sheet .zm [data-z="-"]');
       await tocca('#sheet .pp'); await pausa(250);
-      verifica('  in primo piano: video a 2,5× (intero sugli schermi grandi), immagine fissa intera', await scala() === (await js('!matchMedia("(min-width:1000px) and (orientation:landscape)").matches&&!!document.querySelector(".us.big .scr>video")') ? 2.5 : 1), String(await scala()));
+      verifica('  in primo piano: ventaglio tutto visibile e centrato (immagine fissa intera)', await js('!!document.querySelector(".us.big .scr>video")') ? await js(VENT_OK) : await scala() === 1, await js(VENT_MIS));
       await tocca('#sheet .pp');
       await js('document.querySelector("#shIn").scrollTop=99999'); await pausa(200);
       verifica('  «Chiudi» resta visibile in alto anche scorrendo la scheda', await js('(()=>{const r=document.querySelector("#sheet #x").getBoundingClientRect(),c=document.querySelector("#shIn").getBoundingClientRect();return r.top>=c.top-1&&r.bottom<=innerHeight&&r.height>0})()'));
@@ -402,7 +406,7 @@ try {
       await tocca('#sheet #x'); verifica('  chiusa senza confermare: pulsante rosso', await js('document.querySelector(\'[data-p="plax"]\').classList.contains("seen")'));
       await tocca('[data-p="plax"]'); await aspetta('!document.querySelector("#sheet").hidden', 2500);
       await tocca('#sheet .pp'); verifica('  «Primo piano» porta l\'immagine a tutto schermo', await js('(()=>{const r=document.querySelector(".us.big").getBoundingClientRect();return r.width>=innerWidth-1&&r.height>=innerHeight-1})()'));
-      verifica('  il video parte a 2,5× (intero sugli schermi grandi)', await js('(()=>{const g=matchMedia("(min-width:1000px) and (orientation:landscape)").matches,t=document.querySelector(".us.big video").style.transform;return (g?t==="":t.includes("scale(2.5"))&&document.querySelector(".us.big .zm span").textContent===(g?"1×":"2,5×")})()'));
+      verifica('  il ventaglio si apre tutto visibile, centrato e non coperto dai pulsanti', await js(VENT_OK), await js(VENT_MIS));
       verifica('  pulsanti di zoom grandi e spiegazione dei gesti visibili', await js('(()=>{const ok=e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&r.height>0};return [...document.querySelectorAll(".us.big .zm button")].every(b=>ok(b)&&b.offsetWidth>=56)&&ok(document.querySelector(".us.big .zh"))&&document.querySelector(".us.big .zh").innerText.trim().length>30})()'));
       await foto('5c-primo-piano'); await tocca('#sheet .pp'); verifica('  e si torna alla scheda', await js('!document.querySelector(".us.big")'));
     }
@@ -441,7 +445,10 @@ try {
   verifica('analisi: percentuali sui pulsanti, nessun cerchio sul paziente', await aspetta('document.querySelectorAll(".prj.an button").length===5&&!!document.querySelector("#appr")&&!document.querySelector(".ap")&&document.querySelector("#probe").style.opacity==="0"')); await foto('5c-analisi');
   verifica('  figura libera, pulsanti e paziente insieme nella schermata', await js('(()=>{scrollTo(0,0);const a=document.querySelector(".prj.an").getBoundingClientRect(),b=document.querySelector("#app .manq svg").getBoundingClientRect();return a.top>=0&&b.bottom<=innerHeight+1})()'));
   await tocca('.prj.an [data-w="a4cd"]'); await pausa(400); verifica('  clic su una proiezione: prima la sonda, poi la scheda', !(await aperta()) && await js('document.querySelector("#probe").style.opacity==="1"')); await foto('5c-analisi-sonda'); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto('5c-analisi-color');
-  await js('document.querySelector("#sheet .us:has(video) .pp").click()'); await pausa(500); verifica('  primo piano al proiettore: video intero e spiegazione per il mouse', await js('document.querySelector(".us.big video").style.transform===""&&document.querySelector(".us.big .zh").getBoundingClientRect().bottom<=innerHeight')); await foto('5c-analisi-primo-piano'); await tocca('#sheet .pp'); await tocca('#sheet #x');
+  const dentro = '[...document.querySelectorAll("#sheet .us .scr>video,#sheet .us .scr>img")].filter(e=>e.offsetWidth).every(e=>e.offsetHeight<=e.parentElement.clientHeight+1&&e.offsetWidth<=e.parentElement.clientWidth+1)';
+  verifica('  nella scheda nessuna immagine esce dal riquadro', await js(dentro));
+  await js('document.querySelector("#sheet .us:has(img) .pp").click()'); await pausa(300); verifica('  immagine fissa in primo piano: intera, non tagliata', await js(dentro)); await foto('5c-analisi-primo-piano-fissa'); await js('document.querySelector("#sheet .us.big .pp").click()');
+  await js('document.querySelector("#sheet .us:has(video) .pp").click()'); await pausa(500); verifica('  primo piano al proiettore: ventaglio tutto visibile e spiegazione per il mouse', await js(VENT_OK) && await js('document.querySelector(".us.big .zh").getBoundingClientRect().bottom<=innerHeight'), await js(VENT_MIS)); await foto('5c-analisi-primo-piano'); await tocca('#sheet .pp'); await tocca('#sheet #x');
   await tocca('#dxb'); await foto('5c-analisi-diagnosi');
   await tocca('#appr');
   for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}: immagini e riferimenti`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .apr img").length>0&&document.querySelectorAll("#sheet .aprf a").length===2'), await js('document.querySelector("#sheet .apr h2").textContent')); await foto('5c-appr-' + (i + 1)); if (i < 3) await tocca('.aprn>button:last-child'); }
