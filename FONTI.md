@@ -69,7 +69,7 @@ Casi 6 e 7 (`caso-6`, `caso-7`), dalle presentazioni del cardiologo «Caso_clini
 |---|---|---|---|
 | cardio3-* | cardio3_*.mp4, cardio3_cw.jpg, cardio3_fermo-*.jpg | Dissezione aortica: filmati, Doppler continuo, fermi immagine | Docenti del corso (cardiologia); H.264 crf 25 |
 | cardio4-* | cardio4_*.mp4, cardio4_cw-*.jpg, cardio4_tapse.jpg, cardio4_paps.jpg, cardio4_fermo-*.jpg | DIV postinfartuale: filmati, Doppler, TAPSE, PAPs, fermi immagine | Docenti del corso (cardiologia); H.264 crf 25; coperto un residuo di etichetta nei due Doppler continui |
-| (approfondimento) | cardio4_papillare.jpg, cardio4_papillare-color.jpg | Rottura papillare, altro paziente | Docenti del corso (cardiologia); data e ora coperte |
+| (approfondimento) | cardio4_papillare.mp4, cardio4_papillare-color.mp4 (e fermi .jpg, usati solo dai game archiviati prima del 24/12/2026) | Rottura papillare, altro paziente | Docenti del corso (cardiologia); H.264 crf 25, data e ora coperte |
 | (esami) | img/caso-6-ecg.png, img/caso-7-ecg.jpg | Elettrocardiogrammi | Docenti del corso (cardiologia); il secondo ingrandito, tolto il puntatore |
 
 Non usata: l'immagine M-mode della diapositiva 14 della dissezione (proviene da ResearchGate, licenza non indicata).

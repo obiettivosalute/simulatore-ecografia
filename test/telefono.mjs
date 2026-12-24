@@ -503,8 +503,8 @@ try {
   }
   /* --- 5e/5f. terzo e quarto caso di cardiologia: [proiezione, risposta (0 = normale), immagini nella scheda] --- */
   for (const T of [
-    { p: 'f', n: 6, f: [['plax', 4, 2], ['psao', 2, 2], ['psci', 0, 3], ['a4c', 4, 1], ['a5c', 1, 1], ['a4cw', 3, 1], ['sbsx', 0, 1], ['sste', 2, 2]], d: 2, c: 1, appr: [0, 4, 1, 1] },
-    { p: 'g', n: 7, f: [['plax', 2, 2], ['psax', 4, 2], ['a42c', 1, 2], ['a5cw', 3, 2], ['a4cm', 3, 2], ['a4vd', 2, 3], ['vcil', 4, 1]], d: 2, c: 3, appr: [3, 1, 1, 1] }]) {
+    { p: 'f', n: 6, f: [['plax', 4, 2], ['psao', 2, 2], ['psci', 0, 3], ['a4c', 4, 1], ['a5c', 1, 1], ['a4cw', 3, 1], ['sbsx', 0, 1], ['sste', 2, 2]], d: 2, c: 1, appr: [0, 4, 1, 1], film: [0, 4, 0, 1] },
+    { p: 'g', n: 7, f: [['plax', 2, 2], ['psax', 4, 2], ['a42c', 1, 2], ['a5cw', 3, 2], ['a4cm', 3, 2], ['a4vd', 2, 3], ['vcil', 4, 1]], d: 2, c: 3, appr: [3, 1, 1, 1], film: [3, 1, 0, 0] }]) {
     if (!fa(T.p)) continue;
     const N = T.f.length, k = '5' + T.p, id = 'caso-' + T.n, max = T.f.reduce((s, x) => s + (x[1] ? 2 : 1), 6);
     console.log(`\n${k}. Caso ${T.n} (cardiologia): ${N} proiezioni`);
@@ -539,7 +539,8 @@ try {
     const tre = T.f.find((x) => x[2] === 3)[0];
     await tocca(`.prj.an [data-w="${tre}"]`); await aspetta('!!document.querySelector("#rv")', 2500); await pausa(500); await tocca('#rv'); await foto(k + '-analisi-scheda'); await tocca('#sheet #x'); await foto(k + '-analisi');
     await tocca('#appr');
-    for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}`, await js('[...document.querySelectorAll("#sheet .apr img")].every(x=>x.naturalWidth>0)&&document.querySelectorAll("#sheet .aprf a").length>0') && await js('document.querySelectorAll("#sheet .apr img").length') === T.appr[i]); await foto(`${k}-appr-${i + 1}`); if (i < 3) await tocca('.aprn>button:last-child'); }
+    for (let i = 0; i < 4; i++) { await pausa(500); verifica(`  approfondimento, scheda ${i + 1}`, await aspetta('[...document.querySelectorAll("#sheet .apr img,#sheet .apr video")].every(x=>(x.naturalWidth||x.videoWidth)>0)&&document.querySelectorAll("#sheet .aprf a").length>0', 5000) && await js('document.querySelectorAll("#sheet .apr img,#sheet .apr video").length') === T.appr[i]);
+      if (T.film[i]) verifica(`    ${T.film[i]} filmati che girano da soli, in continuo`, await aspetta(`(()=>{const v=[...document.querySelectorAll("#sheet .apr video")];return v.length===${T.film[i]}&&v.every(x=>x.loop&&!x.paused&&x.currentTime>0)})()`, 5000)); await foto(`${k}-appr-${i + 1}`); if (i < 3) await tocca('.aprn>button:last-child'); }
     await tocca('#sheet #x'); await pulisci(); await schermo(W, H, true);
   }
   if (fa('d')) {
