@@ -40,7 +40,7 @@ const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto): parti indipendenti, da lanciare insieme con PORTA diversa */
+/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto), h (richieste rimaste senza risposta, con un finto Supabase nel browser): parti indipendenti, da lanciare insieme con PORTA diversa */
 const PARTE = (ARG.find((x) => x.startsWith('--parte=')) || '').slice(8), fa = (p) => !PARTE || PARTE === p;
 const PORTA = +process.env.PORTA || 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -612,6 +612,48 @@ try {
   }
   await schermo(W, H, true);
 
+  }
+  if (fa('h')) {
+  /* --- 8. rete che non risponde: finto Supabase dentro il browser (niente va al database vero); window.__muto = richieste da lasciare senza risposta --- */
+  console.log('\n8. Richieste rimaste senza risposta');
+  const { identifier } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{
+    const DB=window.__DB={games:[{id:'g1',case_id:'caso-1',status:'running',started_at:new Date().toISOString(),ended_at:null,reveal:false,created_at:new Date().toISOString()}],players:[],responses:[]};window.__muto=[];window.__viste=[];
+    const vero=window.fetch;
+    window.fetch=(u,o={})=>{u=String(u);if(!u.includes('supabase.co'))return vero(u,o);
+      const m=o.method||'GET',U=new URL(u),t=U.pathname.split('/').pop(),k=m+' '+t,i=window.__muto.findIndex(x=>x.k===k);window.__viste.push(k);
+      const esegui=()=>{const b=o.body?JSON.parse(o.body):null,id=(U.searchParams.get('id')||'').slice(3);
+        if(t==='token')return b.password==='prova'?[200,{access_token:'prova',refresh_token:'prova'}]:[400,{}];
+        if(m==='GET')return[200,DB[t].filter(x=>!id||x.id===id)];
+        if(m==='PATCH'){DB[t].filter(x=>x.id===id).forEach(x=>Object.assign(x,b));return[204,null]}
+        if(DB[t].some(x=>x.game_id===b.game_id&&x.anon_id===b.anon_id))return[409,{message:'duplicate'}];
+        DB[t].push(b);return[201,null]};
+      if(i>=0){const x=window.__muto.splice(i,1)[0];if(x.fatta)esegui();return new Promise((_,ko)=>{if(o.signal)o.signal.addEventListener('abort',()=>ko(new DOMException('aborted','AbortError')))})}
+      const[s,j]=esegui();return Promise.resolve(new Response(j===null?null:JSON.stringify(j),{status:s}))}})()` });
+  await schermo(W, H, true); await apri('', true); await pulisci(); await apri('#caso-1', true);
+  /* iscrizione arrivata al server ma con la risposta persa: non deve cambiare ID né sparire */
+  await js('window.__muto.push({k:"POST players",fatta:true})');
+  await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+  const id0 = await js(`JSON.parse(localStorage.getItem('${LS}draft:caso-1')).anon`);
+  verifica('iscrizione senza risposta: riprova da sola', await aspetta('window.__viste.filter(x=>x==="POST players").length>=2&&(localStorage.getItem("ecosim:v3:outbox")||"[]")==="[]"', 16000));
+  verifica('  un solo iscritto, stesso ID', await js(`__DB.players.length===1&&__DB.players[0].anon_id===${JSON.stringify(id0)}&&JSON.parse(localStorage.getItem('${LS}draft:caso-1')).anon===${JSON.stringify(id0)}`), id0);
+  await js('window.__muto.push({k:"POST responses"})');
+  await tocca('#next'); await tocca('input[name=d][value="0"]'); await tocca('input[name=c][value="0"]'); await tocca('#send'); await tocca('#yes');
+  verifica('invio delle risposte senza risposta: la pagina avvisa', await aspetta('/Invio in corso/.test((document.querySelector("#sync")||{}).textContent||"")', 3000));
+  verifica('  poi riprova da sola e conferma «Risposte registrate»', await aspetta('__DB.responses.length===1&&/Risposte registrate/.test((document.querySelector("#sync")||{}).textContent||"")', 16000)); await foto('8-telefono');
+  /* docente: «Termina game» con la lettura delle risposte rimasta appesa */
+await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); await aspetta('!!document.querySelector("#lgE")');
+  const entra = async (pw) => { await js(`document.querySelector("#lgE").value="prova@example.test";document.querySelector("#lgP").value="${pw}"`); await tocca('#lg button'); };
+  await entra('sbagliata'); verifica('accesso del docente: password sbagliata segnalata', await aspetta('/non corretti/.test(document.querySelector("#lgM").textContent)', 3000));
+  await js('window.__muto.push({k:"POST token"})'); await entra('prova');
+  verifica('  accesso senza risposta: avvisa e lascia riprovare', await aspetta('/Collegamento non riuscito/.test(document.querySelector("#lgM").textContent)&&!document.querySelector("#lg button").disabled', 12000));
+  await entra('prova'); await aspetta('!!document.querySelector("#end")&&!document.querySelector("#end").disabled');
+  await js('window.__muto.push({k:"PATCH games"})');
+  await tocca('#end'); await tocca('#end');
+  verifica('«Termina game» senza risposta: si vede «Chiusura del game…»', await js('/Chiusura del game/.test(document.querySelector("#end").textContent)'));
+  verifica('  poi il pulsante torna usabile', await aspetta('!!document.querySelector("#end")&&!document.querySelector("#end").disabled&&/Termina game/.test(document.querySelector("#end").textContent)', 12000)); await foto('8-docente');
+  await tocca('#end'); await tocca('#end');
+  verifica('  secondo tentativo: analisi di gruppo con il partecipante', await aspetta('location.hash==="#analisi-g1"&&!!document.querySelector("#dxb")&&__DB.games[0].status==="ended"&&__DB.games[0].summary.n===1', 6000));
+  await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier }); await apri('', true); await pulisci(); await schermo(W, H, true);
   }
   /* --- 7. collegamento vero a Supabase (solo con --online; non lascia risposte) --- */
   if (ONLINE) {

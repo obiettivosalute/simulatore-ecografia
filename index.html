@@ -719,6 +719,14 @@ const nowISO=()=>new Date().toISOString();
    ?locale=1 (prima del #) spegne tutto: i dati restano su questo dispositivo (prove e telefono simulato). */
 const SB_URL='https://hdileaolinhvyapkzfrh.supabase.co',SB_KEY='sb_publishable_VjMg-cNVpH6_PwUAsyeoCg_0W149bW-';
 const SB_ON=!/[?&]locale=1\b/.test(location.search)&&location.protocol!=='file:';
+/* ogni richiesta ha un tempo massimo (8 s; 2 minuti per i file): se la rete la lascia appesa si interrompe e parte il normale nuovo tentativo, così telefoni e docente non restano bloccati */
+const ATTESA=8000;
+async function chiedi(url,opt,ms=ATTESA){
+ const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
+ try{const r=await fetch(url,{...opt,signal:a.signal}),x=await r.text();return{ok:r.ok,status:r.status,text:x,json:()=>JSON.parse(x)}}
+ catch(e){throw a.signal.aborted?new Error('Nessuna risposta dal server (tempo scaduto).'):e}
+ finally{clearTimeout(t)}
+}
 const sb={
  busy:false,err:'',
  ses:()=>ls.get('sb',null),
@@ -729,12 +737,12 @@ const sb={
   if(auth&&!retry){const o=sb.ses();if(o&&o.t&&Date.now()-o.t>50*60e3)await sb.refresh()}
   const s=auth?sb.ses():null,h={apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})};
   if(s)h.Authorization='Bearer '+s.access_token;
-  const r=await fetch(SB_URL+path,{...opt,headers:h});
+  const r=await chiedi(SB_URL+path,{...opt,headers:h},opt.body instanceof Blob?120e3:ATTESA);
   if(r.status===401&&s&&!retry&&await sb.refresh())return sb.call(path,opt,auth,true);
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}
-  const x=await r.text();return x?JSON.parse(x):null;
+  return r.text?JSON.parse(r.text):null;
  },
- async auth(grant,body){return fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})},
+ async auth(grant,body){return chiedi(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})},
  async login(email,password){
   const r=await sb.auth('password',{email,password});
   if(!r.ok)throw new Error(r.status===400?'Email o password non corretti.':'Accesso non riuscito ('+r.status+').');
@@ -1444,7 +1452,7 @@ function teacherLogin(){
  const fm=document.getElementById('lg');
  fm.onsubmit=async e=>{e.preventDefault();const b=fm.querySelector('button'),m=document.getElementById('lgM');b.disabled=true;m.textContent='';
   try{await sb.login(document.getElementById('lgE').value.trim(),document.getElementById('lgP').value);route()}
-  catch(err){m.textContent=/fetch|network/i.test(err.message)?'Collegamento non riuscito: controlla la rete.':err.message;b.disabled=false}};
+  catch(err){m.textContent=/fetch|network|scaduto/i.test(err.message)?'Collegamento non riuscito: controlla la rete.':err.message;b.disabled=false}};
 }
 function qrHTML(url){
  if(!baseURL())return'<p>QR in attesa del link pubblico (Strumenti del docente)</p>';
