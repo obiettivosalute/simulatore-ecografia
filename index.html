@@ -532,7 +532,7 @@ const LIB={
 const CLIP_DIR='clip/';
 const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
 
-/* ================= CASI DIMOSTRATIVI (da validare con la docente) =================
+/* ================= CASI (approvati dai docenti, 24/12/2026) =================
    "paziente": uomo | donna | uomo2 (vedi PAZ). I parametri FC, PA, FR, SpO₂ e T alimentano il monitor. */
 const DEFAULT_CASES=[
 {id:'caso-1',titolo:'Dispnea acuta in pronto soccorso',protocollo:'Ecografia polmonare',paziente:'donna',
@@ -587,7 +587,7 @@ const DEFAULT_CASES=[
 {id:'caso-4',titolo:'Ipotensione e polipnea',protocollo:'Ecocardiografia',paziente:'donna87',modo:'proiezioni',
  immagine:'img/caso-4-ingresso.jpg',ritmo:'fa',
  scenario:'Donna, 87 anni, inviata dalla RSA (ricovero di sollievo per scadimento funzionale) per proctorragia e ipotensione. In terapia antibiotica (amoxicillina-clavulanato) da 5 giorni per verosimile polmonite e iniziale scompenso. In anamnesi stenosi aortica medio-severa, decadimento cognitivo, poliartrosi. Polipnea, pallore cutaneo, sangue vivo nel panno. Toni cardiaci validi, aritmici; crepitii bibasali, non edemi declivi.',
- /* FC stimata dall'ECG e FR coerente con la polipnea: non sono nella presentazione, da validare con il cardiologo */
+ /* FC stimata dall'ECG e FR coerente con la polipnea: non sono nella presentazione, confermate dal cardiologo il 24/12/2026 */
  parametri:[['FC','108 bpm'],['PA','90/60'],['FR','28/min'],['SpO₂','88% aa'],['T','37,3 °C']],
  esami:[
   {titolo:'Elettrocardiogramma',img:'img/caso-4-ecg.png',referto:'Fibrillazione atriale, deviazione assiale sinistra, sottoslivellamento ST diffuso.'},
@@ -659,7 +659,7 @@ const DEFAULT_CASES=[
   {titolo:'Tre domande al letto della paziente',
    blocchi:[['Dove si trova il liquido?','Confermate la falda in più proiezioni. In parasternale asse lungo il liquido pericardico si trova davanti all\'aorta discendente, quello pleurico dietro.'],['Il versamento ostacola il riempimento?','Cercate il collasso del ventricolo destro a inizio diastole, una cava poco collassabile e un calo inspiratorio della velocità dell\'onda E mitralica oltre il 25-30% in respiro spontaneo.'],['La paziente è instabile?','Anche una falda di 15 mm può causare tamponamento. Se il quadro clinico ed ecografico è concordante, attivate subito il drenaggio.']],
    fonte:'Schulz-Menger et al., Eur Heart J 2025, tab. 17. EACVI, Eur Heart J Cardiovasc Imaging 2025. Klein et al., J Am Soc Echocardiogr 2013.',doi:['10.1093/eurheartj/ehaf192','10.1093/ehjci/jeaf246','10.1016/j.echo.2013.06.023']}]},
-/* caso 6: FC dai filmati (86-92) e FR stimata; opzioni della decisione scritte da noi (la presentazione non ha una domanda): da validare con il cardiologo */
+/* caso 6: FC dai filmati (86-92) e FR stimata; opzioni della decisione scritte da noi (la presentazione non ha una domanda): confermate dal cardiologo il 24/12/2026 */
 {id:'caso-6',titolo:'Dolore toracico e lipotimia',protocollo:'Ecocardiografia',paziente:'uomo42',modo:'proiezioni',
  immagine:'img/caso-6-ingresso.jpg',
  scenario:'Uomo, 42 anni, in sovrappeso (180 cm, 92 kg). Ha iniziato da poco olmesartan 20 mg per ipertensione di grado 1; nessun altro precedente di rilievo. Cardiopalmo, dolore toracico e lipotimia. Il dolore si è risolto dopo 20 minuti: all\'arrivo in pronto soccorso è regredito.',
@@ -681,7 +681,7 @@ const DEFAULT_CASES=[
   {titolo:'Quali finestre usare per studiare l\'aorta?',blocchi:[],quadri:[['clip/cardio3_plax-color.mp4','Parasternale','In asse lungo, seguire la radice fino all\'aorta ascendente visibile. In asse corto, distinguere le cuspidi da un\'eventuale membrana nel lume.',[1016,708]],['clip/cardio3_a5c-color.mp4','Apicale','Dalle quattro camere, inclinare la sonda anteriormente per aprire il tratto di efflusso. Cercare il getto diastolico al color e allineare il Doppler continuo.',[1016,708]],['clip/cardio3_soprasternale.mp4','Soprasternale','Più facile facendo estendere e ruotare il collo a sinistra. Repere a ore 2-3. Esplorare arco, origine dei rami e aorta discendente prossimale. Verificare in più piani ogni linea sospetta e confrontare i flussi al color.',[1016,708]],['clip/cardio3_sottocostale.mp4','Sottocostale','Cercare un versamento pericardico. Proseguire sull\'aorta addominale in asse corto e lungo.',[1016,708]]],fonte:'Echocardiographic Evaluation of the Thoracic Aorta. Tips and Pitfalls, 2021. Linee guida ESC 2024 sulle malattie arteriose periferiche e aortiche.',doi:['10.1093/eurheartj/ehae179']},
   {titolo:'Quali complicanze cercare subito?',img:'clip/cardio3_cw.jpg',r:[1016,708],dida:'Doppler continuo del caso: segnale diastolico denso con rapida decelerazione.',blocchi:[['Insufficienza aortica acuta','Il flap può impedire la coaptazione delle cuspidi. Un rigurgito severo acuto può comparire anche con un ventricolo sinistro di dimensioni normali e causare shock. Al CW la Vmax può essere aumentata (se < 4 m/s, stenosi non severa). Un flusso di rigurgito con pendenza ripida (PHT < 200 ms) è suggestivo di insufficienza severa.'],['Emopericardio e tamponamento','Cercare liquido o coaguli nel pericardio, collasso delle cavità destre e dilatazione della vena cava inferiore.'],['Malperfusione coronarica','Una nuova alterazione segmentaria della cinetica può segnalare il coinvolgimento di un ostio coronarico. Una cinetica conservata non lo esclude.']],fonte:'Linee guida ESC 2024, sez. 9.3. British Society of Echocardiography, Echocardiographic assessment of aortic regurgitation, 2025.',doi:['10.1093/eurheartj/ehae179','10.1186/s44156-024-00067-8']},
   {titolo:'Flap intimale o artefatto da riverbero?',img:'clip/cardio3_soprasternale.mp4',r:[1016,708],dida:'Nella proiezione soprasternale si vede una linea nel lume dell\'arco. Come si muove rispetto alla parete?',blocchi:[['2D in più piani','Un flap ha rapporti anatomici coerenti con la parete. Un riverbero può cambiare o sparire variando l\'angolo della sonda o il guadagno.'],['M-mode','Un movimento indipendente dalla parete favorisce il flap. Una linea che ne riproduce esattamente il moto suggerisce un riverbero.'],['Color Doppler','Un flap può separare flussi diversi nei due lumi. Se il colore attraversa tutta la linea senza discontinuità, è più probabile un artefatto. Un reflusso olodiastolico visibile in arco aortico indica insufficienza aortica severa.'],['Se il sospetto persiste','Un\'ecocardiografia transtoracica negativa non esclude la dissezione: procedere con angio-TC o ETE.']],fonte:'ASE, raccomandazioni sugli artefatti ecocardiografici, 2026, tabella 2. Linee guida ESC 2024.',doi:['10.1093/eurheartj/ehae179']}]},
-/* caso 7: FR stimata e referto dell'ECG scritto da noi; emogas come nella presentazione: da validare con il cardiologo */
+/* caso 7: FR stimata e referto dell'ECG scritto da noi; emogas come nella presentazione: confermati dal cardiologo il 24/12/2026 */
 {id:'caso-7',titolo:'Dolore epigastrico e astenia',protocollo:'Ecocardiografia',paziente:'donna73',modo:'proiezioni',
  immagine:'img/caso-7-ingresso.jpg?v=2',
  scenario:'Donna, 73 anni, ipertesa e diabetica, senza precedenti cardiologici. Accede la sera in pronto soccorso per dolore epigastrico-precordiale da 4 giorni, con malessere generale e astenia nelle ultime 12 ore. Toni cardiaci ritmici, soffio sistolico 4/6 mesocardico, segni di congestione polmonare, stasi periferica, turgore giugulare.',
@@ -1117,7 +1117,7 @@ function home(){
   <div class="tx rings"><div class="kick">Come si gioca</div><h3 style="font-size:24px;margin-top:6px">Sintomi comuni. Condizioni <span style="color:var(--ac2)">tempo-dipendenti</span>. Decisioni immediate.</h3>
   <ol class="steps"><li><b>01</b>Presentazione del caso, monitor e anamnesi al proiettore</li><li><b>02</b>QR code: si entra dal telefono, in forma anonima</li><li><b>03</b>Sonda sul paziente, immagini, diagnosi e decisione</li><li><b>04</b>Analisi di gruppo, risultati e classifica</li></ol></div></section>
  <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#anteprima">Anteprima del telefono</a><a href="#crediti">Clip e licenze</a><a href="#proposte">Segnala un nuovo caso</a><a href="#docente">Strumenti del docente</a></span>
-  <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi dimostrativi da validare</span></div>`;
+  <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi validati</span></div>`;
  const fb=document.getElementById('fs');if(fb){fsLabel();fb.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 }
 /* schermo intero del browser: resta attivo anche passando alle pagine dei casi (stessa pagina, cambia solo il #) */
