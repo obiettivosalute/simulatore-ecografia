@@ -260,7 +260,7 @@ button,.btn,label,a,.tb{touch-action:manipulation}
 .tile{background:var(--pn2);border-radius:12px;padding:6px 16px;text-align:center;min-width:112px}
 .tile b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .tile small{font-size:12px;color:var(--mu);font-weight:600}
-.tile.t b{color:var(--ac2)}#end.conf{background:var(--warn);color:#1d1400;box-shadow:0 0 0 4px rgba(242,180,65,.35)}.tile.t.low b{color:var(--warn)}.tile.t.over{background:var(--ac)}.tile.t.over b{color:#fff;animation:blink 1s steps(2,jump-none) infinite}.tile.t.over small{color:#fff}
+.tile.t b{color:var(--ac2)}#end.conf,#ferma.conf{background:var(--warn);color:#1d1400;box-shadow:0 0 0 4px rgba(242,180,65,.35)}.tile.t.low b{color:var(--warn)}.tile.t.over{background:var(--ac)}.tile.t.over b{color:#fff;animation:blink 1s steps(2,jump-none) infinite}.tile.t.over small{color:#fff}
 .an-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--pn2);font-size:13px;font-weight:700}
 .bar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#0b1215}
@@ -379,6 +379,9 @@ button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent
 #pmsg{color:var(--warn)}
 @media(max-width:820px){.pts-g{grid-template-columns:minmax(0,1fr)}.pts-g .manq{position:static}.savebar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-radius:12px}.savebar .row{width:100%;display:grid;grid-template-columns:1fr 1.6fr}}
 @media(max-width:820px){.an-g,.band,.pv-g{grid-template-columns:minmax(0,1fr)}.band .im{min-height:160px}.hm{background:linear-gradient(180deg,rgba(6,11,31,.9),rgba(6,11,31,.8)),url(img/sfondo-sonda.jpg) 70% center/cover no-repeat}.steps{grid-template-columns:minmax(0,1fr)}.logo{height:34px}}
+/* avviso di rete sopra la barra dei comandi: comparendo o sparendo non sposta i pulsanti tra un clic e l'altro */
+@media(min-width:821px){.bar2 #net{position:absolute;right:14px;bottom:calc(100% + 6px);background:var(--bg);border:1px solid var(--ac2);border-radius:8px;padding:4px 10px}}
+#ferma{min-width:178px}
 /* caso in più tempi e pagina Test */
 .vit .era{color:var(--warn);font-size:12px}
 .tbt{width:100%;border-collapse:collapse;margin:12px 0;font-size:clamp(16px,1.5vw,24px)}.tbt.sm{font-size:15px}.tbt th,.tbt td{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}.tbt th{color:var(--mu)}.tbt td:first-child{font-weight:800}
@@ -1800,7 +1803,7 @@ function tbLb(R){const o={};for(const n in TBQ)for(const r of tbVoti(R,+n))o[r.i
 const tbOreHTML=L=>`<div class="tbo" role="img" aria-label="Ore di ansa perse: ${tbOre(L)} su 7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=tbOre(L)?'ko':''}"></i>`).join('')}<b>${tbOre(L)}</b><small>ore di ansa perse</small></div>`;
 const tbLbHTML=(lb,me)=>lb&&lb.length?lb.map(r=>`<div class="lbrow${r.id===me?' me':''}" style="break-inside:avoid"><span>${1+lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}${r.id===me?' · tu':''}</span><b>${r.s}</b></div>`).join(''):'<p class="mu">Nessun voto registrato.</p>';
 const tbMess='<div class="tbb"><div><b>Vomito e dolore in un anziano: cerca l\'occlusione</b><p>La gastroenterite si dichiara dopo, non prima.</p></div><div><b>Trovata l\'occlusione, cerca la causa</b><p>Segui le anse e guarda sempre gli orifizi erniari.</p></div><div><b>Un\'ansa ferma con liquido attorno non aspetta</b><p>Pneumatosi e gas portale sono segni tardivi: agisci prima di vederli.</p></div></div>';
-const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">Il finale</div><h2>${tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
+const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">${L.stop?'Risultati fino all\'interruzione':'Il finale'}</div><h2>${L.stop?'Partita interrotta':tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
 /* contenuti della scena sul telefono: testo, monitor, clip con zoom e primo piano, tabella, schede. Per una domanda: la sua clip e il quadro attuale, mai il testo della domanda */
 const tbClip=a=>(a||[]).map(k=>usScreen({clip:k},{t:'ADD',n:'addome',k:'int'},{})).join('');
 const tbVit=v=>`<div class="tbm">${monitorHTML({parametri:TBP[v]})}</div>${vitChips({parametri:TBP[v]},false)}`;
@@ -1850,7 +1853,7 @@ async function testB(){
     ${s.box?`<div class="tbb due">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}${s.prima&&L.es[1]?`<h3 style="margin-top:16px">Domanda 1, la prima impressione della sala</h3>${barre(TBQ[1],L.es[1],false)}<p class="tbp">E tu, quando hai cambiato diagnosi?</p>`:''}`;com=av}
   app.innerHTML=`<div class="pv tbw"><div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · strada B${s.et?' · '+esc(s.et):''}</div><h1>C'è un virus in giro</h1></div></div>${L.i&&s.k!=='fine'?tbOreHTML(L):''}</div>
   <div class="tbc">${corpo}</div>
-  <div class="bar2"><div class="row">${SB_ON?'':'<a class="btn ghost" href="?locale=1#test-b-gioca" target="_blank" rel="noopener">Apri un telefono di prova</a>'}${L.i&&s.k!=='fine'?'<button class="ghost" id="qrb">QR code</button>':''}</div>
+  <div class="bar2"><div class="row">${SB_ON?'':'<a class="btn ghost" href="?locale=1#test-b-gioca" target="_blank" rel="noopener">Apri un telefono di prova</a>'}${L.i&&s.k!=='fine'?'<button class="ghost" id="qrb">QR code</button><button class="ghost" id="ferma">Ferma e ricomincia</button>':''}</div>
    <div class="mid">${x?`<div class="tile t" id="tt"><b id="tm">${f==='pronta'?TB_SEC:0}</b><small>secondi</small></div><div class="tile"><b id="nd">${nv}</b><small>voti</small></div>`:''}<div class="tile"><b id="np">${np}</b><small>partecipanti</small></div></div>
    <div class="row">${com}</div><p class="sm" id="net" role="status" style="color:var(--ac2);margin:0"></p></div></div>`;
   wireScreen(app);wireMonitor(app);
@@ -1858,6 +1861,9 @@ async function testB(){
   on('qrc',()=>openQR(url));on('qrb',()=>openQR(url));on('av',vai(L.i+1));on('chiudi',chiudi);
   on('apri',act(async()=>{nv=0;await salva({...L,fase:'aperta',t0:Date.now()})}));
   on('svela',act(async()=>salva({...L,fase:'svelata',es:await conta()})));
+  /* ferma la partita in corso (resta nello storico con i voti raccolti) e ne prepara una nuova in sala d'attesa; due clic, come «Termina game» */
+  on('ferma',e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.classList.add('conf');b.textContent='⚠ Clicca ancora';setTimeout(()=>{if(b.isConnected&&!busy){delete b.dataset.s;b.classList.remove('conf');b.textContent='Ferma e ricomincia'}},6000);return}
+   b.textContent='Chiusura…';act(async()=>{if(g.status!=='ended')await salva({...L,stop:true,lb:tbLb(await db.responses(g.id))},{status:'ended',ended_at:nowISO(),partecipanti:np});g=await db.create(TB);L=tbL(g);np=nv=0})()});
   on('nuova',act(async()=>{g=await db.create(TB);L=tbL(g);np=nv=0}));
   on('sim',()=>{const n=sc().q,q0=TBQ[n],rs=ls.get('rs:'+g.id,[]),pl=ls.get('pl:'+g.id,[]);while(pl.filter(p=>p.startsWith('ZZ')).length<25)pl.push('ZZ-'+(1000+pl.length));
    for(const id of pl.filter(p=>p.startsWith('ZZ')))if(!rs.some(r=>r.id===id&&r.q===n))rs.push({id,q:n,a:q0.c!=null&&Math.random()<.5?q0.c:Math.floor(Math.random()*q0.o.length),s:1+Math.floor(Math.random()*3)});
@@ -1894,7 +1900,7 @@ function testBgioca(){
     <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine vedrò una classifica completamente anonima.</span></label>
     <div class="cgo"><button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div></div>`;
    const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{S.ok=true;S.anon=newAnon();save();db.join(G,S.anon);render();scrollTo(0,0)};return}
-  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>`;return}
+  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${L.stop?'Partita interrotta dal docente':tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>`;return}
   if(L.i===0){app.innerHTML=top+box('Sei dentro','Il game parte quando il docente lo avvia. Tieni aperta questa pagina.',`<div class="idbig" data-anon>${esc(S.anon)}</div>`);return}
   if(!s.q){mostra(`${top}<div class="kick">${esc(s.et)}</div><h2>${esc(s.h)}</h2>${tbInfo(L.i)}`);return}
   const n=s.q,x=TBQ[n],r=S.r[n],mia=r?`<p>La tua risposta: <b>${'ABCD'[r.a]}. ${esc(x.o[r.a])}</b><br>Sicurezza: <b>${r.s}</b></p>`:'<p>Non hai votato.</p>';
