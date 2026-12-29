@@ -391,6 +391,7 @@ button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent
 .tbo{display:flex;align-items:center;gap:6px}.tbo i{width:18px;height:18px;border-radius:50%;background:var(--ok)}.tbo i.ko{background:var(--bad)}.tbo b{font-size:26px;margin-left:6px}
 .tbb{display:grid;gap:10px}.tbb.due{grid-template-columns:repeat(2,minmax(0,1fr))}.tbb>div{background:var(--pn2);border-radius:12px;padding:12px 16px}.tbb .ro{background:var(--ac)}.tbb b{font-size:clamp(17px,1.4vw,22px)}.tbb p{margin:4px 0 0;font-size:clamp(15px,1.2vw,19px)}
 .tbl{max-height:60vh;overflow:auto}.seg.tre{grid-template-columns:repeat(3,1fr)}.seg.tre button{font-size:22px;font-weight:800}.tbtm{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden;margin:0 0 8px}.tbtm i{display:block;height:100%;width:100%;background:var(--warn);transition:width .25s linear}
+.tbi{display:grid;gap:12px;margin-top:12px}.tbi .card p{margin:4px 0 8px}.tbi .us .scr{max-height:none}
 .wide2{grid-template-columns:1fr 1fr;max-width:1100px}.tbc .us .scr{max-height:58vh}.tbc .wide2 .us .scr{height:44vh;aspect-ratio:auto}
 @media(max-width:820px){.tbf,.tbf.q,.tbh,.tbb.due,.wide2{grid-template-columns:minmax(0,1fr)}.tbw .tbo small{display:none}}
 </style>
@@ -729,7 +730,7 @@ const DEFAULT_CASES=[
   {titolo:'Il SAM causa ostruzione all\'efflusso?',img:'clip/cardio4_cw-efflusso.jpg',r:[636,434],dida:'In cinque camere, il picco sistolico tardivo suggerisce un\'ostruzione dinamica dell\'efflusso.',blocchi:[['2D per riconoscere il SAM','Con l\'apice acinetico, l\'ipercinesia basale può restringere l\'efflusso sinistro. In sistole il lembo mitralico anteriore si sposta verso il setto.'],['Color e Doppler pulsato per localizzare il getto','Cercare l\'aliasing sotto la valvola aortica. Spostare il volume campione verso l\'aorta per capire dove il flusso accelera.'],['Doppler continuo per misurare il gradiente','Allineare il fascio al getto. Il profilo a pugnale ha un picco tardivo. Escludere la contaminazione da rigurgito mitralico prima di calcolare il gradiente.'],['Attenzione agli inotropi','Gli inotropi possono aggravare l\'ostruzione. Verificare il gradiente prima di aumentarne la dose.']],fonte:'Khan et al., Eur Heart J Acute Cardiovasc Care, 2013. Consenso EACVI, ACVC ed EACTAIC sull\'ecografia cardiaca in emergenza, 2025.',doi:['10.1177/2048872612471204','10.1093/ehjci/jeaf246']},
   {titolo:'Che cosa misura il gradiente del DIV?',img:'clip/cardio4_cw-setto.jpg',r:[636,434],dida:'La Vmax si avvicina a 4 m/s. A 4 m/s esatti, ΔP = 4 × Vmax² = 64 mmHg.',blocchi:[['Color Doppler per confermare la rottura','Esplorare il setto in più piani, anche in apicale modificata. Identificare sede, direzione e numero dei getti attraverso il difetto.'],['Cosa significa «restrittivo»','Un getto veloce indica che in sistole le pressioni ventricolari restano diverse. Per quantificare lo shunt occorre stimare il rapporto Qp/Qs.'],['L\'effetto del SAM in questa paziente','Con l\'ostruzione all\'efflusso, la pressione del ventricolo sinistro supera quella aortica. Per stimare la pressione sistolica del ventricolo destro usare il rigurgito tricuspidale.'],['Urgenza','Anche con un gradiente elevato, il DIV postinfartuale richiede una valutazione cardiochirurgica urgente.']],fonte:'Schlotter et al., consenso ESC sul DIV postinfartuale, Eur Heart J, 2024. Deri ed English, Echo Res Pract, 2018, figura 1.',doi:['10.1093/eurheartj/ehae363','10.1530/ERP-17-0062']}]},
 /* ---- caso in più tempi ("tempi"): il quadro evolve, ogni tempo ha testo, parametri, punti da cercare e domande; passato un tempo non si torna indietro.
-   Fonte: presentazione «C'è un virus in giro» (docente L. Consoli, 26/12/2026). DA VALIDARE: FR e SpO₂ (non sono nella presentazione), voci sbagliate di omb e ans, diagnosi finale a scelta multipla ---- */
+   Fonte: presentazione «C'è un virus in giro» (docente L. Consoli, 26/12/2026). FR e SpO₂ non sono nella presentazione: valori nostri, approvati da Paolo il 29/12/2026. DA VALIDARE: voci sbagliate di omb e ans, diagnosi finale a scelta multipla ---- */
 {id:'caso-8',titolo:'C\'è un virus in giro',protocollo:'Eco addome',paziente:'donna78',bozza:true,minuti:8,
  immagine:'img/caso-8-ingresso.jpg',
  scenario:'Donna, 78 anni. Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',
@@ -1800,6 +1801,12 @@ const tbOreHTML=L=>`<div class="tbo" role="img" aria-label="Ore di ansa perse: $
 const tbLbHTML=(lb,me)=>lb&&lb.length?lb.map(r=>`<div class="lbrow${r.id===me?' me':''}" style="break-inside:avoid"><span>${1+lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}${r.id===me?' · tu':''}</span><b>${r.s}</b></div>`).join(''):'<p class="mu">Nessun voto registrato.</p>';
 const tbMess='<div class="tbb"><div><b>Vomito e dolore in un anziano: cerca l\'occlusione</b><p>La gastroenterite si dichiara dopo, non prima.</p></div><div><b>Trovata l\'occlusione, cerca la causa</b><p>Segui le anse e guarda sempre gli orifizi erniari.</p></div><div><b>Un\'ansa ferma con liquido attorno non aspetta</b><p>Pneumatosi e gas portale sono segni tardivi: agisci prima di vederli.</p></div></div>';
 const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">Il finale</div><h2>${tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
+/* contenuti della scena sul telefono: testo, monitor, clip con zoom e primo piano, tabella, schede. Per una domanda: la sua clip e il quadro attuale, mai il testo della domanda */
+const tbClip=a=>(a||[]).map(k=>usScreen({clip:k},{t:'ADD',n:'addome',k:'int'},{})).join('');
+const tbVit=v=>`<div class="tbm">${monitorHTML({parametri:TBP[v]})}</div>${vitChips({parametri:TBP[v]},false)}`;
+const tbInfo=i=>{const s=TBS[i];
+ if(s.q){const d=TBS.slice(0,i).reverse().find(x=>x.v!=null);return `<div class="tbi">${tbClip(TBQ[s.q].clip)}<div class="card"><div class="kick">${esc(d.et)}</div><p>${esc(d.p)}</p>${tbVit(d.v)}</div></div>`}
+ return `<div class="tbi">${tbClip(s.clip)}${s.tab?s.tab.slice(1).map(r=>`<div class="card"><h3>${esc(r[0])}</h3><p><b>${esc(s.tab[0][1])}:</b> ${esc(r[1])}</p><p><b>${esc(s.tab[0][2])}:</b> ${esc(r[2])}</p></div>`).join(''):''}${s.p?`<p style="margin:0">${esc(s.p)}</p>`:''}${s.v!=null?tbVit(s.v):''}${s.box?`<div class="tbb">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}</div>`};
 /* pagina «Test»: le due strade a confronto */
 function testHome(){
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · da validare</div><h1>«C'è un virus in giro»: due strade</h1></div></div></div>
@@ -1877,7 +1884,9 @@ function testBgioca(){
  const render=()=>{
   if(!G){key='';app.innerHTML=capo+'Anonimo</span></div>'+box('C\'è un virus in giro','Il game non è ancora aperto. Tieni aperta questa pagina.');return}
   if(!S||S.gid!==G.id){S={id:TB,gid:G.id,anon:'',ok:false,r:{},v:{}};key=''}
-  const L=tbL(G),s=TBS[L.i]||TBS[0],k=[G.id,G.status,L.i,L.fase,S.ok,S.anon,s.q&&!!S.r[s.q]].join();if(k===key)return;key=k;sel=sic=null;
+  const L=tbL(G),s=TBS[L.i]||TBS[0],k=[G.id,G.status,L.i,L.fase,S.ok,S.anon,s.q&&!!S.r[s.q]].join();if(k===key)return;key=k;sel=sic=null;closeSheet();cancelAnimationFrame(monRaf);scrollTo(0,0);
+  /* pagina con i contenuti: clip e monitor si attivano dopo averli scritti */
+  const mostra=h=>{app.innerHTML=h;wireScreen(app);wireMonitor(app)};
   const top=capo+(S.ok?`ID <b data-anon style="color:var(--ink)">${esc(S.anon)}</b> · punti <b style="color:var(--ink)">${punti()}</b>`:'Anonimo')+'</span></div>';
   if(!S.ok){
    if(G.status==='ended'){app.innerHTML=top+box('Partita conclusa','Segui la discussione in aula.');return}
@@ -1887,15 +1896,17 @@ function testBgioca(){
    const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{S.ok=true;S.anon=newAnon();save();db.join(G,S.anon);render();scrollTo(0,0)};return}
   if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>`;return}
   if(L.i===0){app.innerHTML=top+box('Sei dentro','Il game parte quando il docente lo avvia. Tieni aperta questa pagina.',`<div class="idbig" data-anon>${esc(S.anon)}</div>`);return}
-  if(!s.q){app.innerHTML=top+box('Guarda lo schermo',esc(s.h));return}
+  if(!s.q){mostra(`${top}<div class="kick">${esc(s.et)}</div><h2>${esc(s.h)}</h2>${tbInfo(L.i)}`);return}
   const n=s.q,x=TBQ[n],r=S.r[n],mia=r?`<p>La tua risposta: <b>${'ABCD'[r.a]}. ${esc(x.o[r.a])}</b><br>Sicurezza: <b>${r.s}</b></p>`:'<p>Non hai votato.</p>';
-  if(L.fase==='pronta'){app.innerHTML=top+box(n+'. '+esc(x.t),'Preparati: il voto sta per aprirsi.');return}
-  if(L.fase==='svelata'){const p=r?tbPt({...r,q:n}):0;app.innerHTML=top+box(!r?'Non hai votato':p>0?`<span class="okc">✓ Esatta: +${p}</span>`:`<span class="koc">✗ Sbagliata: −${-p}</span>`,`Risposta ${'ABCD'[x.c]}: ${esc(x.o[x.c])}`,mia);return}
-  if(r||L.fase!=='aperta'){app.innerHTML=top+box(r?'Voto registrato':'Voto chiuso',r?'Guarda lo schermo: la risposta arriva tra poco.':'Guarda lo schermo.',mia);return}
+  if(L.fase==='pronta'){mostra(`${top}<p class="demo" style="margin:0 0 12px"><b>Preparati alla domanda ${n}.</b> Il voto si apre tra poco: intanto guarda ${x.clip?'l\'immagine e ':''}i dati.</p>${tbInfo(L.i)}`);return}
+  if(L.fase==='svelata'){const p=r?tbPt({...r,q:n}):0;app.innerHTML=top+box(!r?'Non hai votato':p>0?`<span class="okc">✓ Esatta: +${p}</span>`:`<span class="koc">✗ Sbagliata: −${-p}</span>`,`Risposta ${'ABCD'[x.c]}: ${esc(x.o[x.c])}`,mia)+tbInfo(L.i);wireScreen(app);wireMonitor(app);return}
+  if(r||L.fase!=='aperta'){mostra(top+box(r?'Voto registrato':'Voto chiuso',r?'Guarda lo schermo: la risposta arriva tra poco.':'Guarda lo schermo.',mia)+tbInfo(L.i));return}
   if(!S.v[n]){S.v[n]=Date.now();save()}
   app.innerHTML=`<div class="dxp">${top}<div class="tbtm"><i id="tbi"></i></div><h2>${n}. ${esc(x.t)}</h2><div class="opts">${x.o.map((o,i)=>`<label><input type="radio" name="a" value="${i}"><b>${'ABCD'[i]}</b> ${esc(o)}</label>`).join('')}</div>
    <p style="margin:0"><b>Quanto sei sicuro?</b></p><div class="seg tre">${[1,2,3].map(i=>`<button data-s="${i}">${i}</button>`).join('')}</div>
-   <div class="dxbar"><button class="pri" id="inv" style="width:100%" disabled>Invia</button></div></div>`;
+   <div class="dxbar"><div class="exb"><button class="ghost" id="inf">${x.clip?'Immagine e dati':'Dati del caso'}</button><button class="pri" id="inv" disabled>Invia</button></div></div></div>`;
+  /* la scelta già fatta resta: si apre sopra e si richiude */
+  document.getElementById('inf').onclick=()=>{openSheet(shHead(x.clip?'Immagine e dati':'Dati del caso')+tbInfo(L.i));wireMonitor(shIn)};
   const bt=document.getElementById('inv'),ok=()=>{bt.disabled=sel==null||sic==null};
   app.querySelectorAll('input[name=a]').forEach(i=>i.onchange=()=>{sel=+i.value;ok()});
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sic=+b.dataset.s;app.querySelectorAll('[data-s]').forEach(y=>y.classList.toggle('sel',y===b));ok()});

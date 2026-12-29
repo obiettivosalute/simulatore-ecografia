@@ -40,7 +40,7 @@ const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto), h (richieste rimaste senza risposta, con un finto Supabase nel browser), i (caso 8, in più tempi), l (pagina «Test», strada B): parti indipendenti, da lanciare insieme con PORTA diversa */
+/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto), h (richieste rimaste senza risposta, con un finto Supabase nel browser), i (caso 8, in più tempi), l e m (pagina «Test», strada B: in locale e con finto Supabase): parti indipendenti, da lanciare insieme con PORTA diversa */
 const PARTE = (ARG.find((x) => x.startsWith('--parte=')) || '').slice(8), fa = (p) => !PARTE || PARTE === p;
 const PORTA = +process.env.PORTA || 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -685,7 +685,7 @@ await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); aw
   await punto('feg', 'Gas nel'); await tocca('#next');
   verifica('diagnosi e decisione', await aspetta('document.querySelectorAll("input[name=d]").length===5&&document.querySelectorAll("input[name=c]").length===4'));
   await tocca('input[name=d][value="2"]'); await tocca('input[name=c][value="2"]'); await tocca('#send'); await tocca('#yes'); await tocca('#demoEnd');
-  verifica('risultati: quattro domande e punteggio 16 su 17', await aspetta('/Le domande del caso/.test(document.body.textContent)&&/16\\/17/.test(document.querySelector(".lbrow.me").textContent)') && await dritto(), await js('(document.querySelector(".lbrow.me")||{}).textContent')); await foto('9-risultati');
+  verifica('risultati: quattro domande e punteggio 16 su 17', await aspetta('/Le domande del caso/.test(document.querySelector("#app").textContent)&&/16\\/17/.test(document.querySelector(".lbrow.me").textContent)') && await dritto(), await js('(document.querySelector(".lbrow.me")||{}).textContent')); await foto('9-risultati');
   await schermo(1366, 768, false); await apri('#presenta-caso-8'); await js('sessionStorage.clear()');
   verifica('pagina del caso in una schermata, timer 08:00', await aspetta('document.querySelector("#tm")&&document.querySelector("#tm").textContent==="08:00"') && await js(tutto)); await foto('9-docente');
   await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await tocca('#end'); await tocca('#end');
@@ -693,7 +693,7 @@ await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); aw
   verifica('  risposte esatte su richiesta', await js('document.querySelectorAll("#qz .hb.ok").length===3')); await foto('9-analisi');
   await tocca('#appr'); verifica('  approfondimento', await aspetta('/1 di 4/.test(document.querySelector("#shT").textContent)')); await pulisci();
   }
-  if (fa('l')) {
+  if (fa('l') || fa('m')) {
   /* --- 10. strada B: docente e telefono insieme (telefono in un iframe), in locale e con un finto Supabase --- */
   const finto = `(()=>{const DB=window.__DB=(parent!==window&&parent.__DB)||{games:[],players:[],responses:[]},vero=window.fetch;let n=0;
     window.fetch=(u,o={})=>{u=String(u);if(!u.includes('supabase.co'))return vero(u,o);const m=o.method||'GET',U=new URL(u),t=U.pathname.split('/').pop(),b=o.body?JSON.parse(o.body):null;
@@ -704,6 +704,7 @@ await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); aw
       else if(DB[t].some(x=>x.game_id===b.game_id&&x.anon_id===b.anon_id))s=409;else{DB[t].push(b);s=201}
       return Promise.resolve(new Response(j===null?null:JSON.stringify(j),{status:s}))}})()`;
   for (const online of [false, true]) {
+    if (!fa(online ? 'm' : 'l')) continue;
     console.log('\n10. Strada B, ' + (online ? 'finto Supabase' : 'in locale'));
     let idS = null; const storte = []; if (online) idS = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: finto })).identifier;
     await schermo(1366, 768, false); await apri('', online); await pulisci(); if (online) await js(`localStorage.setItem('${LS}sb',JSON.stringify({access_token:'x',refresh_token:'x',email:'p',t:Date.now()}))`);
@@ -716,27 +717,40 @@ await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); aw
     verifica('telefono in attesa, contato dal docente', await tt('!!$$.querySelector(".idbig")') && await aspetta('document.querySelector("#np").textContent==="1"'));
     /* risposte del telefono [scelta, sicurezza]; domanda 2 sbagliata, 4 lasciata scadere */
     const RT = { 1: [0, 2], 2: [0, 3], 3: [1, 2], 4: null, 5: [2, 1], 6: [1, 1], 7: [2, 3], 8: [2, 3] }; let ok = true, punti = 0;
-    await tocca('#av'); verifica('scena: monitor e testo; telefono «Guarda lo schermo»', await aspetta('!!document.querySelector(".mon")') && await tt('/Guarda lo schermo/.test($$.body.textContent)')); if (!online) await foto('10-scena');
+    await tocca('#av'); verifica('scena: monitor e testo; telefono con gli stessi dati', await aspetta('!!document.querySelector(".mon")') && await tt('!!$$.querySelector(".mon")&&/Nessun intervento addominale/.test($$.querySelector("#app").textContent)')); if (!online) await foto('10-scena');
+    const mostraTel = async (nome) => { await js(`document.querySelector('#tel').style.cssText='position:fixed;left:0;top:0;z-index:99;width:390px;height:844px;border:0'`); await schermo(1366, 844, false); await pausa(500); await foto(nome); await schermo(1366, 768, false); await js(`document.querySelector('#tel').style.left='-3000px'`); };
     const misura = async () => { const d = await js('[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight,[...document.querySelectorAll(".tbc *")].some(e=>e.getBoundingClientRect().right>innerWidth+1)]'); if (d[0] > 1 || d[1] > 1 || d[2]) storte.push((await js('[...document.querySelectorAll(".tbc h2")].pop().textContent.slice(0,30)')) + ' ' + d); };
     for (let passo = 0; passo < 30 && !(await js('!!document.querySelector("#nuova")')); passo++) {
+      if (!online && await js('/ernia ombelicale/.test([...document.querySelectorAll(".tbc h2")].pop().textContent)')) {
+        verifica('  scena dell\'ernia sul telefono: due clip che si muovono, con zoom', await tt('$$.querySelectorAll(".tbi video").length===2&&[...$$.querySelectorAll(".tbi video")].every(v=>v.currentTime>0)&&$$.querySelectorAll(".tbi [data-z=\\"+\\"]").length===2'));
+        await tc('.tbi [data-z="+"]'); verifica('  l\'immagine si ingrandisce', await tt('/scale\\(1\\.5/.test($$.querySelector(".tbi video").style.transform)'));
+        await tc('.tbi .pp'); verifica('  e va in primo piano', await tt('$$.querySelector(".us.big").getBoundingClientRect().height>=$$.documentElement.clientHeight-1', 2500), await js(T+'.querySelector(".us.big")?JSON.stringify(['+T+'.querySelector(".us.big").getBoundingClientRect().height,'+T+'.documentElement.clientHeight]):"assente"')); await mostraTel('10-tel-ernia'); await tc('.tbi .pp');
+      }
       if (!await js('!!document.querySelector("#apri")')) { await misura(); await tocca('#av'); await pausa(200); continue; }
       const n = +(await js('parseInt([...document.querySelectorAll(".tbc h2")].pop().textContent)')), r = RT[n];
       if (n === 4 && !online) { await tocca('#apri'); ok = await aspetta('!!document.querySelector("#svela")', 32000); verifica('  voto chiuso da solo allo scadere del tempo', ok); await tocca('#svela'); continue; }
+      if (!online) {
+        const dom = await js('[...document.querySelectorAll(".tbc h2")].pop().textContent.replace(/^\\d+\\. /,"")');
+        await tt('/Preparati alla domanda ' + n + '/.test($$.querySelector("#app").textContent)');
+        verifica(`  prima del voto ${n}: dati${[3, 5, 7].includes(n) ? ' e clip' : ''} sul telefono, domanda non anticipata`, await js(`!!${T}.querySelector('.mon')&&${T}.querySelectorAll('.tbi video').length===${[3, 5, 7].includes(n) ? 1 : 0}&&!${T}.querySelector("#app").textContent.includes(${JSON.stringify(dom)})&&${T}.documentElement.scrollWidth<=391`));
+        if (n === 3) await mostraTel('10-tel-prima');
+      }
       await tocca('#apri');
       if (r) {
         if (!await tt('$$.querySelectorAll("input[name=a]").length>1')) { verifica('  domanda ' + n + ' sul telefono', false); break; }
         if (n === 3 && !online) { await js(`document.querySelector('#tel').style.cssText='position:fixed;left:0;top:0;z-index:99;width:390px;height:768px;border:0'`); await pausa(300); await foto('10-telefono'); await js(`document.querySelector('#tel').style.left='-3000px'`); }
-        await tc(`input[name=a][value="${r[0]}"]`); await tc(`[data-s="${r[1]}"]`); await tc('#inv');
+        await tc(`input[name=a][value="${r[0]}"]`);
+        if (n === 3) { await tc('#inf'); verifica('  durante il voto: immagine e dati a richiesta, la scelta resta', await tt('!$$.querySelector("#sheet").hidden&&!!$$.querySelector("#sheet video")&&!!$$.querySelector("#sheet .mon")')); await tc('#x'); await tt('$$.querySelector("input[name=a]:checked").value==="1"'); } await tc(`[data-s="${r[1]}"]`); await tc('#inv');
         if (!await aspetta('document.querySelector("#nd").textContent==="1"')) verifica('  voto ' + n + ' arrivato', false);
         if (n > 1) punti += n === 2 ? -r[1] : r[1];
       }
       if (n === 3 && !online) { await tocca('#sim'); await pausa(300); }
       await tocca('#chiudi'); await aspetta('!document.querySelector("#chiudi")');
       if (n === 1) verifica('  domanda 1: nessuna soluzione, nessuna ora persa', await js('!document.querySelector("#svela")&&!document.querySelector(".tbo .ko")'));
-      else { verifica(`  domanda ${n}: soluzione nascosta fino a «Mostra la risposta»`, await js('!document.querySelector(".tbr.ok")')); await tocca('#svela'); await aspetta('!!document.querySelector(".tbr.ok")'); if (n === 2) verifica('  maggioranza sbagliata: un\'ora persa; telefono −3', await js('document.querySelectorAll(".tbo .ko").length===1') && await tt('/Sbagliata: −3/.test($$.body.textContent)')); if (n === 3 && !online) await foto('10-domanda'); }
+      else { verifica(`  domanda ${n}: soluzione nascosta fino a «Mostra la risposta»`, await js('!document.querySelector(".tbr.ok")')); await tocca('#svela'); await aspetta('!!document.querySelector(".tbr.ok")'); if (n === 2) verifica('  maggioranza sbagliata: un\'ora persa; telefono −3', await js('document.querySelectorAll(".tbo .ko").length===1') && await tt('/Sbagliata: −3/.test($$.querySelector("#app").textContent)')); if (n === 3 && !online) await foto('10-domanda'); }
     }
     await misura(); verifica('ogni schermata del docente sta nel proiettore 1366x768, senza scorrere', !storte.length, storte.join(' | '));
-    verifica('finale: classifica e tre messaggi, anche sul telefono', await js('document.querySelectorAll(".tbb>div").length===3&&document.querySelectorAll(".tbl .lbrow").length>0') && await tt('/Partita conclusa/.test($$.body.textContent)')); await foto('10-finale' + (online ? '-online' : ''));
+    verifica('finale: classifica e tre messaggi, anche sul telefono', await js('document.querySelectorAll(".tbb>div").length===3&&document.querySelectorAll(".tbl .lbrow").length>0') && await tt('/Partita conclusa/.test($$.querySelector("#app").textContent)')); await foto('10-finale' + (online ? '-online' : ''));
     const lb = await js(`+${T}.querySelector(".lbrow.me b").textContent`); verifica('  punti del telefono uguali in classifica', lb === punti && await js(`/punti ${punti}$/.test(${T}.querySelector(".top").textContent.trim())`), lb + ' attesi ' + punti);
     if (online) verifica('  una riga per voto, ID entro 12 caratteri', await js('__DB.responses.length===7&&__DB.responses.every(r=>r.anon_id.length<=12)&&__DB.games[0].status==="ended"'));
     await js('location.hash="storico"'); await aspetta('!!document.querySelector(".sto a.btn")'); await tocca('.sto a.btn'); verifica('  riapribile dallo storico', await aspetta('/Strada B/i.test(document.querySelector(".kick").textContent)&&!!document.querySelector(".tbl .lbrow")'));
