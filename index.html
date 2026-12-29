@@ -869,8 +869,12 @@ const db=SB_ON?{
  list:()=>sb.call('/rest/v1/games?status=eq.ended&select=id,case_id,started_at,ended_at,partecipanti&order=ended_at.desc',{},true),
  join(g,anon){sb.queue({k:'join',gid:g.id,anon})},
  submit(g,anon,r){sb.queue({k:'resp',gid:g.id,cid:g.case_id,anon,r})},
- async counts(gid){const[p,r]=await Promise.all([sb.call('/rest/v1/players?game_id=eq.'+q(gid)+'&select=anon_id',{},true),sb.call('/rest/v1/responses?game_id=eq.'+q(gid)+'&select=anon_id',{},true)]);return{players:p.length,done:r.length}},
- async responses(gid){const a=await sb.call('/rest/v1/responses?game_id=eq.'+q(gid)+'&select=payload&order=created_at',{},true);return a.map(x=>x.payload)}
+ /* Supabase restituisce al massimo 1.000 righe per richiesta: si legge a blocchi, così non c'è un tetto di partecipanti */
+ async tutte(path){const o=[],B=500;for(;;){const a=await sb.call(path+'&limit='+B+'&offset='+o.length,{},true)||[];o.push(...a);if(a.length<B)return o}},
+ async players(gid){return(await db.tutte('/rest/v1/players?game_id=eq.'+q(gid)+'&select=anon_id&order=anon_id')).length},
+ async counts(gid){const[p,r]=await Promise.all([db.players(gid),db.tutte('/rest/v1/responses?game_id=eq.'+q(gid)+'&select=anon_id&order=created_at,id')]);return{players:p,done:r.length}},
+ /* n = solo i voti di una domanda (caso 8, guidato dal docente) */
+ async responses(gid,n){return(await db.tutte('/rest/v1/responses?game_id=eq.'+q(gid)+(n?'&payload-%3E%3Eq=eq.'+n:'')+'&select=payload&order=created_at,id')).map(x=>x.payload)}
 }:{
  _g:()=>ls.get('games',[]),
  async current(cid){const a=db._g().filter(g=>g.case_id===cid);const g=a[a.length-1];return g?{...g,summary:undefined}:null},
@@ -1855,7 +1859,7 @@ async function testB(){
  const url=(baseURL()||'')+'#test-b-gioca',sc=()=>TBS[L.i],resta=()=>L.fase==='aperta'?Math.ceil(TB_SEC-(Date.now()-L.t0)/1000):0;
  const salva=async(n,x={})=>{await db.patch(g.id,{...x,summary:n});g={...g,...x};L=n};
  const act=fn=>async()=>{if(busy)return;busy=true;app.querySelectorAll('.bar2 button').forEach(b=>b.disabled=true);try{await fn();sb.err=''}catch(e){sb.fail(e)}busy=false;if(my===nav)draw()};
- const conta=async()=>{const R=await db.responses(g.id);return{...L.es,[sc().q]:tbConta(R,sc().q)}};
+ const conta=async()=>{const R=await db.responses(g.id,sc().q);return{...L.es,[sc().q]:tbConta(R,sc().q)}};
  const chiudi=act(async()=>salva({...L,fase:'chiusa',es:await conta()}));
  const vai=i=>act(async()=>{
   /* il voto della domanda 1 non si svela: si riconta comunque prima di proseguire */
@@ -1904,7 +1908,7 @@ async function testB(){
   /* qualche secondo in più del conto: i telefoni vedono l'apertura con un piccolo ritardo */
   if(L.fase==='aperta'&&r<=-TB_ATT&&!busy)chiudi()};
  const tick=async()=>{if(busy||g.status==='ended')return;const gid=g.id;
-  try{const p=SB_ON?(await db.counts(gid)).players:ls.get('pl:'+gid,[]).length,q0=sc().q,v=q0&&L.fase!=='pronta'?tbVoti(await db.responses(gid),q0).length:0;if(my!==nav||g.id!==gid)return;np=p;if(sc().q===q0)nv=v;sb.err=''}
+  try{const p=SB_ON?await db.players(gid):ls.get('pl:'+gid,[]).length,q0=sc().q,v=q0&&L.fase!=='pronta'?tbVoti(await db.responses(gid,q0),q0).length:0;if(my!==nav||g.id!==gid)return;np=p;if(sc().q===q0)nv=v;sb.err=''}
   catch(e){sb.fail(e);if(SB_ON&&!sb.ses()&&my===nav)return route()}upd()};
  draw();tick();poll=setInterval(tick,2000);poll2=setInterval(upd,300);
 }
