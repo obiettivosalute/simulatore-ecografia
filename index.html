@@ -394,6 +394,8 @@ button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent
 .tbo{display:flex;align-items:center;gap:6px}.tbo i{width:18px;height:18px;border-radius:50%;background:var(--ok)}.tbo i.ko{background:var(--bad)}.tbo b{font-size:26px;margin-left:6px}
 .tbb{display:grid;gap:10px}.tbb.due{grid-template-columns:repeat(2,minmax(0,1fr))}.tbb>div{background:var(--pn2);border-radius:12px;padding:12px 16px}.tbb .ro{background:var(--ac)}.tbb b{font-size:clamp(17px,1.4vw,22px)}.tbb p{margin:4px 0 0;font-size:clamp(15px,1.2vw,19px)}
 .tbl{max-height:60vh;overflow:auto}.seg.tre{grid-template-columns:repeat(3,1fr)}.seg.tre button{font-size:22px;font-weight:800}.tbtm{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden;margin:0 0 8px}.tbtm i{display:block;height:100%;width:100%;background:var(--warn);transition:width .25s linear}
+.tbp-i{display:block;width:100%;height:auto;border-radius:12px}.tbpz{display:flex;gap:14px;align-items:flex-start}.tbpz .tbp-i{width:auto;max-width:72%;max-height:42vh}.tbpz .vit{flex:1;margin:0}
+@media(max-width:820px){.tbpz{display:block}.tbpz .tbp-i{width:100%;max-width:none;max-height:none;margin-bottom:10px}}
 .tbi{display:grid;gap:12px;margin-top:12px}.tbi .card p{margin:4px 0 8px}.tbi .us .scr{max-height:none}
 .wide2{grid-template-columns:1fr 1fr;max-width:1100px}.tbc .us .scr{max-height:58vh}.tbc .wide2 .us .scr{height:44vh;aspect-ratio:auto}
 @media(max-width:820px){.tbf,.tbf.q,.tbh,.tbb.due,.wide2{grid-template-columns:minmax(0,1fr)}.tbw .tbo small{display:none}}
@@ -734,7 +736,7 @@ const DEFAULT_CASES=[
   {titolo:'Che cosa misura il gradiente del DIV?',img:'clip/cardio4_cw-setto.jpg',r:[636,434],dida:'La Vmax si avvicina a 4 m/s. A 4 m/s esatti, ΔP = 4 × Vmax² = 64 mmHg.',blocchi:[['Color Doppler per confermare la rottura','Esplorare il setto in più piani, anche in apicale modificata. Identificare sede, direzione e numero dei getti attraverso il difetto.'],['Cosa significa «restrittivo»','Un getto veloce indica che in sistole le pressioni ventricolari restano diverse. Per quantificare lo shunt occorre stimare il rapporto Qp/Qs.'],['L\'effetto del SAM in questa paziente','Con l\'ostruzione all\'efflusso, la pressione del ventricolo sinistro supera quella aortica. Per stimare la pressione sistolica del ventricolo destro usare il rigurgito tricuspidale.'],['Urgenza','Anche con un gradiente elevato, il DIV postinfartuale richiede una valutazione cardiochirurgica urgente.']],fonte:'Schlotter et al., consenso ESC sul DIV postinfartuale, Eur Heart J, 2024. Deri ed English, Echo Res Pract, 2018, figura 1.',doi:['10.1093/eurheartj/ehae363','10.1530/ERP-17-0062']}]},
 /* ---- caso in più tempi ("tempi"): il quadro evolve, ogni tempo ha testo, parametri, punti da cercare e domande; passato un tempo non si torna indietro.
    Fonte: presentazione «C'è un virus in giro» (docente L. Consoli, 26/12/2026). FR e SpO₂ non sono nella presentazione: valori nostri, approvati da Paolo il 29/12/2026. DA VALIDARE: voci sbagliate di omb e ans, diagnosi finale a scelta multipla ---- */
-{id:'caso-8',titolo:'C\'è un virus in giro',protocollo:'Eco addome',paziente:'donna78',bozza:true,minuti:8,
+{id:'caso-8',titolo:'C\'è un virus in giro',protocollo:'Eco addome',paziente:'donna78',bozza:true,/* sala: in home e nella «Home dei casi» questo caso apre la versione guidata dal docente (strada B); la strada A resta nella pagina Test */sala:'test-b',minuti:8,
  immagine:'img/caso-8-ingresso.jpg',
  scenario:'Donna, 78 anni. Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',
  parametri:[['FC','98 bpm'],['PA','130/75'],['FR','18/min'],['SpO₂','97% aa'],['T','37,2 °C'],['Lattati','1,6 mmol/L']],
@@ -1215,7 +1217,7 @@ function home(){
   <div><div class="kick">Convegno · Dipartimento EAS</div><h1>${EVENTO.titolo}</h1><div class="rule"></div><p class="sub">${esc(EVENTO.sotto)}</p><span class="pill w">${esc(EVENTO.data)}</span></div></section>
  <div class="gs"><div><div class="kick">Dal sospetto diagnostico alla decisione clinica</div><h2>Game simulator ecografico</h2></div>
   <p class="mu" style="max-width:34em;margin:0">${['','Un caso clinico','Due casi clinici','Tre casi clinici','Quattro casi clinici','Cinque casi clinici','Sei casi clinici','Sette casi clinici','Otto casi clinici'][cases().length]||cases().length+' casi clinici'}. Ogni partecipante esplora il paziente con la sonda dal proprio telefono, interpreta le immagini e decide.</p></div>
- <div class="cc${cases().length%3===1?' c2':''}">${cases().map((c,i)=>`<a href="#presenta-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
+ <div class="cc${cases().length%3===1?' c2':''}">${cases().map((c,i)=>`<a href="#${esc(c.sala||'presenta-'+c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
   <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}${c.bozza?' · da validare':''}</small><b>${esc(c.titolo)}</b><span class="go">Apri il caso →</span></div></a>`).join('')}</div>
  <section class="band"><div class="im" role="img" aria-label="Medici d'urgenza eseguono un'ecografia al letto del paziente"></div>
   <div class="tx rings"><div class="kick">Come si gioca</div><h3 style="font-size:24px;margin-top:6px">Sintomi comuni. Condizioni <span style="color:var(--ac2)">tempo-dipendenti</span>. Decisioni immediate.</h3>
@@ -1520,11 +1522,11 @@ function studentHome(){
  app.innerHTML=`<div class="top">${LOGO}<span class="mu sm">Partecipazione anonima</span></div>
  <div class="kick">Game simulator ecografico</div><h1 style="margin-bottom:4px">Scegli il caso</h1>
  <p class="mu" style="margin-top:0">Tocca il caso proiettato in aula: entri subito, senza inquadrare il QR.</p>
- <div class="cc sc">${cs.map((c,i)=>`<a href="#${esc(c.id)}" id="sc-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
+ <div class="cc sc">${cs.map((c,i)=>`<a href="#${esc(c.sala?c.sala+'-gioca':c.id)}" id="sc-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
   <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}</small><b>${esc(c.titolo)}</b><span class="go">…</span></div></a>`).join('')}</div>
  <p class="mu sm" style="margin-top:16px">Se chiudi questa pagina, per rientrare inquadra di nuovo il QR code del caso.</p>`;
- const tick=async()=>{let o;try{o=await db.currentAll(cs.map(c=>c.id))}catch(e){return}if(my!==nav)return;
-  for(const c of cs){const a=document.getElementById('sc-'+c.id);if(!a)continue;const g=o[c.id],d=ls.get('draft:'+c.id,null),mio=g&&d&&d.gid===g.id&&d.ok;
+ const tick=async()=>{let o;try{o=await db.currentAll(cs.map(c=>c.sala||c.id))}catch(e){return}if(my!==nav)return;
+  for(const c of cs){const a=document.getElementById('sc-'+c.id);if(!a)continue;const g=o[c.sala||c.id],d=ls.get('draft:'+(c.sala||c.id),null),mio=g&&d&&d.gid===g.id&&d.ok;
    const t=!g?'Non ancora aperto':g.status==='ended'?(mio?'Concluso · vedi i tuoi risultati':'Non ancora aperto'):mio?'Sei dentro · riprendi':g.status==='running'?'In corso · entra':'Aperto · entra';
    a.classList.toggle('on',!!g&&g.status!=='ended');a.querySelector('.go').textContent=t+' →'}};
  tick();poll=setInterval(tick,SB_ON?6000:1500);
@@ -1603,7 +1605,7 @@ async function presenta(id){
  const draw=()=>{
   shown=key();const st=g.status,src=VID[id]||c.video||'',extra=vitChips(c,false);
   app.innerHTML=`<div class="pv">
-  <div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso ${num} · ${esc(c.protocollo)}</div><h1>${esc(c.titolo)}</h1></div></div>${c.esami?`<div class="row pgs" role="group" aria-label="Pagine del caso"><button data-pg="1" class="${pag===1?'pri':'ghost'}">1 · Paziente</button><button data-pg="2" class="${pag===2?'pri':'ghost'}">2 · ${c.esami.some(e=>e.tabella)?'ECG ed esami':'ECG e RX'}</button>${pag===2?'<button class="ghost" id="qrb">QR code</button>':''}</div>`:'<span class="pill">Game simulator ecografico</span>'}</div>
+  <div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">${c.sala?'Test · strada A':'Caso '+num} · ${esc(c.protocollo)}</div><h1>${esc(c.titolo)}</h1></div></div>${c.esami?`<div class="row pgs" role="group" aria-label="Pagine del caso"><button data-pg="1" class="${pag===1?'pri':'ghost'}">1 · Paziente</button><button data-pg="2" class="${pag===2?'pri':'ghost'}">2 · ${c.esami.some(e=>e.tabella)?'ECG ed esami':'ECG e RX'}</button>${pag===2?'<button class="ghost" id="qrb">QR code</button>':''}</div>`:'<span class="pill">Game simulator ecografico</span>'}</div>
   ${pag===2?`<div class="pv-g pv-e">${c.esami.map(e=>`<div class="card">${esameHTML(e)}</div>`).join('')}</div>`:`<div class="pv-g"><div class="pv-l">
    <div class="vid" id="vid">${src?vidHTML(src):c.immagine?`<img src="${esc(c.immagine)}" alt="La paziente all'arrivo in pronto soccorso">`:`<div class="ph"><b>Video introduttivo del caso</b><p class="sm" style="margin:6px 0 12px">Carica il filmato (.mp4) per proiettarlo da qui</p><label class="btn ghost">Carica video<input type="file" id="vf" accept="video/*" hidden></label></div>`}</div>
    <div class="card pv-an"><div class="kick">Anamnesi, segni e sintomi</div><p>${esc(c.scenario)}</p>${extra}</div></div>
@@ -1648,7 +1650,7 @@ async function analisi(gid){
   if(g&&!g.summary){const c0=getCase(g.case_id);if(c0){const[R,k]=await Promise.all([db.responses(gid),db.counts(gid)]);g.summary=buildSummary(c0,R,k.players);if(g.status==='ended')await db.patch(gid,{summary:g.summary,partecipanti:g.summary.players})}}
  }catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
  if(my!==nav)return;
- if(g&&g.case_id===TB&&g.summary){app.innerHTML=`<div class="pv-h"><div class="row">${BACK()}<div><div class="kick">Test · strada B · ${esc(fmtD(g.ended_at))}</div><h1>C'è un virus in giro</h1></div></div><a class="btn ghost" href="#storico">Storico</a></div>${tbFineHTML(tbL(g))}`;return}
+ if(g&&g.case_id===TB&&g.summary){app.innerHTML=`<div class="pv-h"><div class="row">${BACK()}<div><div class="kick">Caso 08 · guidato dal docente · ${esc(fmtD(g.ended_at))}</div><h1>C'è un virus in giro</h1></div></div><a class="btn ghost" href="#storico">Storico</a></div>${tbFineHTML(tbL(g))}`;return}
  if(!g||!g.summary){app.innerHTML='<div class="card"><h2>Game non trovato</h2><p class="mu">Potrebbe essere stato eliminato dallo storico.</p><a class="btn ghost" href="#storico">Storico</a></div>';return}
  setTenuto(String(g.id));
  sum=g.summary;const c=sum.caso,N=sum.n,fin=c.finestre.filter(f=>WIN[f.id]),revW={};let rev=!!g.reveal;
@@ -1713,7 +1715,7 @@ async function storico(){
  if(my!==nav)return;
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Archivio</div><h1>Storico dei game</h1></div></div><a class="btn ghost" href="#">Home</a></div>
  <div class="card sto" style="margin-top:14px;overflow-x:auto">${a.length?`<table><thead><tr><th>Data</th><th>Caso</th><th>Partecipanti</th><th>Durata</th><th></th></tr></thead><tbody>${a.map(g=>{const cc=getCase(g.case_id);
-  return `<tr><td>${esc(fmtD(g.ended_at))}</td><td>${esc(cc?cc.titolo:g.case_id===TB?'Test · strada B':g.case_id)}</td><td>${g.partecipanti==null?'—':g.partecipanti}</td><td>${g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—'}</td>
+  return `<tr><td>${esc(fmtD(g.ended_at))}</td><td>${esc(cc?cc.titolo+(cc.sala?' (strada A)':''):g.case_id===TB?'C\'è un virus in giro (guidato dal docente)':g.case_id)}</td><td>${g.partecipanti==null?'—':g.partecipanti}</td><td>${g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—'}</td>
   <td><div class="row" style="justify-content:flex-end"><a class="btn" href="#analisi-${esc(g.id)}">Apri risultati e classifica</a><button class="ghost" data-del="${esc(g.id)}">Elimina</button></div></td></tr>`}).join('')}</tbody></table>`
   :'<p class="mu" style="margin:0">Nessun game concluso. Ogni game terminato con «Termina game e analisi di gruppo» compare qui con data, risultati e classifica.</p>'}</div>`;
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Conferma eliminazione';return}b.disabled=true;try{await db.remove(b.dataset.del)}catch(e){sb.fail(e)}if(my===nav)storico()});
@@ -1729,7 +1731,7 @@ if(!SB_ON&&/[?&]prova=1\b/.test(location.search)){const b=document.createElement
    Dentro la cornice gira la stessa pagina con ?locale=1: nessun dato va al database e nessun game vero viene aperto. ---- */
 function anteprima(id){
  if(needLogin())return;
- const cs=cases(),c=getCase(id)||cs[0],src=location.pathname+'?locale=1#'+c.id,full=location.pathname+'?locale=1&prova=1#'+c.id;
+ const cs=cases().filter(x=>!x.sala),c=getCase(id)||cs[0],src=location.pathname+'?locale=1#'+c.id,full=location.pathname+'?locale=1&prova=1#'+c.id;
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Docente · controllo</div><h1>Anteprima del telefono</h1></div></div><a class="btn ghost" href="#">Home</a></div>
  <div class="ant"><div><div class="tabs">${cs.map((x,i)=>`<a class="btn${x.id===c.id?' pri':''}" href="#anteprima-${esc(x.id)}">Caso ${String(i+1).padStart(2,'0')}</a>`).join('')}</div>
   <div class="card rings" style="margin-top:14px"><h3>${esc(c.titolo)}</h3>
@@ -1779,7 +1781,7 @@ const TBQ={
  7:{t:'Sposti la sonda sul fegato: che cosa vedi?',clip:['addome-gas-portale'],o:['Aerobilia','Calcificazioni epatiche','Gas nel sistema portale','Metastasi iperecogene'],c:2,n:'Il gas portale segue il flusso e arriva in periferia. L\'aerobilia resta più centrale, verso l\'ilo. Con pneumatosi e strozzamento, fa temere un\'ischemia transmurale.'},
  8:{t:'Prossima mossa?',o:['Riduco l\'ernia con forza e tengo in osservazione','Aspetto la creatinina, poi decido se fare la TC','Chirurgo e sala subito, stabilizzo; TC con contrasto ev solo se non ritarda','Sondino, contrasto orale e rivalutazione a 24 ore'],c:2,n:'Fluidi, analgesia, sondino nasogastrico e antibiotico partono in parallelo. Ernia strozzata, pneumatosi e gas portale: l\'ischemia transmurale è probabile e il tempo è della sala. Non si forza la riduzione: si rischia di riportare in addome un\'ansa necrotica.'}};
 const TBS=[{k:'regole'},
- {et:'Tempo 1 · 12 ore dall\'esordio',h:'Donna, 78 anni: vomito e diarrea come il nipote',p:'Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',v:0},
+ {et:'Tempo 1 · 12 ore dall\'esordio',h:'Donna, 78 anni: vomito e diarrea come il nipote',img:'img/caso-8-ingresso.jpg',p:'Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',v:0},
  {q:1,et:'Tempo 1 · 12 ore dall\'esordio'},{q:2,et:'Tempo 1 · 12 ore dall\'esordio'},
  {et:'Tempo 2 · 16 ore dall\'esordio',h:'Quattro ore dopo il dolore non va più a ondate',p:'Il vomito è diventato biliare e il dolore continuo. Nessuna nuova scarica. L\'addome è più disteso. Prendi la sonda.',v:1},
  {q:3,et:'Tempo 2 · 16 ore dall\'esordio'},
@@ -1806,16 +1808,17 @@ const tbMess='<div class="tbb"><div><b>Vomito e dolore in un anziano: cerca l\'o
 const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">${L.stop?'Risultati fino all\'interruzione':'Il finale'}</div><h2>${L.stop?'Partita interrotta':tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
 /* contenuti della scena sul telefono: testo, monitor, clip con zoom e primo piano, tabella, schede. Per una domanda: la sua clip e il quadro attuale, mai il testo della domanda */
 const tbClip=a=>(a||[]).map(k=>usScreen({clip:k},{t:'ADD',n:'addome',k:'int'},{})).join('');
+const tbImg=s=>s.img?`<img class="tbp-i" src="${esc(s.img)}" alt="La paziente all'arrivo in pronto soccorso">`:'';
 const tbVit=v=>`<div class="tbm">${monitorHTML({parametri:TBP[v]})}</div>${vitChips({parametri:TBP[v]},false)}`;
 const tbInfo=i=>{const s=TBS[i];
  if(s.q){const d=TBS.slice(0,i).reverse().find(x=>x.v!=null);return `<div class="tbi">${tbClip(TBQ[s.q].clip)}<div class="card"><div class="kick">${esc(d.et)}</div><p>${esc(d.p)}</p>${tbVit(d.v)}</div></div>`}
- return `<div class="tbi">${tbClip(s.clip)}${s.tab?s.tab.slice(1).map(r=>`<div class="card"><h3>${esc(r[0])}</h3><p><b>${esc(s.tab[0][1])}:</b> ${esc(r[1])}</p><p><b>${esc(s.tab[0][2])}:</b> ${esc(r[2])}</p></div>`).join(''):''}${s.p?`<p style="margin:0">${esc(s.p)}</p>`:''}${s.v!=null?tbVit(s.v):''}${s.box?`<div class="tbb">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}</div>`};
+ return `<div class="tbi">${tbImg(s)}${tbClip(s.clip)}${s.tab?s.tab.slice(1).map(r=>`<div class="card"><h3>${esc(r[0])}</h3><p><b>${esc(s.tab[0][1])}:</b> ${esc(r[1])}</p><p><b>${esc(s.tab[0][2])}:</b> ${esc(r[2])}</p></div>`).join(''):''}${s.p?`<p style="margin:0">${esc(s.p)}</p>`:''}${s.v!=null?tbVit(s.v):''}${s.box?`<div class="tbb">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}</div>`};
 /* pagina «Test»: le due strade a confronto */
 function testHome(){
- app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · da validare</div><h1>«C'è un virus in giro»: due strade</h1></div></div></div>
- <div class="tbs"><div class="card rings"><div class="kick">Strada A</div><h2>Ognuno al proprio ritmo</h2><p>Come gli altri casi: il partecipante attraversa i tre tempi da solo, cerca i punti con la sonda e risponde. Le soluzioni arrivano solo alla fine.</p>
-   <div class="row"><a class="btn pri" href="#presenta-caso-8">Apri il caso 8</a><a class="btn ghost" href="?locale=1&prova=1#caso-8">Prova come partecipante</a></div></div>
-  <div class="card rings"><div class="kick">Strada B</div><h2>La sala gioca insieme</h2><p>Il docente guida una domanda alla volta: ${TB_SEC} secondi, scommessa da 1 a 3, risposta subito. Se sbaglia la maggioranza, l'ansa perde un'ora.</p>
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test</div><h1>«C'è un virus in giro»: due strade</h1></div></div></div>
+ <div class="tbs"><div class="card rings"><div class="kick">Strada A · solo qui, per prova</div><h2>Ognuno al proprio ritmo</h2><p>Come gli altri casi: il partecipante attraversa i tre tempi da solo, cerca i punti con la sonda e risponde. Le soluzioni arrivano solo alla fine.</p>
+   <div class="row"><a class="btn pri" href="#presenta-caso-8">Apri la strada A</a><a class="btn ghost" href="?locale=1&prova=1#caso-8">Prova come partecipante</a></div></div>
+  <div class="card rings"><div class="kick">Strada B · scelta per il caso 8 in home</div><h2>La sala gioca insieme</h2><p>Il docente guida una domanda alla volta: ${TB_SEC} secondi, scommessa da 1 a 3, risposta subito. Se sbaglia la maggioranza, l'ansa perde un'ora.</p>
    <div class="row"><a class="btn pri" href="#test-b">Apri la strada B</a><a class="btn ghost" href="?locale=1#test-b">Prova senza accesso</a></div></div></div>
  <p class="mu sm">Nelle prove senza accesso i dati restano su questo dispositivo: apri il docente e il telefono in due schede dello stesso browser.</p>`;
 }
@@ -1849,9 +1852,9 @@ async function testB(){
    com=f==='pronta'?`<button class="pri" id="apri">Apri il voto (${TB_SEC} s)</button>`:f==='aperta'?`${SB_ON?'':'<button class="ghost" id="sim">Simula 25 voti</button>'}<button class="pri" id="chiudi">Chiudi il voto</button>`:f==='chiusa'&&x.c!=null?'<button class="pri" id="svela">Mostra la risposta</button>':av}
   else{
    corpo=`<h2>${esc(s.h)}</h2>${s.tab?`<table class="tbt">${s.tab.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}${s.clip?`<div class="usm wide2">${s.clip.map(k=>usScreen({clip:k},{t:'OMB',n:s.h,k:'int'},{})).join('')}</div>`:''}
-    ${s.v!=null?`<div class="tbf"><div><p class="tbp">${esc(s.p)}</p>${vitChips({parametri:TBP[s.v]},false)}</div>${monitorHTML({parametri:TBP[s.v]})}</div>`:s.p?`<p class="tbp">${esc(s.p)}</p>`:''}
+    ${s.v!=null?`<div class="tbf"><div><p class="tbp">${esc(s.p)}</p><div class="${s.img?'tbpz':''}">${tbImg(s)}${vitChips({parametri:TBP[s.v]},false)}</div></div>${monitorHTML({parametri:TBP[s.v]})}</div>`:s.p?`<p class="tbp">${esc(s.p)}</p>`:''}
     ${s.box?`<div class="tbb due">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}${s.prima&&L.es[1]?`<h3 style="margin-top:16px">Domanda 1, la prima impressione della sala</h3>${barre(TBQ[1],L.es[1],false)}<p class="tbp">E tu, quando hai cambiato diagnosi?</p>`:''}`;com=av}
-  app.innerHTML=`<div class="pv tbw"><div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · strada B${s.et?' · '+esc(s.et):''}</div><h1>C'è un virus in giro</h1></div></div>${L.i&&s.k!=='fine'?tbOreHTML(L):''}</div>
+  app.innerHTML=`<div class="pv tbw"><div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso 08${s.et?' · '+esc(s.et):''}</div><h1>C'è un virus in giro</h1></div></div>${L.i&&s.k!=='fine'?tbOreHTML(L):''}</div>
   <div class="tbc">${corpo}</div>
   <div class="bar2"><div class="row">${SB_ON?'':'<a class="btn ghost" href="?locale=1#test-b-gioca" target="_blank" rel="noopener">Apri un telefono di prova</a>'}${L.i&&s.k!=='fine'?'<button class="ghost" id="qrb">QR code</button><button class="ghost" id="ferma">Ferma e ricomincia</button>':''}</div>
    <div class="mid">${x?`<div class="tile t" id="tt"><b id="tm">${f==='pronta'?TB_SEC:0}</b><small>secondi</small></div><div class="tile"><b id="nd">${nv}</b><small>voti</small></div>`:''}<div class="tile"><b id="np">${np}</b><small>partecipanti</small></div></div>
@@ -1883,12 +1886,12 @@ async function testB(){
 function testBgioca(){
  const my=nav;S=ls.get('draft:'+TB,null);G=null;let key='',err=0,sel=null,sic=null,busy=false;
  app.innerHTML='<p class="mu">Collegamento al game…</p>';
- const save=()=>ls.set('draft:'+TB,S),capo=`<div class="top"><span class="chip">Test · strada B</span><span class="mu sm">`,
+ const save=()=>ls.set('draft:'+TB,S),capo=`<div class="top"><span class="chip">Caso 08 · Eco addome</span><span class="mu sm">`,
   box=(h,p,x='')=>`<div class="card rings" style="text-align:center;padding:28px 18px"><h1>${h}</h1><p class="mu">${p}</p>${x}</div>`;
  const punti=()=>Object.entries(S.r).reduce((t,[q,r])=>t+(tbL(G).es[q]&&(+q<TBS[tbL(G).i].q||!TBS[tbL(G).i].q||tbL(G).fase==='svelata')?tbPt({...r,q:+q}):0),0);
  const invia=n=>{if(S.r[n]||sel==null||sic==null)return;S.r[n]={a:sel,s:sic};save();db.submit(G,S.anon+'#'+n,{id:S.anon,q:n,a:sel,s:sic});key='';render()};
  const render=()=>{
-  if(!G){key='';app.innerHTML=capo+'Anonimo</span></div>'+box('C\'è un virus in giro','Il game non è ancora aperto. Tieni aperta questa pagina.');return}
+  if(!G){key='';app.innerHTML=capo+'Anonimo</span></div>'+box('C\'è un virus in giro','Il game non è ancora aperto. Tieni aperta questa pagina.')+(STUD()?HOMEBAR:'');return}
   if(!S||S.gid!==G.id){S={id:TB,gid:G.id,anon:'',ok:false,r:{},v:{}};key=''}
   const L=tbL(G),s=TBS[L.i]||TBS[0],k=[G.id,G.status,L.i,L.fase,S.ok,S.anon,s.q&&!!S.r[s.q]].join();if(k===key)return;key=k;sel=sic=null;closeSheet();cancelAnimationFrame(monRaf);scrollTo(0,0);
   /* pagina con i contenuti: clip e monitor si attivano dopo averli scritti */
@@ -1900,7 +1903,7 @@ function testBgioca(){
     <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine vedrò una classifica completamente anonima.</span></label>
     <div class="cgo"><button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div></div>`;
    const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{S.ok=true;S.anon=newAnon();save();db.join(G,S.anon);render();scrollTo(0,0)};return}
-  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${L.stop?'Partita interrotta dal docente':tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>`;return}
+  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${L.stop?'Partita interrotta dal docente':tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>${HOMEBAR}`;setStud();return}
   if(L.i===0){app.innerHTML=top+box('Sei dentro','Il game parte quando il docente lo avvia. Tieni aperta questa pagina.',`<div class="idbig" data-anon>${esc(S.anon)}</div>`);return}
   if(!s.q){mostra(`${top}<div class="kick">${esc(s.et)}</div><h2>${esc(s.h)}</h2>${tbInfo(L.i)}`);return}
   const n=s.q,x=TBQ[n],r=S.r[n],mia=r?`<p>La tua risposta: <b>${'ABCD'[r.a]}. ${esc(x.o[r.a])}</b><br>Sicurezza: <b>${r.s}</b></p>`:'<p>Non hai votato.</p>';
