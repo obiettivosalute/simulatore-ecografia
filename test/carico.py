@@ -13,12 +13,15 @@ Uso (Python 3.10+, nessuna dipendenza):
   py test/carico.py                               100 telefoni sul caso 1
   py test/carico.py --caso caso-2 --telefoni 300  margine: 300 telefoni sul caso 2
   py test/carico.py --raffica                     tutti entrano in 5 s e inviano quasi insieme
+  py test/carico.py --caso caso-8                 caso 8, guidato dal docente (percorso B): stato ogni 2 s, 8 votazioni.
+                                                  Il docente apre #test-b (partita non ancora iniziata) e la conduce fino al finale.
+                                                  --gioco = secondi tra l'apertura del voto e l'invio (def. 3-20; raffica 1-3)
 Opzioni: --arrivo S (in quanti secondi entrano tutti, def. 60), --gioco A-B (secondi di gioco, def. 45-150).
 
 Lascia nel database un game di prova con N iscritti e N risposte: si elimina dallo Storico.
 Il riepilogo finale è salvato anche in test/schermate/carico-AAAAMMGG-HHMMSS.txt.
 """
-import argparse, http.client, json, random, re, statistics, sys, threading, time
+import argparse, http.client, json, os, random, re, statistics, sys, threading, time
 from datetime import datetime
 from pathlib import Path
 
@@ -32,12 +35,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--caso', default='caso-1')
 ap.add_argument('--telefoni', type=int, default=100)
 ap.add_argument('--arrivo', type=float, default=60)
-ap.add_argument('--gioco', default='45-150')
+ap.add_argument('--gioco')
 ap.add_argument('--raffica', action='store_true')
 ap.add_argument('--attesa-max', type=float, default=1800, help='durata massima della prova in secondi')
 A = ap.parse_args()
+B = A.caso in ('caso-8', 'test-b')      # guidato dal docente
+if B:
+    A.caso = 'test-b'
 if A.raffica:
-    A.arrivo, A.gioco = 5, '30-33'
+    A.arrivo, A.gioco = 5, '1-3' if B else '30-33'
+A.gioco = A.gioco or ('3-20' if B else '45-150')
 G_MIN, G_MAX = (float(x) for x in A.gioco.split('-'))
 
 # ---------- il caso, letto da index.html (DEFAULT_CASES e ALT) ----------
@@ -52,7 +59,7 @@ def leggi_caso(cid):
         return len(re.findall(r"'(?:[^'\\]|\\.)*'", m.group(1))), int(m.group(2))
     return fin, domanda('diagnosi'), domanda('decisione')
 
-FIN, DIAG, DEC = leggi_caso(A.caso)
+FIN, DIAG, DEC = ([], None, None) if B else leggi_caso(A.caso)
 WIN_K = dict(re.findall(r"^ (\w+):\{n:'[^']*',t:'[^']*',k:'(\w+)'", HTML, re.M))
 ALT = {k: re.findall(r"'((?:[^'\\]|\\.)*)'", v) for k, v in re.findall(r"^ (\w+):\[(.*)\],?$", HTML[HTML.index('const ALT='):HTML.index('};', HTML.index('const ALT='))], re.M)}
 
@@ -96,7 +103,8 @@ class Conn:
         t = time.perf_counter()
         try:
             if self.c is None:
-                self.c = http.client.HTTPSConnection(SB_HOST, timeout=20)
+                finto = os.environ.get('ECOSIM_FINTO')      # solo per collaudare lo script con un server locale
+                self.c = http.client.HTTPConnection(finto, timeout=20) if finto else http.client.HTTPSConnection(SB_HOST, timeout=20)
             self.c.request(metodo, path, body=dati, headers=h)
             r = self.c.getresponse()
             testo = r.read()
@@ -180,6 +188,101 @@ def telefono(anon, ritardo):
                     break
         time.sleep(max(0.0, 4 - (time.time() - inizio) + random.uniform(-0.3, 0.3)))  # mai negativa (16/12: 31 telefoni virtuali si fermavano qui)
 
+# ---------- caso 8, guidato dal docente ----------
+def leggi_b():
+    i = HTML.index('const TBQ={'); blocco = HTML[i:HTML.index('const TBS=', i)]
+    dom = {}
+    for m in re.finditer(r"^ (\d):\{t:.*?,o:\[(.*?)\],c:(null|\d)", blocco, re.M):
+        dom[int(m[1])] = (len(re.findall(r"'(?:[^'\\]|\\.)*'", m[2])), None if m[3] == 'null' else int(m[3]))
+    i = HTML.index('const TBS='); scene = [None]
+    for riga in HTML[i:HTML.index('const tbL=', i)].split('\n')[1:]:
+        scene += [int(x) if x else None for x in re.findall(r"\{(?:q:(\d)|et:|k:)", riga)]
+    return dom, scene
+
+DOM, SCENE = leggi_b() if B else ({}, [])
+VOTI = {}        # (domanda, id) -> (risposta, sicurezza) accettati dal database
+VISTO = {}       # (scena, fase) -> [istanti in cui ogni telefono l'ha vista]
+
+def telefono_b(anon, ritardo):
+    time.sleep(ritardo)
+    conta('entrati')
+    c, gid, coda, visti, dopo, g = Conn(), STATO['game']['id'], [('iscrizione', anon, None)], set(), 0, None
+    quando, votato = {}, set()
+    def flush():
+        while coda:
+            tipo, aid, corpo = coda[0]
+            if tipo == 'iscrizione':
+                cod, _ = c.req(tipo, 'POST', '/rest/v1/players', {'game_id': gid, 'anon_id': aid}, {'Prefer': 'return=minimal'})
+            else:
+                cod, _ = c.req(tipo, 'POST', '/rest/v1/responses', {'case_id': 'test-b', 'game_id': gid, 'anon_id': aid, 'payload': corpo}, {'Prefer': 'return=minimal'})
+            if cod is None or cod >= 500 or cod == 429:
+                conta('riprove'); return
+            if tipo == 'iscrizione':
+                conta('iscritti')
+            elif cod in (200, 201, 409):
+                conta('inviati')
+                with LOCK:
+                    VOTI[corpo['q'], anon] = (corpo['a'], corpo['s'])
+            else:
+                conta('rifiutati')
+            coda.pop(0)
+    prossimo = time.time()
+    while not STATO['fine']:
+        flush()
+        if g is not None and g['status'] == 'ended':     # a partita conclusa la pagina controlla solo se ce n'è una nuova
+            c.req('stato (conclusa)', 'GET', f'/rest/v1/games?case_id=eq.test-b&select={GSEL}&order=created_at.desc&limit=1')
+            dopo += 1
+            if dopo >= 5:
+                return
+        else:
+            cod, testo = c.req('stato del game', 'GET', f'/rest/v1/games?id=eq.{gid}&select=*')
+            if cod == 200:
+                a = json.loads(testo)
+                g = a[0] if a else g
+                L = (g or {}).get('summary') or {}
+                if L and (L.get('i'), L.get('fase')) not in visti:
+                    visti.add((L.get('i'), L.get('fase')))
+                    with LOCK:
+                        VISTO.setdefault((L['i'], L['fase']), []).append(time.time())
+                if g['status'] == 'ended':
+                    conta('riepiloghi')
+                q = SCENE[L['i']] if L and L['i'] < len(SCENE) else None
+                if q and L['fase'] == 'aperta' and q not in quando:
+                    quando[q] = time.time() + random.uniform(G_MIN, G_MAX)
+                aperta = q if q and L['fase'] == 'aperta' else None
+        # tra una lettura e l'altra il partecipante può votare (l'invio parte subito, come nella pagina)
+        prossimo = max(prossimo + 2, time.time())
+        while time.time() < prossimo and not STATO['fine']:
+            if g and g['status'] == 'running' and aperta and aperta not in votato and time.time() >= quando[aperta]:
+                n, giusta = DOM[aperta]
+                r = giusta if giusta is not None and random.random() < .6 else random.randrange(n)
+                votato.add(aperta)
+                coda.append(('voto', f'{anon}#{aperta}', {'id': anon, 'q': aperta, 'a': r, 's': random.randint(1, 3)}))
+                flush()
+            time.sleep(min(.2, max(0.01, prossimo - time.time())))
+
+def verifica_b(sm):
+    righe, ok = [], bool(sm.get('lb')) and not sm.get('stop')
+    es = sm.get('es') or {}
+    for n, (k, giusta) in DOM.items():
+        v = [x for (q, _), x in VOTI.items() if q == n]
+        cnt = [sum(1 for a, _ in v if a == i) for i in range(k)]
+        e = es.get(str(n)) or {}
+        bene = e.get('cnt') == cnt
+        ok &= bene and len(v) == A.telefoni
+        righe.append(f'  domanda {n}: voti accettati {len(v):3d}/{A.telefoni}, contati dal docente {e.get("n", 0):3d}  ' + ('uguali' if bene else f'DIVERSI (attesi {cnt}, contati {e.get("cnt")})'))
+    att = {}
+    for (q, i), (a, s) in VOTI.items():
+        g = DOM[q][1]
+        att[i] = att.get(i, 0) + (0 if g is None else s if a == g else -s)
+    lb = {r['id']: r['s'] for r in sm.get('lb') or []}
+    ok &= lb == att
+    righe.append(f'Classifica: {len(lb)} righe, ' + ('punti tutti esatti' if lb == att else f'DIVERSA da quella attesa ({len(att)} telefoni; differenze {sum(1 for i in set(att) | set(lb) if att.get(i) != lb.get(i))})'))
+    sc = sorted(max(t) - min(t) for t in VISTO.values() if len(t) > A.telefoni * .8)
+    if sc:
+        righe.append(f'Cambio di schermata: tra il primo e l\'ultimo telefono passano in mediana {statistics.median(sc):.1f} s, al massimo {sc[-1]:.1f} s')
+    return righe, ok
+
 def perc(v, p):
     if not v:
         return 0
@@ -195,23 +298,24 @@ def main():
     while True:
         cod, testo = c.req('stato del game', 'GET', f'/rest/v1/games?case_id=eq.{A.caso}&select={GSEL}&order=created_at.desc&limit=1')
         a = json.loads(testo) if cod == 200 else []
-        if a and a[0]['status'] in ('lobby', 'running'):
+        if a and a[0]['status'] in (('lobby',) if B else ('lobby', 'running')):      # caso 8: mai entrare in una partita già avviata
             STATO['game'] = a[0]
             break
         if time.time() - t_cerca > 600:
             print('Nessun game aperto da 10 minuti: esco.'); return 2
         if int(time.time() - t_cerca) % 30 < 3:
-            print(f'  nessun game aperto: apri #presenta-{A.caso} e premi «Nuovo game» se serve…')
+            print('  apri il caso 8: deve essere sulla pagina con regole e QR; se la partita è già avviata premi «Ferma e ricomincia»…' if B else
+                  f'  nessun game aperto: apri #presenta-{A.caso} e premi «Nuovo game» se serve…', flush=True)
         time.sleep(3)
     gid = STATO['game']['id']
     MIS.clear(); FINESTRA.clear()
     print(f'Game {gid} (stato: {STATO["game"]["status"]}). I telefoni entrano in {A.arrivo:.0f} s.')
-    print('Sul proiettore: quando vuoi premi «Inizia il game»; quando hanno inviato tutti, «Termina game e analisi di gruppo».\n')
+    print('Sul proiettore: ' + ('premi «Inizia» e conduci la partita fino al finale.' if B else 'quando vuoi premi «Inizia il game»; quando hanno inviato tutti, «Termina game e analisi di gruppo».') + '\n', flush=True)
     ids = set()
     while len(ids) < A.telefoni:
         L = 'ABCDEFGHJKLMNPRSTUVWXYZ'
         ids.add(random.choice(L) + random.choice(L) + '-' + str(random.randint(1000, 9999)))
-    th = [threading.Thread(target=telefono, args=(a, random.uniform(0, A.arrivo)), daemon=True) for a in ids]
+    th = [threading.Thread(target=telefono_b if B else telefono, args=(a, random.uniform(0, A.arrivo)), daemon=True) for a in ids]
     t0 = time.time()
     for t in th:
         t.start()
@@ -231,12 +335,18 @@ def main():
             st = STATO['game']
             print(f'{int(time.time() - t0):4d}s  entrati {cc["entrati"]:3d}  iscritti {cc["iscritti"]:3d}  inviati {cc["inviati"]:3d}  '
                   f'riepiloghi {cc["riepiloghi"]:3d} | {len(rec) / 10:5.1f} rich/s  mediana {perc(ms, 50):4.0f} ms  '
-                  f'p95 {perc(ms, 95):5.0f} ms  max {max(ms or [0]):5.0f} ms  errori {err}')
+                  f'p95 {perc(ms, 95):5.0f} ms  max {max(ms or [0]):5.0f} ms  errori {err}', flush=True)
     STATO['fine'] = True
     durata = time.time() - t0
 
     # ---------- verifica sul database: il riepilogo scritto dal docente contiene tutti? ----------
-    cod, testo = c.req('verifica', 'GET', f'/rest/v1/games?id=eq.{gid}&select=status,partecipanti,summary')
+    for _ in range(4):                    # connessione nuova: quella iniziale, ferma da minuti, può essere stata chiusa dal server (29/12)
+        cod, testo = Conn().req('verifica', 'GET', f'/rest/v1/games?id=eq.{gid}&select=status,partecipanti,summary')
+        if cod == 200:
+            break
+        time.sleep(2)
+    if cod != 200:
+        print('ATTENZIONE: riepilogo non letto dal database, la verifica qui sotto non vale.')
     g = json.loads(testo)[0] if cod == 200 else {}
     sm = g.get('summary') or {}
     in_cl = {r['id'] for r in sm.get('lb', [])}
@@ -251,17 +361,23 @@ def main():
         v = m['ms']
         righe.append(f'{k:18s} {len(v):6d} {m["ok"]:6d} {statistics.median(v):6.0f}ms {perc(v, 95):5.0f}ms {perc(v, 99):5.0f}ms {max(v):5.0f}ms  '
                      + (', '.join(f'{c}×{n}' for c, n in m['err'].items()) or 'nessuno'))
-    righe += ['', f'Iscritti {CONTA["iscritti"]}/{A.telefoni}, risposte registrate {CONTA["inviati"]}/{A.telefoni}, '
+    righe += ['', f'Iscritti {CONTA["iscritti"]}/{A.telefoni}, risposte registrate {CONTA["inviati"]}/{A.telefoni * (len(DOM) if B else 1)}, '
                   f'rifiutate {CONTA["rifiutati"]}, invii ripetuti dopo un errore {CONTA["riprove"]}, riepiloghi letti {CONTA["riepiloghi"]}',
               f'Game sul database: stato {g.get("status")}, partecipanti {g.get("partecipanti")}, '
               f'risposte nel riepilogo {sm.get("n")}, righe in classifica {len(in_cl)}',
               'Classifica completa: sì' if sm and not mancanti else
               ('Riepilogo non ancora scritto (game non concluso)' if not sm else f'MANCANO in classifica {len(mancanti)}: {", ".join(mancanti[:20])}')]
+    if B:
+        righe = righe[:-2] + [f'Game sul database: stato {g.get("status")}, partecipanti {g.get("partecipanti")}' + (', INTERROTTA' if sm.get('stop') else '')]
+        extra, bene = verifica_b(sm)
+        righe += extra
     rep = '\n'.join(righe)
     print('\n' + rep)
     out = QUI / 'schermate'
     out.mkdir(exist_ok=True)
     (out / f'carico-{datetime.now():%Y%m%d-%H%M%S}.txt').write_text(rep, encoding='utf-8')
+    if B:
+        return 0 if bene and CONTA['rifiutati'] == 0 and CONTA['iscritti'] == A.telefoni else 1
     return 0 if sm and not mancanti and CONTA['rifiutati'] == 0 else 1
 
 if __name__ == '__main__':

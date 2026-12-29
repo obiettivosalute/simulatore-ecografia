@@ -393,7 +393,11 @@ button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent
 .tbk,.tbg{font-weight:800;font-size:clamp(16px,1.4vw,22px);margin:6px 0;color:var(--ac2)}.tbg{color:var(--ok)}
 .tbo{display:flex;align-items:center;gap:6px}.tbo i{width:18px;height:18px;border-radius:50%;background:var(--ok)}.tbo i.ko{background:var(--bad)}.tbo b{font-size:26px;margin-left:6px}
 .tbb{display:grid;gap:10px}.tbb.due{grid-template-columns:repeat(2,minmax(0,1fr))}.tbb>div{background:var(--pn2);border-radius:12px;padding:12px 16px}.tbb .ro{background:var(--ac)}.tbb b{font-size:clamp(17px,1.4vw,22px)}.tbb p{margin:4px 0 0;font-size:clamp(15px,1.2vw,19px)}
-.tbl{max-height:60vh;overflow:auto}.seg.tre{grid-template-columns:repeat(3,1fr)}.seg.tre button{font-size:22px;font-weight:800}.tbtm{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden;margin:0 0 8px}.tbtm i{display:block;height:100%;width:100%;background:var(--warn);transition:width .25s linear}
+.tbri{display:flex;flex-direction:column;gap:8px}.tbri h3{margin:0}.tbri p{margin:4px 0 0}.rih{display:flex;justify-content:space-between;align-items:center}.rih b{font-size:clamp(28px,2.8vw,52px);line-height:1}
+.ri{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;background:var(--pn2);border-radius:10px;padding:8px 12px;min-height:44px;font-size:clamp(15px,1.2vw,22px)}.ri i{position:absolute;inset:0 auto 0 0;background:rgba(53,201,138,.28)}.ri.ko i{background:rgba(224,40,60,.38)}.ri>*:not(i){position:relative}.ri span{flex:1;min-width:0}.ri b{font-size:1.15em}.ri em{font-style:normal;font-weight:800;min-width:58px;text-align:right;color:var(--ok)}.ri.ko em{color:var(--ac2)}.ri u{text-decoration:none;font-weight:800;font-size:.85em;white-space:nowrap}
+.tbco{display:flex;align-items:center;gap:16px;background:var(--ac);border-radius:14px;padding:12px 20px;margin:0 0 12px}.tbco.zero{background:#17694a}.tbco>b{font-size:clamp(48px,5vw,92px);line-height:1}.tbco strong,.tbco span{display:block}.tbco strong{font-size:clamp(19px,1.8vw,32px)}.tbco span{font-size:clamp(14px,1.15vw,20px)}
+@media(min-width:821px){.fit .tbf.fin{height:100%;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fit .fin>div{min-height:0}.fit .fin .ri{flex:1;min-height:0;max-height:76px}.fit .fin h2{margin:0 0 8px}.fit .fin h3{margin-top:0}.fit .fin .tbb>div{padding:8px 16px}.fit .fin .tbb{gap:8px}}
+.seg.tre{grid-template-columns:repeat(3,1fr)}.seg.tre button{font-size:22px;font-weight:800}.tbtm{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden;margin:0 0 8px}.tbtm i{display:block;height:100%;width:100%;background:var(--warn);transition:width .25s linear}
 .tbp-i{display:block;width:100%;height:auto;border-radius:12px}
 /* scene con il monitor: stessa griglia della pagina del caso (immagine e testo a sinistra, monitor e QR a destra) */
 .tbs2 h2{margin:0 0 6px;font-size:clamp(20px,1.9vw,32px)}.tbs2 .vit{margin:12px 0 0}
@@ -1204,6 +1208,7 @@ function route(){
  if(h==='casi')return studentHome();
  if(h==='test')return testHome();
  if(h===TB)return testB();
+ if(h.startsWith(TB+'-finale'))return testBesempio(h.slice(-1));
  if(h===TB+'-gioca')return testBgioca();
  if(getCase(h))return student(h);
  home();
@@ -1805,9 +1810,26 @@ function tbConta(R,n){const v=tbVoti(R,n),x=TBQ[n],cnt=x.o.map((_,i)=>v.filter(r
  return{cnt,n:v.length,sic:x.c==null?0:v.filter(r=>r.a!==x.c&&r.s===3).length,persa:x.c!=null&&ko*2>v.length}}
 function tbLb(R){const o={};for(const n in TBQ)for(const r of tbVoti(R,+n))o[r.id]=(o[r.id]||0)+tbPt(r);return Object.entries(o).map(([id,s])=>({id,s})).sort((a,b)=>b.s-a.s)}
 const tbOreHTML=L=>`<div class="tbo" role="img" aria-label="Ore di ansa perse: ${tbOre(L)} su 7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=tbOre(L)?'ko':''}"></i>`).join('')}<b>${tbOre(L)}</b><small>ore di ansa perse</small></div>`;
-const tbLbHTML=(lb,me)=>lb&&lb.length?lb.map(r=>`<div class="lbrow${r.id===me?' me':''}" style="break-inside:avoid"><span>${1+lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}${r.id===me?' · tu':''}</span><b>${r.s}</b></div>`).join(''):'<p class="mu">Nessun voto registrato.</p>';
 const tbMess='<div class="tbb"><div><b>Vomito e dolore in un anziano: cerca l\'occlusione</b><p>La gastroenterite si dichiara dopo, non prima.</p></div><div><b>Trovata l\'occlusione, cerca la causa</b><p>Segui le anse e guarda sempre gli orifizi erniari.</p></div><div><b>Un\'ansa ferma con liquido attorno non aspetta</b><p>Pneumatosi e gas portale sono segni tardivi: agisci prima di vederli.</p></div></div>';
-const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">${L.stop?'Risultati fino all\'interruzione':'Il finale'}</div><h2>${L.stop?'Partita interrotta':tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
+/* riepilogo finale (al posto della classifica, richiesta di Paolo 29/12/2026): per ogni domanda la percentuale di risposte esatte e se è costata un'ora di ansa. r = risposte del telefono, facoltative */
+const tbOreTx=n=>n===1?'1 ora':n+' ore';
+function tbRie(L,r){
+ const es=L.es||{},qs=Object.keys(TBQ).map(Number).filter(n=>TBQ[n].c!=null&&es[n]),tot=qs.reduce((t,n)=>t+es[n].n,0),giu=qs.reduce((t,n)=>t+es[n].cnt[TBQ[n].c],0),e1=es[1];
+ if(!tot)return'<div class="card tbri"><h3>Risposte esatte della sala</h3><p class="mu">Nessun voto registrato.</p></div>';
+ return `<div class="card tbri"><div class="rih"><h3>Risposte esatte della sala</h3><b>${pct(giu,tot)}%</b></div>
+  ${qs.map(n=>{const e=es[n],ok=e.cnt[TBQ[n].c],m=r&&(r[n]?(r[n].a===TBQ[n].c?'<u class="okc">tu ✓</u>':'<u class="koc">tu ✗</u>'):'<u class="mu">tu —</u>');return `<div class="ri${e.persa?' ko':''}"><i style="width:${pct(ok,e.n)}%"></i><span>${n}. ${esc(TBQ[n].t)}</span>${m||''}<b>${e.n?pct(ok,e.n)+'%':'—'}</b><em>${e.persa?'−1 ora':'salva'}</em></div>`}).join('')}
+  ${e1&&e1.n?`<p class="mu sm">Domanda 1, la prima impressione (senza punti): la più votata è stata «${esc(TBQ[1].o[e1.cnt.indexOf(Math.max(...e1.cnt))])}», ${pct(Math.max(...e1.cnt),e1.n)}%.</p>`:''}</div>`}
+const tbCosto=L=>{const n=tbOre(L);return `<div class="tbco${n?'':' zero'}"><b>${n}</b><div><strong>${n===1?'ora di ansa persa':'ore di ansa perse'}</strong><span>${n?`su 7: la maggioranza ha sbagliato ${n===1?'una domanda':n+' domande'}`:'su 7: la maggioranza non ha mai sbagliato'}</span></div></div>`};
+const tbFineHTML=L=>`<div class="tbf fin"><div><div class="kick">${L.stop?'Risultati fino all\'interruzione':'Il finale'}</div><h2>${L.stop?'Partita interrotta':tbFin(tbOre(L))}</h2>${tbCosto(L)}<h3>Da portare in turno domani</h3>${tbMess}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p></div>${tbRie(L)}</div>`;
+/* esempio del finale con dati inventati (100 votanti), per vedere la pagina senza giocare: pagina «Test» */
+function testBesempio(k){
+ const E={1:[[41,38,12,9],[14,72,8,6],[9,81,6,4],[12,7,16,65],[11,13,70,6],[56,44],[18,8,68,6],[12,9,71,8]],3:[[52,29,11,8],[18,58,14,10],[12,76,8,4],[27,8,31,34],[14,17,63,6],[61,39],[47,9,38,6],[13,10,69,8]],5:[[68,17,9,6],[34,41,15,10],[21,62,10,7],[33,9,29,29],[22,28,44,6],[64,36],[49,12,31,8],[17,14,58,11]]},n=E[k]?+k:3,es={};
+ E[n].forEach((cnt,i)=>{const c=TBQ[i+1].c,v=cnt.reduce((a,b)=>a+b,0);es[i+1]={cnt,n:v,persa:c!=null&&(v-cnt[c])*2>v}});
+ app.innerHTML=`<div class="pv tbw"><div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Caso 08 · Esempio con dati inventati</div><h1>C'è un virus in giro</h1></div></div></div>
+  <div class="tbc">${tbFineHTML({es})}</div>
+  <div class="bar2"><div class="row"><span class="mu sm">Esempi di finale:</span>${[1,3,5].map(x=>`<a class="btn ${x===n?'pri':'ghost'}" href="#test-b-finale-${x}">${tbOreTx(x)} · ${tbFin(x)}</a>`).join('')}</div><div class="mid"><div class="tile"><b>100</b><small>partecipanti</small></div></div></div></div>`;
+ app.classList.add('fit');
+}
 /* contenuti della scena sul telefono: testo, monitor, clip con zoom e primo piano, tabella, schede. Per una domanda: la sua clip e il quadro attuale, mai il testo della domanda */
 const tbClip=a=>(a||[]).map(k=>usScreen({clip:k},{t:'ADD',n:'addome',k:'int'},{})).join('');
 const tbImg=s=>s.img?`<img class="tbp-i" src="${esc(s.img)}" alt="La paziente all'arrivo in pronto soccorso">`:'';
@@ -1821,7 +1843,7 @@ function testHome(){
  <div class="tbs"><div class="card rings"><div class="kick">Strada A · solo qui, per prova</div><h2>Ognuno al proprio ritmo</h2><p>Come gli altri casi: il partecipante attraversa i tre tempi da solo, cerca i punti con la sonda e risponde. Le soluzioni arrivano solo alla fine.</p>
    <div class="row"><a class="btn pri" href="#presenta-caso-8">Apri la strada A</a><a class="btn ghost" href="?locale=1&prova=1#caso-8">Prova come partecipante</a></div></div>
   <div class="card rings"><div class="kick">Strada B · scelta per il caso 8 in home</div><h2>La sala gioca insieme</h2><p>Il docente guida una domanda alla volta: ${TB_SEC} secondi, scommessa da 1 a 3, risposta subito. Se sbaglia la maggioranza, l'ansa perde un'ora.</p>
-   <div class="row"><a class="btn pri" href="#test-b">Apri la strada B</a><a class="btn ghost" href="?locale=1#test-b">Prova senza accesso</a></div></div></div>
+   <div class="row"><a class="btn pri" href="#test-b">Apri la strada B</a><a class="btn ghost" href="?locale=1#test-b">Prova senza accesso</a><a class="btn ghost" href="#test-b-finale-3">Esempio di finale</a></div></div></div>
  <p class="mu sm">Nelle prove senza accesso i dati restano su questo dispositivo: apri il docente e il telefono in due schede dello stesso browser.</p>`;
 }
 /* ---- docente: regia della sala ---- */
@@ -1904,10 +1926,10 @@ function testBgioca(){
   if(!S.ok){
    if(G.status==='ended'){app.innerHTML=top+box('Partita conclusa','Segui la discussione in aula.');return}
    app.innerHTML=`${top}<div class="kick">Game simulator ecografico</div><h1>C'è un virus in giro</h1><div class="card rings"><p>Otto domande, ${TB_SEC} secondi ciascuna. Rispondi e scommetti quanto sei sicuro, da 1 a 3: se è giusta guadagni quei punti, se è sbagliata li perdi.</p>
-    <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine vedrò una classifica completamente anonima.</span></label>
+    <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine vedrò i miei punti e le percentuali di risposta di tutta la sala.</span></label>
     <div class="cgo"><button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div></div>`;
    const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{S.ok=true;S.anon=newAnon();save();db.join(G,S.anon);render();scrollTo(0,0)};return}
-  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${L.stop?'Partita interrotta dal docente':tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>${HOMEBAR}`;setStud();return}
+  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${L.stop?'Partita interrotta dal docente':tbFin(tbOre(L))}</h1>${tbCosto(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div style="margin-top:12px">${tbRie(L,S.r)}</div>${HOMEBAR}`;setStud();return}
   if(L.i===0){app.innerHTML=top+box('Sei dentro','Il game parte quando il docente lo avvia. Tieni aperta questa pagina.',`<div class="idbig" data-anon>${esc(S.anon)}</div>`);return}
   if(!s.q){mostra(`${top}<div class="kick">${esc(s.et)}</div><h2>${esc(s.h)}</h2>${tbInfo(L.i)}`);return}
   const n=s.q,x=TBQ[n],r=S.r[n],mia=r?`<p>La tua risposta: <b>${'ABCD'[r.a]}. ${esc(x.o[r.a])}</b><br>Sicurezza: <b>${r.s}</b></p>`:'<p>Non hai votato.</p>';
