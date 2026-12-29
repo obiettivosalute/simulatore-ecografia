@@ -40,7 +40,7 @@ const BASE = (ARG.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:8811/').
 const QUI = dirname(fileURLToPath(import.meta.url));
 const OUT = join(QUI, 'schermate', ...(NOME === 'android' ? [] : [NOME]));
 mkdirSync(OUT, { recursive: true });
-/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto), h (richieste rimaste senza risposta, con un finto Supabase nel browser): parti indipendenti, da lanciare insieme con PORTA diversa */
+/* --parte=a (home, telefono, esame), b (docente), c (caso di cardiologia), d (clip e casi segnalati), e (secondo caso di cardiologia), f e g (terzo e quarto), h (richieste rimaste senza risposta, con un finto Supabase nel browser), i (caso 8, in più tempi), l (pagina «Test», strada B): parti indipendenti, da lanciare insieme con PORTA diversa */
 const PARTE = (ARG.find((x) => x.startsWith('--parte=')) || '').slice(8), fa = (p) => !PARTE || PARTE === p;
 const PORTA = +process.env.PORTA || 9333, W = D.w, H = D.h;
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -131,9 +131,9 @@ try {
   await apri(''); await pulisci(); await apri('');
   const ridotto = await js('matchMedia("(prefers-reduced-motion: reduce)").matches');
   if (ridotto) { console.log('  nota: questo PC chiede "animazioni ridotte" (impostazione di Windows). Per la prova le riattivo.'); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }); await apri(''); }
-  verifica('la home si apre con i sette casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===7'));
+  verifica('la home si apre con gli otto casi', await js('!!document.querySelector(".hm h1")&&document.querySelectorAll(".cc a").length===8'));
   verifica('niente scorrimento orizzontale', await js('document.documentElement.scrollWidth<=innerWidth+1'), await js('document.documentElement.scrollWidth+" px su "+innerWidth'));
-  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/paziente-donna-87.jpg","img/caso-4-ingresso.jpg","img/paziente-donna-35.jpg","img/caso-5-ingresso.jpg","img/caso-5-ecg.jpg","img/paziente-uomo-42.jpg","img/caso-6-ingresso.jpg","img/caso-6-ecg.png","img/paziente-donna-73.jpg","img/caso-7-ingresso.jpg","img/caso-7-ecg.jpg","img/caso-5-rx.jpg","img/caso-4-ecg.png","img/caso-4-rx.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
+  const imgs = await js('Promise.all(["img/paziente.jpg","img/paziente-donna.jpg","img/paziente-uomo2.jpg","img/paziente-donna-87.jpg","img/caso-4-ingresso.jpg","img/paziente-donna-35.jpg","img/caso-5-ingresso.jpg","img/caso-5-ecg.jpg","img/paziente-uomo-42.jpg","img/caso-6-ingresso.jpg","img/caso-6-ecg.png","img/paziente-donna-73.jpg","img/caso-7-ingresso.jpg","img/paziente-donna-78.jpg","img/caso-8-ingresso.jpg","img/caso-7-ecg.jpg","img/caso-5-rx.jpg","img/caso-4-ecg.png","img/caso-4-rx.jpg","img/logo-poliambulanza.svg","img/sfondo-sonda.jpg","img/sfondo-equipe.jpg"].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0?"":u);i.onerror=()=>r(u);i.src=u})))');
   verifica('pazienti, logo e sfondi caricati', imgs.every((x) => !x), imgs.filter(Boolean).join(', '));
   await foto('1-home');
 
@@ -270,7 +270,7 @@ try {
   await js('closeSheet()'); await pausa(300);
   verifica('in fondo ai risultati: «Vai alla home page dei casi» sempre visibile', await inVista('.hbar a'));
   await tocca('.hbar a');
-  verifica('«Home dei casi» per i partecipanti: i sette casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===7'));
+  verifica('«Home dei casi» per i partecipanti: gli otto casi, senza QR', await aspetta('location.hash==="#casi"&&document.querySelectorAll(".cc.sc a").length===8'));
   await pausa(1700);
   verifica('  ogni caso mostra il suo stato', await js('[...document.querySelectorAll(".cc.sc .go")].every(e=>!/…/.test(e.textContent))'), await js('[...document.querySelectorAll(".cc.sc .go")].map(e=>e.textContent).join(" | ")'));
   await foto('4-home-casi');
@@ -654,6 +654,95 @@ await js('location.hash="presenta-caso-1"'); await schermo(1366, 768, false); aw
   await tocca('#end'); await tocca('#end');
   verifica('  secondo tentativo: analisi di gruppo con il partecipante', await aspetta('location.hash==="#analisi-g1"&&!!document.querySelector("#dxb")&&__DB.games[0].status==="ended"&&__DB.games[0].summary.n===1', 6000));
   await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier }); await apri('', true); await pulisci(); await schermo(W, H, true);
+  }
+  if (fa('i')) {
+  /* --- 9. caso 8: quadro in più tempi, sonda e domande --- */
+  console.log('\n9. Caso 8 (strada A): tempi, sonda, domande');
+  await schermo(W, H, true); await apri('#caso-8'); await pulisci(); await apri('#caso-8');
+  const dritto = () => js('document.documentElement.scrollWidth<=innerWidth+1');
+  await tocca('#demoStart'); await aspetta('!!document.querySelector("#acc")'); await tocca('#acc'); await tocca('#go');
+  verifica('tempo 1: testo, parametri e due domande', await aspetta('/12 ore/.test(document.querySelector(".kick").textContent)&&document.querySelectorAll(".opts").length===2&&document.querySelectorAll(".vit>div").length===6') && await dritto()); await foto('9-tempo1');
+  await tocca('input[name=q1][value="0"]'); await tocca('#tav');
+  verifica('  domanda senza risposta: avvisa prima di proseguire', await js('/Senza risposta: 1/.test(document.querySelector("#tav").textContent)'));
+  await tocca('input[name=q2][value="1"]'); await tocca('#tav');
+  verifica('tempo 2: parametri con il valore precedente, nessuna domanda prima della sonda', await aspetta('/16 ore/.test(document.querySelector(".kick").textContent)&&document.querySelectorAll(".era").length>=5&&!document.querySelector(".opts")')); await foto('9-tempo2');
+  const punto = async (id, alt) => {
+    const c = await WIN(id); /* col dito la sonda sta 42 unità sopra il tocco */
+    await trascina(await sulPaziente('#exSvg', 640, 676), await sulPaziente('#exSvg', c[0], c[1] + 42), 40);
+    const ok = await aspetta(`!document.querySelector("#sheet").hidden&&document.querySelector("#shIn").dataset.z==="${id}"`, 2500);
+    verifica(`  punto ${id}: la clip si apre e si muove`, ok && await aspetta('[...document.querySelectorAll("#sheet video")].length>0&&[...document.querySelectorAll("#sheet video")].every(v=>v.videoWidth>0&&v.currentTime>0)'));
+    if (!ok) return; await foto('9-punto-' + id);
+    await tocca('#sheet [data-g=alterato]'); await js(`[...document.querySelectorAll("#sheet input[name=alt]")].find(i=>i.value.startsWith(${JSON.stringify(alt)})).click()`); await tocca('#ok'); await pausa(200);
+  };
+  await tocca('#tav'); verifica('  si cerca un solo punto', await aspetta('document.querySelectorAll(".pt").length===1')); await foto('9-esame');
+  await tocca('#next'); verifica('  punto non confermato: avvisa', await js('/Da confermare: 1/.test(document.querySelector("#next").textContent)'));
+  await punto('ten', 'Tenue dilatato'); await tocca('#next');
+  await aspetta('!!document.querySelector("input[name=q4]")'); await tocca('input[name=q4][value="0"]'); await tocca('#tav');
+  verifica('tempo 3, 17 ore', await aspetta('/17 ore/.test(document.querySelector(".kick").textContent)')); await tocca('#tav');
+  await punto('omb', 'Ansa intestinale'); await punto('ans', 'Ansa che non'); await tocca('#next');
+  await aspetta('!!document.querySelector("input[name=q6]")'); await tocca('input[name=q6][value="1"]'); await tocca('#tav');
+  verifica('tempo 3, 18 ore: lattati 4,2', await aspetta('/18 ore/.test(document.querySelector(".kick").textContent)&&/4,2/.test(document.querySelector(".vit").textContent)')); await tocca('#tav');
+  await punto('feg', 'Gas nel'); await tocca('#next');
+  verifica('diagnosi e decisione', await aspetta('document.querySelectorAll("input[name=d]").length===5&&document.querySelectorAll("input[name=c]").length===4'));
+  await tocca('input[name=d][value="2"]'); await tocca('input[name=c][value="2"]'); await tocca('#send'); await tocca('#yes'); await tocca('#demoEnd');
+  verifica('risultati: quattro domande e punteggio 16 su 17', await aspetta('/Le domande del caso/.test(document.body.textContent)&&/16\\/17/.test(document.querySelector(".lbrow.me").textContent)') && await dritto(), await js('(document.querySelector(".lbrow.me")||{}).textContent')); await foto('9-risultati');
+  await schermo(1366, 768, false); await apri('#presenta-caso-8'); await js('sessionStorage.clear()');
+  verifica('pagina del caso in una schermata, timer 08:00', await aspetta('document.querySelector("#tm")&&document.querySelector("#tm").textContent==="08:00"') && await js(tutto)); await foto('9-docente');
+  await tocca('#start'); await aspetta('!!document.querySelector("#sim")'); await tocca('#sim'); await tocca('#end'); await tocca('#end');
+  verifica('analisi: evoluzione e domande', await aspetta('document.querySelectorAll("#qz .tbt tr").length===5&&document.querySelectorAll("#qz .hb").length===14')); await tocca('#qzb');
+  verifica('  risposte esatte su richiesta', await js('document.querySelectorAll("#qz .hb.ok").length===3')); await foto('9-analisi');
+  await tocca('#appr'); verifica('  approfondimento', await aspetta('/1 di 4/.test(document.querySelector("#shT").textContent)')); await pulisci();
+  }
+  if (fa('l')) {
+  /* --- 10. strada B: docente e telefono insieme (telefono in un iframe), in locale e con un finto Supabase --- */
+  const finto = `(()=>{const DB=window.__DB=(parent!==window&&parent.__DB)||{games:[],players:[],responses:[]},vero=window.fetch;let n=0;
+    window.fetch=(u,o={})=>{u=String(u);if(!u.includes('supabase.co'))return vero(u,o);const m=o.method||'GET',U=new URL(u),t=U.pathname.split('/').pop(),b=o.body?JSON.parse(o.body):null;
+      const f=x=>['id','case_id','game_id'].every(k=>{const v=U.searchParams.get(k);return !v||String(x[k])===v.replace(/^eq\\./,'')});let s=200,j=null;
+      if(m==='GET')j=DB[t].filter(f).slice().reverse();else if(m==='PATCH'){DB[t].filter(f).forEach(x=>Object.assign(x,b));s=204}
+      else if(t==='games'){const g={id:'g'+(DB.games.length+1),started_at:null,ended_at:null,reveal:false,summary:null,...b};DB.games.push(g);j=[g];s=201}
+      else if((b.anon_id||'').length>12)s=400;else if(t==='responses'&&DB.games.find(g=>g.id===b.game_id).status!=='running')s=403;
+      else if(DB[t].some(x=>x.game_id===b.game_id&&x.anon_id===b.anon_id))s=409;else{DB[t].push(b);s=201}
+      return Promise.resolve(new Response(j===null?null:JSON.stringify(j),{status:s}))}})()`;
+  for (const online of [false, true]) {
+    console.log('\n10. Strada B, ' + (online ? 'finto Supabase' : 'in locale'));
+    let idS = null; const storte = []; if (online) idS = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: finto })).identifier;
+    await schermo(1366, 768, false); await apri('', online); await pulisci(); if (online) await js(`localStorage.setItem('${LS}sb',JSON.stringify({access_token:'x',refresh_token:'x',email:'p',t:Date.now()}))`);
+    if (!online) { await apri('#test'); verifica('pagina «Test» con le due strade', await js('document.querySelectorAll(".tbs .card").length===2')); await foto('10-test'); }
+    await apri('#test-b', online);
+    verifica('regole e QR', await aspetta('!!document.querySelector("#qrc svg")&&!!document.querySelector("#av")')); if (!online) await foto('10-regole');
+    await js(`(()=>{const f=document.createElement('iframe');f.id='tel';f.style.cssText='position:fixed;left:-3000px;top:0;width:390px;height:844px';f.src=location.pathname+location.search+'#test-b-gioca';document.body.appendChild(f)})()`);
+    const T = 'document.querySelector("#tel").contentDocument', tt = (e, ms) => aspetta(e.replaceAll('$$', T), ms), tc = (s) => js(`${T}.querySelector(${JSON.stringify(s)}).click()`);
+    await tt('!!$$.querySelector("#acc")'); await tc('#acc'); await tc('#go');
+    verifica('telefono in attesa, contato dal docente', await tt('!!$$.querySelector(".idbig")') && await aspetta('document.querySelector("#np").textContent==="1"'));
+    /* risposte del telefono [scelta, sicurezza]; domanda 2 sbagliata, 4 lasciata scadere */
+    const RT = { 1: [0, 2], 2: [0, 3], 3: [1, 2], 4: null, 5: [2, 1], 6: [1, 1], 7: [2, 3], 8: [2, 3] }; let ok = true, punti = 0;
+    await tocca('#av'); verifica('scena: monitor e testo; telefono «Guarda lo schermo»', await aspetta('!!document.querySelector(".mon")') && await tt('/Guarda lo schermo/.test($$.body.textContent)')); if (!online) await foto('10-scena');
+    const misura = async () => { const d = await js('[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight,[...document.querySelectorAll(".tbc *")].some(e=>e.getBoundingClientRect().right>innerWidth+1)]'); if (d[0] > 1 || d[1] > 1 || d[2]) storte.push((await js('[...document.querySelectorAll(".tbc h2")].pop().textContent.slice(0,30)')) + ' ' + d); };
+    for (let passo = 0; passo < 30 && !(await js('!!document.querySelector("#nuova")')); passo++) {
+      if (!await js('!!document.querySelector("#apri")')) { await misura(); await tocca('#av'); await pausa(200); continue; }
+      const n = +(await js('parseInt([...document.querySelectorAll(".tbc h2")].pop().textContent)')), r = RT[n];
+      if (n === 4 && !online) { await tocca('#apri'); ok = await aspetta('!!document.querySelector("#svela")', 32000); verifica('  voto chiuso da solo allo scadere del tempo', ok); await tocca('#svela'); continue; }
+      await tocca('#apri');
+      if (r) {
+        if (!await tt('$$.querySelectorAll("input[name=a]").length>1')) { verifica('  domanda ' + n + ' sul telefono', false); break; }
+        if (n === 3 && !online) { await js(`document.querySelector('#tel').style.cssText='position:fixed;left:0;top:0;z-index:99;width:390px;height:768px;border:0'`); await pausa(300); await foto('10-telefono'); await js(`document.querySelector('#tel').style.left='-3000px'`); }
+        await tc(`input[name=a][value="${r[0]}"]`); await tc(`[data-s="${r[1]}"]`); await tc('#inv');
+        if (!await aspetta('document.querySelector("#nd").textContent==="1"')) verifica('  voto ' + n + ' arrivato', false);
+        if (n > 1) punti += n === 2 ? -r[1] : r[1];
+      }
+      if (n === 3 && !online) { await tocca('#sim'); await pausa(300); }
+      await tocca('#chiudi'); await aspetta('!document.querySelector("#chiudi")');
+      if (n === 1) verifica('  domanda 1: nessuna soluzione, nessuna ora persa', await js('!document.querySelector("#svela")&&!document.querySelector(".tbo .ko")'));
+      else { verifica(`  domanda ${n}: soluzione nascosta fino a «Mostra la risposta»`, await js('!document.querySelector(".tbr.ok")')); await tocca('#svela'); await aspetta('!!document.querySelector(".tbr.ok")'); if (n === 2) verifica('  maggioranza sbagliata: un\'ora persa; telefono −3', await js('document.querySelectorAll(".tbo .ko").length===1') && await tt('/Sbagliata: −3/.test($$.body.textContent)')); if (n === 3 && !online) await foto('10-domanda'); }
+    }
+    await misura(); verifica('ogni schermata del docente sta nel proiettore 1366x768, senza scorrere', !storte.length, storte.join(' | '));
+    verifica('finale: classifica e tre messaggi, anche sul telefono', await js('document.querySelectorAll(".tbb>div").length===3&&document.querySelectorAll(".tbl .lbrow").length>0') && await tt('/Partita conclusa/.test($$.body.textContent)')); await foto('10-finale' + (online ? '-online' : ''));
+    const lb = await js(`+${T}.querySelector(".lbrow.me b").textContent`); verifica('  punti del telefono uguali in classifica', lb === punti && await js(`/punti ${punti}$/.test(${T}.querySelector(".top").textContent.trim())`), lb + ' attesi ' + punti);
+    if (online) verifica('  una riga per voto, ID entro 12 caratteri', await js('__DB.responses.length===7&&__DB.responses.every(r=>r.anon_id.length<=12)&&__DB.games[0].status==="ended"'));
+    await js('location.hash="storico"'); await aspetta('!!document.querySelector(".sto a.btn")'); await tocca('.sto a.btn'); verifica('  riapribile dallo storico', await aspetta('/Strada B/i.test(document.querySelector(".kick").textContent)&&!!document.querySelector(".tbl .lbrow")'));
+    if (idS) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: idS });
+    await apri('', online); await pulisci(); await schermo(W, H, true);
+  }
   }
   /* --- 7. collegamento vero a Supabase (solo con --online; non lascia risposte) --- */
   if (ONLINE) {

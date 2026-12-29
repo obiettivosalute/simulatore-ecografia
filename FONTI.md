@@ -74,6 +74,18 @@ Casi 6 e 7 (`caso-6`, `caso-7`), dalle presentazioni del cardiologo «Caso_clini
 
 Non usata: l'immagine M-mode della diapositiva 14 della dissezione (proviene da ResearchGate, licenza non indicata).
 
+Caso 8 (`caso-8`) e pagina «Test», dalla presentazione «C'è un virus in giro» della dott.ssa Consoli (cartella locale). Paolo riferisce (29/12/2026) che le immagini sono state create dalla docente. Controllo del 29/12/2026: nessun nome, codice o data visibile; coperti marchio dell'apparecchio e barra dei grigi, lasciata la scala in centimetri; metadati rimossi. H.264 crf 25.
+
+| ID | File | Contenuto | Autore |
+|---|---|---|---|
+| addome-tenue | addome_tenue-dilatato.mp4 | Anse del tenue dilatate | Docenti del corso (L. Consoli) |
+| addome-ernia, addome-ernia-lin | addome_ernia-convex.mp4, addome_ernia-lineare.mp4 | Ansa nel sacco erniario | Docenti del corso (L. Consoli); origine da confermare con la docente |
+| addome-ansa-ferma | addome_ansa-ferma.mp4 | Ansa ferma, liquido libero | Docenti del corso (L. Consoli) |
+| addome-gas-portale | addome_gas-portale.mp4 | Gas nel sistema portale | Docenti del corso (L. Consoli) |
+| (paziente, scena) | img/paziente-donna-78.jpg, img/caso-8-ingresso.jpg | Paziente e arrivo in PS | Generate con IA (Figma Weave, Nano Banana 2.1) |
+
+Non usate, perché portano il marchio di altri ospedali o sembrano figure di altri: clip «ritenzione gastrica» (Medizin 1, Uni Erlangen), pneumatosi (Albertinen-Krankenhaus Hamburg, sonographiebilder.de), pannello A-D sull'ansa ischemica, fegato Samsung RS80A, immagine «Clip 2» dell'ernia (sembra generata con IA).
+
 ## Candidati già verificati in ALS_IRC, non ancora copiati qui (utili per i casi)
 - FAST positiva Morison **in movimento** (oggi abbiamo solo un'immagine fissa): Gillman et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Clinician-performed-resuscitative-ultrasonography-for-the-initial-evaluation-and-resuscitation-of-1757-7241-17-34-S1.ogv
 - PNX, doppio lung point: Volpicelli et al., CC BY 2.0, https://commons.wikimedia.org/wiki/File:Unusual-new-signs-of-pneumothorax-at-lung-ultrasound-2036-7902-5-10-S1.ogv

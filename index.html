@@ -379,6 +379,20 @@ button.xs{min-height:34px;min-width:34px;padding:2px 10px;background:transparent
 #pmsg{color:var(--warn)}
 @media(max-width:820px){.pts-g{grid-template-columns:minmax(0,1fr)}.pts-g .manq{position:static}.savebar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-radius:12px}.savebar .row{width:100%;display:grid;grid-template-columns:1fr 1.6fr}}
 @media(max-width:820px){.an-g,.band,.pv-g{grid-template-columns:minmax(0,1fr)}.band .im{min-height:160px}.hm{background:linear-gradient(180deg,rgba(6,11,31,.9),rgba(6,11,31,.8)),url(img/sfondo-sonda.jpg) 70% center/cover no-repeat}.steps{grid-template-columns:minmax(0,1fr)}.logo{height:34px}}
+/* caso in più tempi e pagina Test */
+.vit .era{color:var(--warn);font-size:12px}
+.tbt{width:100%;border-collapse:collapse;margin:12px 0;font-size:clamp(16px,1.5vw,24px)}.tbt.sm{font-size:15px}.tbt th,.tbt td{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}.tbt th{color:var(--mu)}.tbt td:first-child{font-weight:800}
+.qzg,.tbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:14px 0}
+.tbw{display:flex!important;flex-direction:column;min-height:calc(100dvh - 40px);gap:12px}.tbc{flex:1}.tbc h2{font-size:clamp(24px,2.6vw,42px);margin:4px 0 12px}.tbp,.tbn{font-size:clamp(17px,1.55vw,25px);line-height:1.4}.tbn{margin:12px 0 6px}
+.tbf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}.tbf.q{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tbf .qrc .qr{width:min(100%,300px)}
+.tbh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tbf.q .tbh{grid-template-columns:minmax(0,1fr)}
+.tbr{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;background:var(--pn2);border:2px solid transparent;border-radius:12px;padding:12px 16px;min-height:60px;font-size:clamp(16px,1.4vw,23px)}.tbr i{position:absolute;inset:0 auto 0 0;background:rgba(143,163,216,.25);transition:width .5s}.tbr>*:not(i){position:relative}.tbr em{font-style:normal;font-weight:800}.tbr span{flex:1}.tbr.ok{border-color:var(--ok)}.tbr.ok i{background:rgba(53,201,138,.3)}
+.tbk,.tbg{font-weight:800;font-size:clamp(16px,1.4vw,22px);margin:6px 0;color:var(--ac2)}.tbg{color:var(--ok)}
+.tbo{display:flex;align-items:center;gap:6px}.tbo i{width:18px;height:18px;border-radius:50%;background:var(--ok)}.tbo i.ko{background:var(--bad)}.tbo b{font-size:26px;margin-left:6px}
+.tbb{display:grid;gap:10px}.tbb.due{grid-template-columns:repeat(2,minmax(0,1fr))}.tbb>div{background:var(--pn2);border-radius:12px;padding:12px 16px}.tbb .ro{background:var(--ac)}.tbb b{font-size:clamp(17px,1.4vw,22px)}.tbb p{margin:4px 0 0;font-size:clamp(15px,1.2vw,19px)}
+.tbl{max-height:60vh;overflow:auto}.seg.tre{grid-template-columns:repeat(3,1fr)}.seg.tre button{font-size:22px;font-weight:800}.tbtm{height:10px;border-radius:5px;background:var(--pn2);overflow:hidden;margin:0 0 8px}.tbtm i{display:block;height:100%;width:100%;background:var(--warn);transition:width .25s linear}
+.wide2{grid-template-columns:1fr 1fr;max-width:1100px}.tbc .us .scr{max-height:58vh}.tbc .wide2 .us .scr{height:44vh;aspect-ratio:auto}
+@media(max-width:820px){.tbf,.tbf.q,.tbh,.tbb.due,.wide2{grid-template-columns:minmax(0,1fr)}.tbw .tbo small{display:none}}
 </style>
 </head>
 <body>
@@ -429,12 +443,17 @@ const WIN={
  a4cm:{n:'Apicale 4 camere modificata, color e CW',b:'Apicale 4 C modificata',t:'A4C-MOD',k:'eco',x:540,y:518,s:{x:540,y:486,r:140,a:[640,486]}},
  a4vd:{n:'Apicale 4 camere, ventricolo destro',b:'Apicale, ventricolo dx',t:'VD',k:'eco',x:540,y:518,s:{x:540,y:486,r:140,a:[640,486]}},
  sbsx:{n:'Sottocostale asse corto',b:'Sottocost. asse corto',t:'SOTTOC',k:'eco',x:436,y:500,s:{x:438,y:500,r:238,a:[548,398]}},
- sste:{n:'Soprasternale, arco aortico',b:'Sopra\u00ADsternale',t:'SOPRAST',k:'eco',x:434,y:262,s:{x:436,y:262,r:292,a:[552,238]}}
+ sste:{n:'Soprasternale, arco aortico',b:'Sopra\u00ADsternale',t:'SOPRAST',k:'eco',x:434,y:262,s:{x:436,y:262,r:292,a:[552,238]}},
+ /* addome, caso 8 (ris = riservati: non compaiono nel modulo dei casi segnalati) */
+ ten:{n:'Fianco sinistro (anse del tenue)',t:'TEN',k:'int',x:528,y:500,ris:true},
+ omb:{n:'Ombelico (parete addominale)',t:'OMB',k:'int',x:434,y:550,ris:true},
+ ans:{n:'Fianco destro (anse intestinali)',t:'ANS',k:'int',x:348,y:560,ris:true},
+ feg:{n:'Fegato (sottocostale destra)',t:'FEG',k:'int',x:372,y:484,ris:true}
 };
 /* punti da cercare con la sonda e proposti nel modulo dei casi segnalati (le proiezioni cardiache no) */
-const WIN_KEYS=Object.keys(WIN).filter(k=>!WIN[k].s);
+const WIN_KEYS=Object.keys(WIN).filter(k=>!WIN[k].s&&!WIN[k].ris);
 /* impostazioni "da ecografo" mostrate sopra la clip, per tipo di finestra */
-const PROBE={lung:['Lineare','Polmone','6 cm'],base:['Convex','Torace-addome','15 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],aorta:['Convex','Aorta','18 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm'],eco:['Phased array','Cardiaco','']};
+const PROBE={lung:['Lineare','Polmone','6 cm'],base:['Convex','Torace-addome','15 cm'],card:['Phased array','Cardiaco','16 cm'],ivc:['Convex','Addome','16 cm'],aorta:['Convex','Aorta','18 cm'],abd:['Convex','FAST','16 cm'],pel:['Convex','FAST','14 cm'],eco:['Phased array','Cardiaco',''],int:['Convex','Addome','']};
 const ALT={
  lung:['Assenza di sliding pleurico','B-lines multiple (sindrome interstiziale)','Consolidamento','Versamento pleurico','Lung point'],
  base:['Versamento pleurico','Consolidamento polmonare basale','Liquido libero sottodiaframmatico'],
@@ -452,7 +471,8 @@ const PAZ={
  donna35:{img:'img/paziente-donna-35.jpg',nome:'donna, 35 anni',lid:['#b58776','#b58776'],cr:'#5b3f36',ex:[409.5,457],ey:131.5,rx:12,ry:6.5},
  uomo42:{img:'img/paziente-uomo-42.jpg',nome:'uomo, 42 anni',lid:['#b6887d','#c08f82'],cr:'#3a2820',ex:[408,457],ey:131.5,rx:12.5,ry:6.5},
  donna73:{img:'img/paziente-donna-73.jpg',nome:'donna, 73 anni',lid:['#b78878','#c59384'],cr:'#6b4a3e',ex:[411,462.5],ey:131.5,rx:12.5,ry:6.5},
- donna87:{img:'img/paziente-donna-87.jpg',nome:'donna anziana',lid:['#d3a793','#d3a793'],cr:'#6b4a3e',ex:[409,458],ey:131,rx:12,ry:6.5}
+ donna87:{img:'img/paziente-donna-87.jpg',nome:'donna anziana',lid:['#d3a793','#d3a793'],cr:'#6b4a3e',ex:[409,458],ey:131,rx:12,ry:6.5},
+ donna78:{img:'img/paziente-donna-78.jpg',nome:'donna, 78 anni',lid:['#b98f85','#c39c92'],cr:'#6b4a3e',ex:[413,463.5],ey:134.8,rx:11,ry:6}
 };
 
 /* ================= LIBRERIA CLIP REALI (cartella clip/, fonti in FONTI.md) =================
@@ -462,6 +482,7 @@ const PAZ={
 const CM='https://commons.wikimedia.org/wiki/File:';
 const PA='https://www.thepocusatlas.com';
 const DOC={doc:true,a:'Docenti del corso (cardiologia)',l:'materiale didattico del corso',o:'immagini originali del caso clinico',u:'',r:[1536,796]};
+const DOCA={doc:true,a:'Docenti del corso (L. Consoli)',l:'materiale didattico del corso',o:'immagini fornite dalla docente',u:''};
 const LIB={
  'polmone-sliding':{f:'polmone_normale_scivolamento.mp4',d:'Polmone: sliding pleurico presente',a:'The POCUS Atlas',l:'CC BY-NC 4.0',o:'«Lung Slide»',u:PA},
  'polmone-mmode-normale':{f:'polmone_m-mode_riva-del-mare.jpg',d:'Polmone: M-mode, segno della riva del mare (immagine fissa)',a:'Tinss',l:'CC BY-SA 4.0',o:'Sea shore sign on a lung ultrasound.jpg',u:CM+'Sea_shore_sign_on_a_lung_ultrasound.jpg'},
@@ -527,7 +548,12 @@ const LIB={
  'cardio4-tricuspide':{f:'cardio4_tricuspide.mp4',d:'Cardiologia, caso 7: color Doppler sulla tricuspide',tt:'Color Doppler',...DOC,r:[636,434]},
  'cardio4-tapse':{f:'cardio4_tapse.jpg',d:'Cardiologia, caso 7: TAPSE in M-mode (immagine fissa)',tt:'TAPSE',...DOC,r:[636,434]},
  'cardio4-paps':{f:'cardio4_paps.jpg',d:'Cardiologia, caso 7: stima della PAPs (immagine fissa)',tt:'Stima della PAPs',nr:true,...DOC,r:[636,434]},
- 'cardio4-vci':{f:'cardio4_vci.mp4',d:'Cardiologia, caso 7: vena cava inferiore',...DOC,r:[636,434]}
+ 'cardio4-vci':{f:'cardio4_vci.mp4',d:'Cardiologia, caso 7: vena cava inferiore',...DOC,r:[636,434]},
+ 'addome-tenue':{f:'addome_tenue-dilatato.mp4',d:'Addome, caso 8: anse del tenue dilatate, contenuto «to-and-fro»',...DOCA,r:[1536,796]},
+ 'addome-ernia':{f:'addome_ernia-convex.mp4',d:'Addome, caso 8: ansa nel sacco erniario, sonda convex',tt:'Sonda convex',...DOCA,r:[722,626]},
+ 'addome-ernia-lin':{f:'addome_ernia-lineare.mp4',d:'Addome, caso 8: ansa nel sacco erniario, sonda lineare',tt:'Sonda lineare',...DOCA,r:[444,414]},
+ 'addome-ansa-ferma':{f:'addome_ansa-ferma.mp4',d:'Addome, caso 8: ansa ferma con liquido libero tra le anse',...DOCA,r:[600,376]},
+ 'addome-gas-portale':{f:'addome_gas-portale.mp4',d:'Addome, caso 8: gas nel sistema portale',...DOCA,r:[1536,796]}
 };
 const CLIP_DIR='clip/';
 const credit=c=>`${c.a} · ${c.l} · ${c.o}`;
@@ -701,9 +727,47 @@ const DEFAULT_CASES=[
  approfondimento:[{titolo:'Quando serve l\'eco urgente nell\'IMA?',blocchi:[['Quando eseguire o ripetere l\'esame al letto','Un nuovo soffio, l\'ipotensione improvvisa o l\'edema polmonare richiedono un\'eco immediata. Nello shock il soffio può essere assente.'],['Cosa cercare in 2D','Valutare cinetica regionale e funzione biventricolare. Un emopericardio con segni di tamponamento suggerisce una rottura della parete libera.'],['Color Doppler sul setto e sulla mitrale','Cercare in più proiezioni uno shunt da rottura del setto o un\'insufficienza mitralica acuta da rottura di un muscolo papillare.'],['Non ritardare la riperfusione','Se si sospetta un\'occlusione coronarica acuta, l\'ecocardiogramma non deve ritardare la riperfusione.']],quadri:[['clip/cardio4_psax-color.mp4','Il caso: asse corto','Il getto sistolico attraversa il setto anteriore e raggiunge il ventricolo destro.',[636,434]],['clip/cardio4_papillare.mp4','Altro paziente: 2D','Rottura papillare in IMA inferiore: eversione completa del lembo posteriore con apparato sottovalvolare.',[1016,708]],['clip/cardio4_papillare-color.mp4','Altro paziente: color','Rottura papillare in IMA inferiore, color Doppler.',[1016,708]]],fonte:'Linee guida ESC 2023 sulle sindromi coronariche acute. EACVI 2025, Cardiac ultrasound in cardiovascular emergency and critical care. Consenso ESC 2024 sul DIV postinfartuale.',doi:['10.1093/eurheartj/ehad191','10.1093/ehjci/jeaf246','10.1093/eurheartj/ehae363']},
   {titolo:'IMA anteriore o Takotsubo apicale?',img:'clip/cardio4_a4c.mp4',r:[636,434],dida:'L\'apice è acinetico. Per valutare le altre pareti, confrontare la due camere e l\'asse corto.',blocchi:[['IMA anteriore','L\'acinesia segue in genere il territorio della discendente anteriore e interessa la parete anteriore, il setto e l\'apice.'],['Takotsubo apicale','L\'acinesia medio-apicale è spesso circonferenziale e supera i confini di un singolo territorio coronarico. Valutare anche i segmenti medi inferiori e inferolaterali.'],['Quali reperti orientano la diagnosi in questo caso?','L\'assottigliamento anterosettale e la discontinuità del setto con shunt sinistro-destro orientano verso un IMA evoluto con rottura settale.'],['Attenzione','Il SAM può comparire in entrambi i quadri. Con ST persistentemente sopraslivellato, coronarografia urgente.']],fonte:'Citro et al., consenso EACVI e JSE sulla Takotsubo, 2020. Ghadri et al., International Expert Consensus Document on Takotsubo Syndrome, parte II, 2018. EACVI 2025.',doi:['10.1093/ehjci/jeaa149','10.1093/ehjci/jeaf246']},
   {titolo:'Il SAM causa ostruzione all\'efflusso?',img:'clip/cardio4_cw-efflusso.jpg',r:[636,434],dida:'In cinque camere, il picco sistolico tardivo suggerisce un\'ostruzione dinamica dell\'efflusso.',blocchi:[['2D per riconoscere il SAM','Con l\'apice acinetico, l\'ipercinesia basale può restringere l\'efflusso sinistro. In sistole il lembo mitralico anteriore si sposta verso il setto.'],['Color e Doppler pulsato per localizzare il getto','Cercare l\'aliasing sotto la valvola aortica. Spostare il volume campione verso l\'aorta per capire dove il flusso accelera.'],['Doppler continuo per misurare il gradiente','Allineare il fascio al getto. Il profilo a pugnale ha un picco tardivo. Escludere la contaminazione da rigurgito mitralico prima di calcolare il gradiente.'],['Attenzione agli inotropi','Gli inotropi possono aggravare l\'ostruzione. Verificare il gradiente prima di aumentarne la dose.']],fonte:'Khan et al., Eur Heart J Acute Cardiovasc Care, 2013. Consenso EACVI, ACVC ed EACTAIC sull\'ecografia cardiaca in emergenza, 2025.',doi:['10.1177/2048872612471204','10.1093/ehjci/jeaf246']},
-  {titolo:'Che cosa misura il gradiente del DIV?',img:'clip/cardio4_cw-setto.jpg',r:[636,434],dida:'La Vmax si avvicina a 4 m/s. A 4 m/s esatti, ΔP = 4 × Vmax² = 64 mmHg.',blocchi:[['Color Doppler per confermare la rottura','Esplorare il setto in più piani, anche in apicale modificata. Identificare sede, direzione e numero dei getti attraverso il difetto.'],['Cosa significa «restrittivo»','Un getto veloce indica che in sistole le pressioni ventricolari restano diverse. Per quantificare lo shunt occorre stimare il rapporto Qp/Qs.'],['L\'effetto del SAM in questa paziente','Con l\'ostruzione all\'efflusso, la pressione del ventricolo sinistro supera quella aortica. Per stimare la pressione sistolica del ventricolo destro usare il rigurgito tricuspidale.'],['Urgenza','Anche con un gradiente elevato, il DIV postinfartuale richiede una valutazione cardiochirurgica urgente.']],fonte:'Schlotter et al., consenso ESC sul DIV postinfartuale, Eur Heart J, 2024. Deri ed English, Echo Res Pract, 2018, figura 1.',doi:['10.1093/eurheartj/ehae363','10.1530/ERP-17-0062']}]}
+  {titolo:'Che cosa misura il gradiente del DIV?',img:'clip/cardio4_cw-setto.jpg',r:[636,434],dida:'La Vmax si avvicina a 4 m/s. A 4 m/s esatti, ΔP = 4 × Vmax² = 64 mmHg.',blocchi:[['Color Doppler per confermare la rottura','Esplorare il setto in più piani, anche in apicale modificata. Identificare sede, direzione e numero dei getti attraverso il difetto.'],['Cosa significa «restrittivo»','Un getto veloce indica che in sistole le pressioni ventricolari restano diverse. Per quantificare lo shunt occorre stimare il rapporto Qp/Qs.'],['L\'effetto del SAM in questa paziente','Con l\'ostruzione all\'efflusso, la pressione del ventricolo sinistro supera quella aortica. Per stimare la pressione sistolica del ventricolo destro usare il rigurgito tricuspidale.'],['Urgenza','Anche con un gradiente elevato, il DIV postinfartuale richiede una valutazione cardiochirurgica urgente.']],fonte:'Schlotter et al., consenso ESC sul DIV postinfartuale, Eur Heart J, 2024. Deri ed English, Echo Res Pract, 2018, figura 1.',doi:['10.1093/eurheartj/ehae363','10.1530/ERP-17-0062']}]},
+/* ---- caso in più tempi ("tempi"): il quadro evolve, ogni tempo ha testo, parametri, punti da cercare e domande; passato un tempo non si torna indietro.
+   Fonte: presentazione «C'è un virus in giro» (docente L. Consoli, 26/12/2026). DA VALIDARE: FR e SpO₂ (non sono nella presentazione), voci sbagliate di omb e ans, diagnosi finale a scelta multipla ---- */
+{id:'caso-8',titolo:'C\'è un virus in giro',protocollo:'Eco addome',paziente:'donna78',bozza:true,minuti:8,
+ immagine:'img/caso-8-ingresso.jpg',
+ scenario:'Donna, 78 anni. Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',
+ parametri:[['FC','98 bpm'],['PA','130/75'],['FR','18/min'],['SpO₂','97% aa'],['T','37,2 °C'],['Lattati','1,6 mmol/L']],
+ tempi:[
+  {titolo:'Tempo 1',ore:'12 ore dall\'esordio',quiz:[
+   {id:'q1',t:'Qual è la diagnosi più probabile?',libera:true,opzioni:['Gastroenterite acuta','Occlusione del tenue','Ischemia mesenterica acuta','Diverticolite'],nota:'È la prima impressione: non dà punti. Serve a vedere quando si cambia idea.'},
+   {id:'q2',t:'Quale dato ti disturba di più?',opzioni:['Il contatto con il nipote','Il dolore crampiforme a 78 anni','La temperatura di 37,2 °C','I lattati di 1,6 mmol/L'],corretta:1,nota:'Nell\'anziano la gastroenterite è una diagnosi di esclusione. Le due scariche non escludono l\'occlusione: possono essere lo svuotamento dell\'intestino a valle, o un\'ernia di Richter che non chiude tutto il lume.'}]},
+  {titolo:'Tempo 2',ore:'16 ore dall\'esordio',testo:'Quattro ore dopo il dolore non va più a ondate: è continuo. Il vomito è diventato biliare. Nessuna nuova scarica. L\'addome è più disteso. Prendi la sonda.',
+   parametri:[['FC','112 bpm'],['PA','115/70'],['FR','22/min'],['SpO₂','96% aa'],['T','37,6 °C'],['Lattati','1,8 mmol/L']],
+   finestre:['ten'],quiz:[
+   {id:'q4',t:'Dove sposti la sonda?',opzioni:['Da nessuna parte: la diagnosi è fatta','Sulla colecisti','Solo negli spazi declivi, a cercare liquido','Alla ricerca della causa dell\'ostruzione'],corretta:3,nota:'«Occlusione» è metà della diagnosi: manca la causa. L\'ecografia va estesa per identificare l\'eziologia dell\'ostruzione.'}]},
+  {titolo:'Tempo 3',ore:'17 ore dall\'esordio',testo:'Estendi l\'ecografia: cerca la causa dell\'ostruzione e valuta come stanno le anse.',
+   parametri:[['FC','112 bpm'],['PA','115/70'],['FR','22/min'],['SpO₂','96% aa'],['T','37,6 °C'],['Lattati','1,8 mmol/L']],
+   finestre:['omb','ans'],quiz:[
+   {id:'q6',t:'Lattati 1,8 e flusso presente in parete: ischemia esclusa?',opzioni:['Vero','Falso'],corretta:1,nota:'Nessuno dei due la esclude. I lattati possono restare normali nelle fasi iniziali e nelle ischemie di un tratto breve. Il flusso arterioso può persistere quando si è già bloccato lo scarico venoso. Un test rassicurante non cancella un quadro clinico che peggiora.'}]},
+  {titolo:'Tempo 3',ore:'18 ore dall\'esordio',testo:'Un\'ora dopo c\'è gas nella parete dell\'ansa: resta nella parete, anche sul lato declive, e non si sposta con la peristalsi o il decubito (pneumatosi intestinale). Sposta la sonda sul fegato.',
+   parametri:[['FC','124 bpm'],['PA','100/60'],['FR','28/min'],['SpO₂','94% aa'],['T','37,6 °C'],['Lattati','4,2 mmol/L']],
+   finestre:['feg']}],
+ finestre:[
+  {id:'ten',clip:'addome-tenue',giudizio:'alterato',alterazione:'Tenue dilatato con contenuto «to-and-fro»',
+   opzioni:['Anse piene di liquido, non dilatate, peristalsi vivace','Tenue dilatato con contenuto «to-and-fro»','Colon con parete ispessita']},
+  {id:'omb',clip:'addome-ernia',altre:['addome-ernia-lin'],giudizio:'alterato',alterazione:'Ansa intestinale nel sacco erniario',
+   opzioni:['Raccolta ascessuale della parete','Ansa intestinale nel sacco erniario','Ematoma della guaina dei retti','Ernia con solo tessuto adiposo']},
+  {id:'ans',clip:'addome-ansa-ferma',giudizio:'alterato',alterazione:'Ansa che non si muove più, con liquido attorno',
+   opzioni:['Calibro di 28 mm','Pliche ben visibili','Ansa che non si muove più, con liquido attorno','Movimento «to-and-fro» a monte'],domanda:'Quale reperto ti allarma di più?'},
+  {id:'feg',clip:'addome-gas-portale',giudizio:'alterato',alterazione:'Gas nel sistema portale',
+   opzioni:['Aerobilia','Calcificazioni epatiche','Gas nel sistema portale','Metastasi iperecogene']}],
+ diagnosi:{opzioni:['Gastroenterite acuta','Occlusione del tenue da aderenze','Ernia ombelicale strozzata con ischemia intestinale','Ischemia mesenterica acuta embolica','Diverticolite complicata'],corretta:2},
+ decisione:{opzioni:['Riduco l\'ernia con forza e tengo in osservazione','Aspetto la creatinina, poi decido se fare la TC','Chirurgo e sala subito, stabilizzo; TC con contrasto ev solo se non ritarda','Sondino, contrasto orale e rivalutazione a 24 ore'],corretta:2},
+ spiegazione:'Ernia strozzata, pneumatosi e gas portale: l\'ischemia transmurale è probabile e il tempo è della sala. Fluidi, analgesia, sondino nasogastrico e antibiotico partono in parallelo. Non si forza la riduzione: si rischia di riportare in addome un\'ansa necrotica.',
+ approfondimento:[
+  {titolo:'Tutte e due riempiono le anse di liquido',blocchi:[['Calibro','Gastroenterite: normale o poco aumentato. Occlusione del tenue: oltre 25 mm.'],['Movimento','Gastroenterite: peristalsi vivace, il contenuto avanza. Occlusione: «to-and-fro», poi ridotto o assente.'],['Punto di transizione','Gastroenterite: assente. Occlusione: anse dilatate a monte, collabite a valle.'],['Liquido tra le anse','Gastroenterite: assente o minimo. Occlusione: possibile; se aumenta, preoccupa.'],['Attenzione all\'ileo paralitico','Anche l\'ileo paralitico dilata le anse: di solito in modo diffuso, con poca peristalsi e senza transizione.']],fonte:'Presentazione della docente. Reperti orientativi: nessuno, da solo, è diagnostico.',doi:[]},
+  {titolo:'Gas in parete e gas portale',img:'clip/addome_gas-portale.mp4',r:[1536,796],et:'Gas nel sistema portale',dida:'Echi iperecogeni che scorrono nella vena porta e si distribuiscono verso la periferia del fegato.',blocchi:[['Pneumatosi intestinale','Il gas resta nella parete, anche sul lato declive, e non si sposta con la peristalsi o il decubito.'],['La trappola','Il gas nel lume sale verso l\'alto e si muove con il contenuto.'],['Gas portale o aerobilia?','Il gas portale segue il flusso e arriva in periferia. L\'aerobilia resta più centrale, verso l\'ilo.'],['Il contesto decide','La pneumatosi può avere anche cause benigne. Con pneumatosi e strozzamento, il gas portale fa temere un\'ischemia transmurale.']],fonte:'Presentazione della docente.',doi:[]},
+  {titolo:'Era già scritto nel Tempo 1',blocchi:[['78 anni','L\'età cambia le probabilità, prima ancora dei sintomi.'],['Dolore crampiforme','Era il sintomo principale, coperto dal vomito e dal contagio.'],['Solo due scariche','Poi più nulla: l\'intestino a valle si era svuotato.'],['Massa ombelicale non riducibile','Il dato mancante era il più importante.'],['Ancoraggio','La prima ipotesi filtra tutto ciò che arriva dopo.']],fonte:'Presentazione della docente.',doi:[]},
+  {titolo:'Da portare in turno domani',blocchi:[['Vomito e dolore in un anziano: cerca l\'occlusione','La gastroenterite si dichiara dopo, non prima.'],['Trovata l\'occlusione, cerca la causa','Segui le anse e guarda sempre gli orifizi erniari.'],['Un\'ansa ferma con liquido attorno non aspetta','Pneumatosi e gas portale sono segni tardivi: agisci prima di vederli.']],fonte:'Presentazione della docente.',doi:[]}]}
 ];
-const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3};
+const SCORE={giudizio:1,alterazione:1,diagnosi:3,decisione:3,domanda:1};
 /* tempo del game al proiettore: conto alla rovescia (un caso può avere un proprio "minuti"). A zero il game NON si chiude da solo: lo chiude il docente */
 const MINUTI_GAME=5;
 
@@ -771,7 +835,7 @@ const sb={
  },
  /* ID già usato da un altro telefono nello stesso game: nuovo ID nella bozza, sullo schermo e negli invii ancora in coda */
  taken(x){
-  const n=newAnon(),q=ls.get('outbox',[]),fix=y=>y.gid===x.gid&&y.anon===x.anon?{...y,anon:n,...(y.r?{r:{...y.r,id:n}}:{})}:y;
+  const n=newAnon(),q=ls.get('outbox',[]),fix=y=>y.gid===x.gid&&(y.anon===x.anon||y.anon.startsWith(x.anon+'#'))?{...y,anon:n+y.anon.slice(x.anon.length),...(y.r?{r:{...y.r,id:n}}:{})}:y;
   ls.set('outbox',[q[0],{k:'join',gid:x.gid,anon:n},...q.slice(1).map(fix)]);
   for(const c of cases()){const d=ls.get('draft:'+c.id,null);if(d&&d.gid===x.gid&&d.anon===x.anon){d.anon=n;ls.set('draft:'+c.id,d)}}
   if(S&&S.gid===x.gid&&S.anon===x.anon){S.anon=n;document.querySelectorAll('[data-anon]').forEach(el=>el.textContent=n)}
@@ -946,7 +1010,7 @@ function wireScreen(root){
 
 /* zoom dell'immagine ecografica (utile sul telefono): + e −, due dita, doppio tocco; da ingrandita si sposta trascinando */
 /* ventaglio ecografico dentro il fotogramma di ogni video [x,y,larghezza,altezza], da 0 a 1: in primo piano si apre tutto visibile e centrato. Video non in elenco: fotogramma intero */
-const VENT={'cardio1_a4c':[.184,.004,.631,.996],'cardio1_a4c-color':[.184,.004,.631,.996],'cardio1_plax':[.184,.004,.631,.996],'cardio1_psax':[.184,.004,.631,.992],'cardio1_sottocostale':[.184,.004,.631,.996],'cardio2_a4c':[.091,.1,.819,.838],'cardio2_diaframma':[.091,.1,.819,.838],'cardio2_plax':[.091,.1,.819,.838],'cardio2_psax':[.091,.1,.819,.838],'cardio2_sottocostale':[.091,.1,.819,.838],'cardio2_vci':[.091,.1,.819,.838],'cardio3_a4c':[.185,.095,.63,.845],'cardio3_a5c-color':[0,0,.955,.92],'cardio3_plax':[.185,.095,.63,.845],'cardio3_plax-color':[.185,.095,.63,.845],'cardio3_psax-ao':[.185,.095,.63,.845],'cardio3_psax-ao-color':[.185,.095,.63,.845],'cardio3_cinetica-apice':[.185,.095,.63,.845],'cardio3_cinetica-base':[.185,.095,.63,.845],'cardio3_psax-papillari':[.185,.095,.63,.845],'cardio3_soprasternale':[.08,.09,.84,.83],'cardio3_soprasternale-color':[.08,.09,.84,.83],'cardio3_sottocostale':[.185,.095,.63,.845],'cardio4_a2c':[.155,.09,.69,.85],'cardio4_a4c':[.155,.09,.69,.85],'cardio4_a4c-mod':[.155,.09,.69,.85],'cardio4_a5c-color':[.155,.09,.69,.85],'cardio4_papillare':[.15,.085,.7,.85],'cardio4_papillare-color':[.15,.085,.7,.85],'cardio4_plax':[.155,.09,.69,.85],'cardio4_plax-color':[.155,.09,.69,.85],'cardio4_psax':[.155,.09,.69,.85],'cardio4_psax-color':[.155,.09,.69,.85],'cardio4_tricuspide':[.155,.09,.69,.85],'cardio4_vci':[.155,.09,.69,.85],'cuore_ipercinetico':[.28,.1,.69,.78],'cuore_normale_sottocostale':[.2,.01,.64,.8],'cuore_tamponamento_echopedia':[.13,.04,.76,.78],'cuore_versamento-pericardico_sottocostale':[.16,.07,.72,.71],'fast_morison_normale':[.11,.01,.78,.98],'fast_pelvi_liquido-libero':[.16,.1,.8,.78],'fast_pelvi_normale_senza-scritta':[.16,.1,.82,.78],'fast_perisplenico_liquido-libero':[.12,.03,.77,.97],'polmone_base-dx_normale':[.36,0,.5,.88],'polmone_base-dx_versamento':[.2,.06,.7,.82],'polmone_base-sx_normale':[.18,.09,.82,.88],'polmone_base-sx_versamento':[.15,.11,.85,.76],'polmone_linee-b_edema-polmonare':[.097,.025,.794,.971],'polmone_normale_scivolamento':[.42,.1,.37,.55],'polmone_pnx':[.287,0,.422,.912],'polmone_polmonite':[.1,.029,.812,.967],'polmone_versamento-pleurico_dietro-il-cuore':[.11,.02,.78,.97],'vci_collassa_ipovolemia':[.21,0,.62,.97],'vci_dilatata_non-collassa_tamponamento':[.11,.01,.78,.98],'vci_normale_variabilita-respiratoria':[.1,0,.84,.98]};
+const VENT={'addome_tenue-dilatato':[.14,0,.72,1],'addome_gas-portale':[.27,0,.56,1],'addome_ansa-ferma':[.06,0,.87,.96],'cardio1_a4c':[.184,.004,.631,.996],'cardio1_a4c-color':[.184,.004,.631,.996],'cardio1_plax':[.184,.004,.631,.996],'cardio1_psax':[.184,.004,.631,.992],'cardio1_sottocostale':[.184,.004,.631,.996],'cardio2_a4c':[.091,.1,.819,.838],'cardio2_diaframma':[.091,.1,.819,.838],'cardio2_plax':[.091,.1,.819,.838],'cardio2_psax':[.091,.1,.819,.838],'cardio2_sottocostale':[.091,.1,.819,.838],'cardio2_vci':[.091,.1,.819,.838],'cardio3_a4c':[.185,.095,.63,.845],'cardio3_a5c-color':[0,0,.955,.92],'cardio3_plax':[.185,.095,.63,.845],'cardio3_plax-color':[.185,.095,.63,.845],'cardio3_psax-ao':[.185,.095,.63,.845],'cardio3_psax-ao-color':[.185,.095,.63,.845],'cardio3_cinetica-apice':[.185,.095,.63,.845],'cardio3_cinetica-base':[.185,.095,.63,.845],'cardio3_psax-papillari':[.185,.095,.63,.845],'cardio3_soprasternale':[.08,.09,.84,.83],'cardio3_soprasternale-color':[.08,.09,.84,.83],'cardio3_sottocostale':[.185,.095,.63,.845],'cardio4_a2c':[.155,.09,.69,.85],'cardio4_a4c':[.155,.09,.69,.85],'cardio4_a4c-mod':[.155,.09,.69,.85],'cardio4_a5c-color':[.155,.09,.69,.85],'cardio4_papillare':[.15,.085,.7,.85],'cardio4_papillare-color':[.15,.085,.7,.85],'cardio4_plax':[.155,.09,.69,.85],'cardio4_plax-color':[.155,.09,.69,.85],'cardio4_psax':[.155,.09,.69,.85],'cardio4_psax-color':[.155,.09,.69,.85],'cardio4_tricuspide':[.155,.09,.69,.85],'cardio4_vci':[.155,.09,.69,.85],'cuore_ipercinetico':[.28,.1,.69,.78],'cuore_normale_sottocostale':[.2,.01,.64,.8],'cuore_tamponamento_echopedia':[.13,.04,.76,.78],'cuore_versamento-pericardico_sottocostale':[.16,.07,.72,.71],'fast_morison_normale':[.11,.01,.78,.98],'fast_pelvi_liquido-libero':[.16,.1,.8,.78],'fast_pelvi_normale_senza-scritta':[.16,.1,.82,.78],'fast_perisplenico_liquido-libero':[.12,.03,.77,.97],'polmone_base-dx_normale':[.36,0,.5,.88],'polmone_base-dx_versamento':[.2,.06,.7,.82],'polmone_base-sx_normale':[.18,.09,.82,.88],'polmone_base-sx_versamento':[.15,.11,.85,.76],'polmone_linee-b_edema-polmonare':[.097,.025,.794,.971],'polmone_normale_scivolamento':[.42,.1,.37,.55],'polmone_pnx':[.287,0,.422,.912],'polmone_polmonite':[.1,.029,.812,.967],'polmone_versamento-pleurico_dietro-il-cuore':[.11,.02,.78,.97],'vci_collassa_ipovolemia':[.21,0,.62,.97],'vci_dilatata_non-collassa_tamponamento':[.11,.01,.78,.98],'vci_normale_variabilita-respiratoria':[.1,0,.84,.98]};
 const GRANDE=()=>matchMedia('(min-width:1000px) and (orientation:landscape)').matches;
 function wireZoom(scr){
  const med=()=>scr.querySelector(':scope>video,:scope>img,:scope>canvas');if(!med()||scr.querySelector('.zm'))return;
@@ -1000,9 +1064,10 @@ const ansTxt=x=>!x?'Non valutato':x.g==='normale'?'Normale':'Alterato'+(x.a?' ·
 const expTxt=f=>f.giudizio==='normale'?'Normale':'Alterato · '+f.alterazione;
 function scoreOf(c,r){
  let s=0;for(const f of c.finestre){const a=r.w&&r.w[f.id];if(!a)continue;if(a.g===f.giudizio){s+=SCORE.giudizio;if(f.giudizio==='alterato'&&a.a===f.alterazione)s+=SCORE.alterazione}}
+ for(const x of allQuiz(c))if(!x.libera&&r.q&&r.q[x.id]===x.corretta)s+=SCORE.domanda;
  if(r.d===c.diagnosi.corretta)s+=SCORE.diagnosi;if(r.c===c.decisione.corretta)s+=SCORE.decisione;return s;
 }
-const maxScore=c=>c.finestre.reduce((s,f)=>s+SCORE.giudizio+(f.giudizio==='alterato'?SCORE.alterazione:0),0)+SCORE.diagnosi+SCORE.decisione;
+const maxScore=c=>c.finestre.reduce((s,f)=>s+SCORE.giudizio+(f.giudizio==='alterato'?SCORE.alterazione:0),0)+allQuiz(c).filter(x=>!x.libera).length*SCORE.domanda+SCORE.diagnosi+SCORE.decisione;
 /* riepilogo salvato nel game alla chiusura: basta da solo per l'analisi di gruppo, i telefoni e lo storico */
 function buildSummary(c,R,nPlayers){
  const win={};
@@ -1011,7 +1076,7 @@ function buildSummary(c,R,nPlayers){
   win[f.id]={n,a,ok,alts}}
  const cnt=(qq,k)=>qq.opzioni.map((_,i)=>R.filter(r=>r[k]===i).length);
  const lb=R.map(r=>({id:r.id||'—',s:scoreOf(c,r)})).sort((x,y)=>y.s-x.s);
- return{v:1,n:R.length,players:Math.max(nPlayers||0,R.length),caso:c,win,d:cnt(c.diagnosi,'d'),c:cnt(c.decisione,'c'),lb,max:maxScore(c)};
+ return{v:1,n:R.length,players:Math.max(nPlayers||0,R.length),caso:c,win,q:Object.fromEntries(allQuiz(c).map(x=>[x.id,x.opzioni.map((_,i)=>R.filter(r=>r.q&&r.q[x.id]===i).length)])),d:cnt(c.diagnosi,'d'),c:cnt(c.decisione,'c'),lb,max:maxScore(c)};
 }
 const sumOkPct=sum=>{const fs=sum.caso.finestre;return sum.n?pct(fs.reduce((s,f)=>s+sum.win[f.id].ok,0),sum.n*fs.length):0};
 const newAnon=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ',r=n=>Math.floor(Math.random()*n);return L[r(L.length)]+L[r(L.length)]+'-'+String(1000+r(9000))};
@@ -1091,6 +1156,30 @@ const bindPts=(sel,fn)=>app.querySelectorAll(sel).forEach(g=>{g.onclick=()=>fn(g
 const vitChips=(c,all)=>{const a=(c.parametri||[]).filter(p=>all||!MON_KEYS.test(p[0]));return a.length?`<div class="vit">${a.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''};
 const LOGO='<img class="logo" src="img/logo-poliambulanza.svg" alt="Fondazione Poliambulanza – Istituto Ospedaliero Non Profit">';
 
+/* ================= CASO IN PIÙ TEMPI ================= */
+/* ---- caso in più tempi: testo e parametri del momento, poi sonda, poi domande; si va solo avanti ---- */
+const allQuiz=c=>(c.tempi||[]).flatMap(t=>t.quiz||[]);
+const tVit=(c,i)=>{const p=c.tempi[i].parametri||c.parametri,o=i?Object.fromEntries(c.tempi[i-1].parametri||c.parametri):{};
+ return `<div class="vit">${p.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b>${o[k]&&o[k]!==v?`<small class="era">era ${esc(o[k])}</small>`:''}</div>`).join('')}</div>`};
+const quizHTML=(qs,sel)=>qs.map(x=>`<h3 style="margin-top:14px">${esc(x.t)}</h3><div class="opts">${x.opzioni.map((o,i)=>`<label><input type="radio" name="${x.id}" value="${i}" ${sel[x.id]===i?'checked':''}>${esc(o)}</label>`).join('')}</div>`).join('');
+function renderTempo(c,g){
+ S.q=S.q||{};S.tp=S.tp||0;S.fa=S.fa||'intro';
+ const i=S.tp,t=c.tempi[i],qs=t.quiz||[],ult=i===c.tempi.length-1,ids=t.finestre||[];
+ const vai=()=>{saveDraft();renderStudent(c.id);scrollTo(0,0)};
+ const dopo=()=>{if(ult)S.step='diagnosi';else{S.tp=i+1;S.fa='intro'}vai()};
+ /* due tocchi se manca qualcosa: dopo non si torna indietro */
+ const avanti=(b,manca,fn)=>{if(manca&&!b.dataset.s){b.dataset.s=1;b.textContent=manca;return}fn()};
+ if(S.fa==='esame')return renderExam({...c,scenario:t.testo||c.scenario,parametri:t.parametri||c.parametri,finestre:c.finestre.filter(f=>ids.includes(f.id)),_av:qs.length?'Avanti':'Diagnosi',
+  _next:b=>{const n=ids.filter(k=>!(S.w[k]&&S.w[k].done)).length;avanti(b,n&&!ult?`Da confermare: ${n}. Avanti lo stesso?`:'',()=>{if(qs.length){S.fa='quiz';vai()}else dopo()})}},g);
+ const intro=S.fa==='intro',dom=!intro||!ids.length;
+ app.innerHTML=`<div class="dxp">${sHead(c)}<div class="kick">${esc(t.titolo)} · ${esc(t.ore)}</div><h2>${esc(c.titolo)}</h2>
+ ${intro?`<p style="margin:6px 0 0">${esc(t.testo||c.scenario)}</p>${tVit(c,i)}`:''}${dom?quizHTML(qs,S.q):''}
+ <div class="dxbar"><div class="exb" style="grid-template-columns:minmax(0,1fr)"><button class="pri" id="tav">${dom?'Conferma e vai avanti':'Prendi la sonda'}</button></div></div>
+ ${dom?'<p class="mu sm">Andando avanti le risposte di questo tempo non si possono più cambiare.</p>':''}</div>`;
+ app.querySelectorAll('.opts input').forEach(r=>r.onchange=()=>{S.q[r.name]=+r.value;saveDraft();const b=document.getElementById('tav');if(b.dataset.s){delete b.dataset.s;b.textContent='Conferma e vai avanti'}});
+ document.getElementById('tav').onclick=e=>{if(!dom){S.fa='esame';return vai()}const n=qs.filter(x=>S.q[x.id]==null).length;avanti(e.currentTarget,n?`Senza risposta: ${n}. Avanti lo stesso?`:'',dopo)};
+}
+
 /* ================= ROUTER ================= */
 let S=null,G=null,poll=0,poll2=0,nav=0,stKey=null;const SUM={},VID={},PP={x:640,y:676,gid:''};
 function route(){
@@ -1105,6 +1194,9 @@ function route(){
  if(h.startsWith('presenta-')&&getCase(h.slice(9)))return presenta(h.slice(9));
  if(h.startsWith('analisi-'))return analisi(h.slice(8));
  if(h==='casi')return studentHome();
+ if(h==='test')return testHome();
+ if(h===TB)return testB();
+ if(h===TB+'-gioca')return testBgioca();
  if(getCase(h))return student(h);
  home();
 }
@@ -1118,14 +1210,14 @@ function home(){
  app.innerHTML=`<section class="hm"><div class="row" style="justify-content:space-between">${LOGO}<span class="row"><span class="pill">POCUS · Medicina d'urgenza</span>${fsOK()?'<button class="fsb" id="fs"></button>':''}</span></div>
   <div><div class="kick">Convegno · Dipartimento EAS</div><h1>${EVENTO.titolo}</h1><div class="rule"></div><p class="sub">${esc(EVENTO.sotto)}</p><span class="pill w">${esc(EVENTO.data)}</span></div></section>
  <div class="gs"><div><div class="kick">Dal sospetto diagnostico alla decisione clinica</div><h2>Game simulator ecografico</h2></div>
-  <p class="mu" style="max-width:34em;margin:0">${['','Un caso clinico','Due casi clinici','Tre casi clinici','Quattro casi clinici','Cinque casi clinici','Sei casi clinici','Sette casi clinici'][cases().length]||cases().length+' casi clinici'}. Ogni partecipante esplora il paziente con la sonda dal proprio telefono, interpreta le immagini e decide.</p></div>
+  <p class="mu" style="max-width:34em;margin:0">${['','Un caso clinico','Due casi clinici','Tre casi clinici','Quattro casi clinici','Cinque casi clinici','Sei casi clinici','Sette casi clinici','Otto casi clinici'][cases().length]||cases().length+' casi clinici'}. Ogni partecipante esplora il paziente con la sonda dal proprio telefono, interpreta le immagini e decide.</p></div>
  <div class="cc${cases().length%3===1?' c2':''}">${cases().map((c,i)=>`<a href="#presenta-${esc(c.id)}"><div class="face" style="background-image:url(${baseP(c).img});background-position:-123px -7px"></div>
-  <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}</small><b>${esc(c.titolo)}</b><span class="go">Apri il caso →</span></div></a>`).join('')}</div>
+  <div><small>Caso ${String(i+1).padStart(2,'0')} · ${esc(c.protocollo)}${c.bozza?' · da validare':''}</small><b>${esc(c.titolo)}</b><span class="go">Apri il caso →</span></div></a>`).join('')}</div>
  <section class="band"><div class="im" role="img" aria-label="Medici d'urgenza eseguono un'ecografia al letto del paziente"></div>
   <div class="tx rings"><div class="kick">Come si gioca</div><h3 style="font-size:24px;margin-top:6px">Sintomi comuni. Condizioni <span style="color:var(--ac2)">tempo-dipendenti</span>. Decisioni immediate.</h3>
   <ol class="steps"><li><b>01</b>Presentazione del caso, monitor e anamnesi al proiettore</li><li><b>02</b>QR code: si entra dal telefono, in forma anonima</li><li><b>03</b>Sonda sul paziente, immagini, diagnosi e decisione</li><li><b>04</b>Analisi di gruppo, risultati e classifica</li></ol></div></section>
- <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#anteprima">Anteprima del telefono</a><a href="#crediti">Clip e licenze</a><a href="#proposte">Segnala un nuovo caso</a><a href="#docente">Strumenti del docente</a></span>
-  <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · Casi validati</span></div>`;
+ <div class="foot"><span class="row"><a href="#storico">Storico dei game</a><a href="#anteprima">Anteprima del telefono</a><a href="#crediti">Clip e licenze</a><a href="#proposte">Segnala un nuovo caso</a><a href="#test">Test</a><a href="#docente">Strumenti del docente</a></span>
+  <span class="ia">${esc(EVENTO.sede)} · Immagini realizzate con IA · ${cases().some(c=>c.bozza)?'Casi 1-7 validati, caso 8 da validare':'Casi validati'}</span></div>`;
  const fb=document.getElementById('fs');if(fb){fsLabel();fb.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 }
 /* schermo intero del browser: resta attivo anche passando alle pagine dei casi (stessa pagina, cambia solo il #) */
@@ -1238,6 +1330,7 @@ function renderStudent(id){
  }
  if(S.step==='diagnosi')return renderDiag(c,g);
  if(isPr(c))return renderProj(c,g);
+ if(c.tempi)return renderTempo(c,g);
  renderExam(c,g);
 }
 /* dati del caso sul telefono: anamnesi, parametri, ECG e radiografia */
@@ -1297,7 +1390,7 @@ function renderExam(c,g){
  <div class="exam"><div class="manq">${figure(c,{cls:'ex',id:'exSvg',vb:'174 70 520 650',wake:!Object.keys(S.seen).length,inner:pts+probe})}</div>
  <div><p class="mu sm exhint" style="margin:0">Trascina la sonda su torace e addome. Quando la sonda <b style="color:#7fe3ff">si illumina</b> hai trovato un punto di repere e si apre subito l'immagine ecografica.</p>
   <div class="exbar"><div class="cnt" id="cnt" role="status"></div>
-  <div class="exb"><button class="ghost" id="dati">Dati del caso</button><button class="pri" id="next">Diagnosi</button></div></div></div></div>`;
+  <div class="exb"><button class="ghost" id="dati">Dati del caso</button><button class="pri" id="next">${esc(c._av||'Diagnosi')}</button></div></div></div></div>`;
  document.getElementById('dati').onclick=()=>openDati(c);
  const svg=document.getElementById('exSvg'),pr=document.getElementById('probe');
  const mark=()=>{
@@ -1324,7 +1417,7 @@ function renderExam(c,g){
  svg.addEventListener('pointermove',e=>{if(drag)move(e)});
  svg.addEventListener('pointerup',()=>{if(!drag)return;drag=false;svg.classList.remove('drag');if(!far&&blocked&&near(PP.x,PP.y)===blocked)open(blocked)});
  svg.addEventListener('pointercancel',()=>{drag=false;svg.classList.remove('drag')});
- document.getElementById('next').onclick=()=>{S.step='diagnosi';saveDraft();renderStudent(c.id);scrollTo(0,0)};
+ document.getElementById('next').onclick=e=>{if(c._next)return c._next(e.currentTarget);S.step='diagnosi';saveDraft();renderStudent(c.id);scrollTo(0,0)};
  mark();
 }
 function openPoint(c,wid,after){
@@ -1353,7 +1446,7 @@ function renderDiag(c,g){
  const nv=c.finestre.filter(f=>!(S.w[f.id]&&S.w[f.id].done)).length;
  const opt=(name,o,sel)=>`<div class="opts">${o.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}" ${sel===i?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
  app.innerHTML=`<div class="dxp">${sHead(c)}<h2>Diagnosi e decisione</h2>
- ${nv?`<p class="demo">${isPr(c)?'Proiezioni non confermate':'Punti di repere non confermati'}: ${nv} su ${c.finestre.length} (contano come non valutati). Puoi tornare all'esame.</p>`:''}
+ ${nv?`<p class="demo">${isPr(c)?'Proiezioni non confermate':'Punti di repere non confermati'}: ${nv} su ${c.finestre.length} (contano come non valutati). ${c.tempi?'Puoi tornare solo all\'ultimo esame.':'Puoi tornare all\'esame.'}</p>`:''}
  ${c.rivalutazione?`<p class="demo" id="riv" style="margin-top:12px">${esc(c.rivalutazione)}</p>`:''}
  <h3 style="margin-top:14px">Qual è la diagnosi più probabile?</h3>${opt('d',c.diagnosi.opzioni,S.d)}
  <h3>Qual è la decisione clinica successiva?</h3>${opt('c',c.decisione.opzioni,S.c)}
@@ -1367,7 +1460,7 @@ function renderDiag(c,g){
   document.getElementById('no').onclick=()=>document.getElementById('conf').innerHTML='';
   document.getElementById('yes').onclick=()=>{
    const w={};for(const f of c.finestre){const x=S.w[f.id];if(x&&x.done)w[f.id]={g:x.g,a:x.a}}
-   db.submit(g,S.anon,{t:Date.now(),id:S.anon,w,d:S.d,c:S.c,s:g.started_at?Math.round((Date.now()-Date.parse(g.started_at))/1000):null});
+   db.submit(g,S.anon,{t:Date.now(),id:S.anon,w,...(c.tempi?{q:S.q||{}}:{}),d:S.d,c:S.c,s:g.started_at?Math.round((Date.now()-Date.parse(g.started_at))/1000):null});
    S.sent=true;saveDraft();renderStudent(c.id);scrollTo(0,0)};
  };
 }
@@ -1386,7 +1479,7 @@ function studentResults(c0,g){
   const b=document.getElementById('demoStart');if(b)b.onclick=async()=>{const x=await db.create(c0.id);await db.patch(x.id,{status:'running',started_at:nowISO()});S_tick()};return;
  }
  setStud();
- const myS=scoreOf(c,{w:mine,d:S.d,c:S.c}),inLb=sum&&sum.lb.some(r=>r.id===S.anon),pos=sum?1+sum.lb.filter(x=>x.s>myS).length:null;
+ const myS=scoreOf(c,{w:mine,q:S.q,d:S.d,c:S.c}),inLb=sum&&sum.lb.some(r=>r.id===S.anon),pos=sum?1+sum.lb.filter(x=>x.s>myS).length:null;
  const pts=fin.map(f=>{const w=wp(f),ok=okWin(f,mine[f.id]),p=pw(f.id);
   return `<g class="rp ${ok?'ok':'ko'}" data-w="${f.id}" tabindex="0" role="button" aria-label="${esc(w.n)}: ${ok?'risposta esatta':mine[f.id]?'risposta errata':'non valutato'}"><circle cx="${w.x}" cy="${w.y}" r="20"/><text x="${w.x}" y="${w.y}">${ok?'✓':'✗'}</text>${p!=null?`<text class="pc" x="${w.x}" y="${w.y+31}">${p}%</text>`:''}</g>`}).join('');
  const qa=(tit,qq,sel)=>{const ok=sel===qq.corretta;return `<p style="margin:0 0 4px"><b>${tit}</b></p><p style="margin:0 0 4px">La tua risposta: <span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${sel==null?'nessuna':esc(qq.opzioni[sel])}</span></p>${ok?'':`<p style="margin:0 0 4px">Risposta esatta: <b>${esc(qq.opzioni[qq.corretta])}</b></p>`}`};
@@ -1399,6 +1492,7 @@ function studentResults(c0,g){
    ${inLb?`<div><b>${pos}°</b><small>la tua posizione su ${N} · ${myS}/${sum.max} punti</small></div>`:''}</div>
   ${ls.get('rejected:'+g.id,false)||!S.sent?'<p class="demo" style="margin:0">Non avevi inviato le risposte prima della chiusura: i risultati qui sopra valgono per te, ma non entrano in classifica.</p>':''}
   <div class="card"><h3>Diagnosi e decisione</h3>${g.reveal?`${qa('Diagnosi',c.diagnosi,S.d)}<div style="height:10px"></div>${qa('Decisione clinica',c.decisione,S.c)}<p class="mu sm" style="margin:10px 0 0">${esc(c.spiegazione||'')}</p>`:'<p class="mu" style="margin:0">La soluzione compare qui quando il docente la mostra in aula.</p>'}</div>
+  ${c.tempi?`<div class="card"><h3>Le domande del caso</h3>${allQuiz(c).map(x=>{const a=(S.q||{})[x.id],ok=a===x.corretta;return `<p style="margin:12px 0 4px"><b>${esc(x.t)}</b></p><p style="margin:0 0 4px">La tua risposta: ${x.libera?`<b>${a==null?'nessuna':esc(x.opzioni[a])}</b>`:`<span class="${ok?'okc':'koc'}">${ok?'✓':'✗'} ${a==null?'nessuna':esc(x.opzioni[a])}</span>`}</p>${x.libera||ok?'':`<p style="margin:0 0 4px">Risposta esatta: <b>${esc(x.opzioni[x.corretta])}</b></p>`}<p class="mu sm" style="margin:0">${esc(x.nota)}</p>`}).join('')}</div>`:''}
   <div class="card"><h3>Classifica generale (ID anonimi)</h3>${lbHTML()}</div>
  </div></div>${HOMEBAR}`;
  (isPr(c)?bindPr:fn=>bindPts('.rp',fn))(wid=>{const f=c.finestre.find(x=>x.id===wid),w=WIN[wid],ok=okWin(f,mine[wid]),p=pw(wid);
@@ -1477,7 +1571,8 @@ function fake(c,g,n){
    const gg=Math.random()<.75?f.giudizio:(f.giudizio==='normale'?'alterato':'normale');
    w[f.id]={g:gg,a:gg==='alterato'?(f.giudizio==='alterato'&&Math.random()<.7?f.alterazione:rnd(f.opzioni||ALT[k])):null}}
   const pick=(qq,p)=>Math.random()<p?qq.corretta:Math.floor(Math.random()*qq.opzioni.length),id=newAnon();
-  pl.push(id);rs.push({t:Date.now(),id,w,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
+  const qz={};for(const x of allQuiz(c))qz[x.id]=pick(x,x.libera?0:.55);
+  pl.push(id);rs.push({t:Date.now(),id,w,q:qz,d:pick(c.diagnosi,.6),c:pick(c.decisione,.55)});
  }
  ls.set('rs:'+g.id,rs);ls.set('pl:'+g.id,pl);
 }
@@ -1549,6 +1644,7 @@ async function analisi(gid){
   if(g&&!g.summary){const c0=getCase(g.case_id);if(c0){const[R,k]=await Promise.all([db.responses(gid),db.counts(gid)]);g.summary=buildSummary(c0,R,k.players);if(g.status==='ended')await db.patch(gid,{summary:g.summary,partecipanti:g.summary.players})}}
  }catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
  if(my!==nav)return;
+ if(g&&g.case_id===TB&&g.summary){app.innerHTML=`<div class="pv-h"><div class="row">${BACK()}<div><div class="kick">Test · strada B · ${esc(fmtD(g.ended_at))}</div><h1>C'è un virus in giro</h1></div></div><a class="btn ghost" href="#storico">Storico</a></div>${tbFineHTML(tbL(g))}`;return}
  if(!g||!g.summary){app.innerHTML='<div class="card"><h2>Game non trovato</h2><p class="mu">Potrebbe essere stato eliminato dallo storico.</p><a class="btn ghost" href="#storico">Storico</a></div>';return}
  setTenuto(String(g.id));
  sum=g.summary;const c=sum.caso,N=sum.n,fin=c.finestre.filter(f=>WIN[f.id]),revW={};let rev=!!g.reveal;
@@ -1570,8 +1666,17 @@ async function analisi(gid){
    <div class="row" style="justify-content:center"><button class="pri" id="dxb">${rev?'Nascondi la diagnosi':'Indica la diagnosi del paziente'}</button>${c.approfondimento?`<button id="appr">Approfondimento (${c.approfondimento.length} schede)</button>`:''}</div></div>
  </div>
  <div class="stat" style="margin-top:16px"><div><b>${sumOkPct(sum)}%</b><small>risposte corrette ${isPr(c)?'sulle proiezioni':'sui punti di repere'}</small></div><div><b>${dOk}%</b><small>diagnosi corretta</small></div><div><b>${cOk}%</b><small>decisione corretta</small></div><div><b>${N}</b><small>hanno concluso su ${sum.players} partecipanti · durata ${dur}</small></div></div>
+ ${c.tempi?`<div class="card" id="qz" style="margin-top:16px"></div>`:''}
  <details><summary>Classifica generale (ID anonimi) · ${sum.lb.length} partecipanti</summary><div style="margin-top:10px;columns:2 320px;column-gap:24px">${sum.lb.length?sum.lb.map(r=>`<div class="lbrow" style="break-inside:avoid"><span>${1+sum.lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}</span><b>${r.s}/${sum.max}</b></div>`).join(''):'<p class="mu">Nessuna risposta registrata.</p>'}</div></details>`;
  wireMonitor(app);
+ /* caso in più tempi: evoluzione dei parametri e risposte alle domande */
+ const qz=document.getElementById('qz');let qzV=false;
+ const qzDraw=()=>{const ks=c.parametri.map(p=>p[0]);
+  qz.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Evoluzione e domande del caso</h3><button id="qzb">${qzV?'Nascondi le risposte':'Mostra le risposte'}</button></div>
+  <div style="overflow-x:auto"><table class="tbt sm"><tr><th></th>${ks.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>${c.tempi.map(t=>`<tr><td>${esc(t.titolo)} · ${esc(t.ore)}</td>${(t.parametri||c.parametri).map(p=>`<td>${esc(p[1])}</td>`).join('')}</tr>`).join('')}</table></div>
+  <div class="qzg">${allQuiz(c).map(x=>`<div><h3>${esc(x.t)}</h3>${hist(x,(sum.q||{})[x.id]||[],qzV)}${qzV?`<p class="mu sm">${esc(x.nota)}</p>`:''}</div>`).join('')}</div>`;
+  document.getElementById('qzb').onclick=()=>{qzV=!qzV;qzDraw()}};
+ if(qz)qzDraw();
  document.getElementById('dxb').onclick=e=>{rev=!rev;document.getElementById('dx').innerHTML=dxHTML();e.currentTarget.textContent=rev?'Nascondi la diagnosi':'Indica la diagnosi del paziente';if(rev)document.getElementById('dx').scrollIntoView({behavior:'smooth',block:'nearest'});db.patch(gid,{reveal:rev}).catch(sb.fail)};
  const ansHTML=f=>{const s=sum.win[f.id],v=Math.max(0,N-s.n-s.a),M=N||1,seg=(k,cl,l)=>k?`<span class="${cl}" style="width:${k*100/M}%" title="${l}">${pct(k,M)>=9?pct(k,M)+'%':''}</span>`:'';
   const top=Object.entries(s.alts).sort((p,r)=>r[1]-p[1]).map(([k,m])=>`${esc(k)} ${pct(m,s.a)}%`).join(' · ');
@@ -1604,7 +1709,7 @@ async function storico(){
  if(my!==nav)return;
  app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Archivio</div><h1>Storico dei game</h1></div></div><a class="btn ghost" href="#">Home</a></div>
  <div class="card sto" style="margin-top:14px;overflow-x:auto">${a.length?`<table><thead><tr><th>Data</th><th>Caso</th><th>Partecipanti</th><th>Durata</th><th></th></tr></thead><tbody>${a.map(g=>{const cc=getCase(g.case_id);
-  return `<tr><td>${esc(fmtD(g.ended_at))}</td><td>${esc(cc?cc.titolo:g.case_id)}</td><td>${g.partecipanti==null?'—':g.partecipanti}</td><td>${g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—'}</td>
+  return `<tr><td>${esc(fmtD(g.ended_at))}</td><td>${esc(cc?cc.titolo:g.case_id===TB?'Test · strada B':g.case_id)}</td><td>${g.partecipanti==null?'—':g.partecipanti}</td><td>${g.started_at&&g.ended_at?fmtT((Date.parse(g.ended_at)-Date.parse(g.started_at))/1000):'—'}</td>
   <td><div class="row" style="justify-content:flex-end"><a class="btn" href="#analisi-${esc(g.id)}">Apri risultati e classifica</a><button class="ghost" data-del="${esc(g.id)}">Elimina</button></div></td></tr>`}).join('')}</tbody></table>`
   :'<p class="mu" style="margin:0">Nessun game concluso. Ogni game terminato con «Termina game e analisi di gruppo» compare qui con data, risultati e classifica.</p>'}</div>`;
  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Conferma eliminazione';return}b.disabled=true;try{await db.remove(b.dataset.del)}catch(e){sb.fail(e)}if(my===nav)storico()});
@@ -1651,6 +1756,159 @@ function tools(){
  document.getElementById('apply').onclick=()=>{try{const v=JSON.parse(document.getElementById('json').value);if(!Array.isArray(v)||!v.every(x=>x.id&&Array.isArray(x.finestre)&&x.diagnosi&&x.decisione))throw new Error('struttura non valida');const bad=v.flatMap(x=>x.finestre.filter(f=>!WIN[f.id]).map(f=>f.id));if(bad.length)throw new Error('punti sconosciuti: '+bad.join(', '));ls.set('cases',v);jm.textContent='Applicato'}catch(e){jm.textContent='Errore: '+e.message}};
  document.getElementById('reset').onclick=()=>{ls.del('cases');tools()};
  document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('json').value);jm.textContent='Copiato'}catch(e){jm.textContent='Copia non consentita: seleziona il testo manualmente'}};
+}
+/* ================= TEST: STRADA B (pagina di prova) =================
+   Il caso «C'è un virus in giro» come nella presentazione: il docente guida la sala, una domanda alla volta, 25 secondi, scommessa da 1 a 3, ore di ansa perse.
+   Nessuna tabella nuova: un game con case_id "test-b"; la scena corrente sta in games.summary (la scrive solo il docente, la leggono tutti);
+   ogni voto è una riga di responses con anon_id "AB-1234#domanda". Rotte: #test (scelta), #test-b (docente), #test-b-gioca (telefono). */
+const TB='test-b',TB_SEC=25,TB_ATT=3;
+const TBP=[[['FC','98 bpm'],['PA','130/75'],['FR','18/min'],['SpO₂','97% aa'],['T','37,2 °C'],['Lattati','1,6 mmol/L']],
+ [['FC','112 bpm'],['PA','115/70'],['FR','22/min'],['SpO₂','96% aa'],['T','37,6 °C'],['Lattati','1,8 mmol/L']],
+ [['FC','124 bpm'],['PA','100/60'],['FR','28/min'],['SpO₂','94% aa'],['T','37,6 °C'],['Lattati','4,2 mmol/L']]];
+const TBQ={
+ 1:{t:'Qual è la diagnosi più probabile?',o:['Gastroenterite acuta','Occlusione del tenue','Ischemia mesenterica acuta','Diverticolite'],c:null,n:'Teniamo il voto. Ne riparliamo alla fine.'},
+ 2:{t:'Quale dato ti disturba di più?',o:['Il contatto con il nipote','Il dolore crampiforme a 78 anni','La temperatura di 37,2 °C','I lattati di 1,6 mmol/L'],c:1,n:'Nell\'anziano la gastroenterite è una diagnosi di esclusione. Le due scariche non escludono l\'occlusione: possono essere lo svuotamento dell\'intestino a valle, o un\'ernia di Richter che non chiude tutto il lume.'},
+ 3:{t:'Che cosa vedi?',clip:['addome-tenue'],o:['Anse piene di liquido, non dilatate, peristalsi vivace','Tenue dilatato con contenuto «to-and-fro»','Colon con parete ispessita','Quadro normale'],c:1,n:'Tenue oltre 25 mm e movimento «to-and-fro» orientano verso l\'occlusione.'},
+ 4:{t:'Dove sposti la sonda?',o:['Da nessuna parte: la diagnosi è fatta','Sulla colecisti','Solo negli spazi declivi, a cercare liquido','Alla ricerca della causa dell\'ostruzione'],c:3,n:'«Occlusione» è metà della diagnosi: manca la causa. L\'ecografia va estesa per identificare l\'eziologia dell\'ostruzione.'},
+ 5:{t:'Quale reperto ti allarma di più?',clip:['addome-ansa-ferma'],o:['Il calibro di 28 mm','Le pliche ben visibili','L\'ansa che non si muove più, con liquido attorno','Il movimento «to-and-fro» a monte'],c:2,n:'Acinesia, parete ispessita e liquido libero fanno sospettare l\'ischemia. Il gas in parete o nel sistema portale compare più tardi.'},
+ 6:{t:'Lattati 1,8 e flusso presente in parete: ischemia esclusa?',o:['Vero','Falso'],c:1,n:'Nessuno dei due la esclude. I lattati possono restare normali nelle fasi iniziali e nelle ischemie di un tratto breve. Il flusso arterioso può persistere quando si è già bloccato lo scarico venoso. Un test rassicurante non cancella un quadro clinico che peggiora.'},
+ 7:{t:'Sposti la sonda sul fegato: che cosa vedi?',clip:['addome-gas-portale'],o:['Aerobilia','Calcificazioni epatiche','Gas nel sistema portale','Metastasi iperecogene'],c:2,n:'Il gas portale segue il flusso e arriva in periferia. L\'aerobilia resta più centrale, verso l\'ilo. Con pneumatosi e strozzamento, fa temere un\'ischemia transmurale.'},
+ 8:{t:'Prossima mossa?',o:['Riduco l\'ernia con forza e tengo in osservazione','Aspetto la creatinina, poi decido se fare la TC','Chirurgo e sala subito, stabilizzo; TC con contrasto ev solo se non ritarda','Sondino, contrasto orale e rivalutazione a 24 ore'],c:2,n:'Fluidi, analgesia, sondino nasogastrico e antibiotico partono in parallelo. Ernia strozzata, pneumatosi e gas portale: l\'ischemia transmurale è probabile e il tempo è della sala. Non si forza la riduzione: si rischia di riportare in addome un\'ansa necrotica.'}};
+const TBS=[{k:'regole'},
+ {et:'Tempo 1 · 12 ore dall\'esordio',h:'Donna, 78 anni: vomito e diarrea come il nipote',p:'Da 12 ore vomito, dolore addominale crampiforme e due scariche liquide. Il nipote ha appena avuto la gastroenterite. Nessun intervento addominale in passato. Addome trattabile, poco disteso, dolente in modo diffuso. Orifizi erniari: non riportati in cartella.',v:0},
+ {q:1,et:'Tempo 1 · 12 ore dall\'esordio'},{q:2,et:'Tempo 1 · 12 ore dall\'esordio'},
+ {et:'Tempo 2 · 16 ore dall\'esordio',h:'Quattro ore dopo il dolore non va più a ondate',p:'Il vomito è diventato biliare e il dolore continuo. Nessuna nuova scarica. L\'addome è più disteso. Prendi la sonda.',v:1},
+ {q:3,et:'Tempo 2 · 16 ore dall\'esordio'},
+ {et:'Confronto',h:'Tutte e due riempiono le anse di liquido',tab:[['All\'eco','Gastroenterite','Occlusione del tenue'],['Calibro','Normale o poco aumentato','Oltre 25 mm'],['Movimento','Peristalsi vivace, il contenuto avanza','«To-and-fro», poi ridotto o assente'],['Punto di transizione','Assente','Anse dilatate a monte, collabite a valle'],['Liquido tra le anse','Assente o minimo','Possibile: se aumenta, preoccupa']],p:'Anche l\'ileo paralitico dilata le anse: di solito in modo diffuso, con poca peristalsi e senza transizione.'},
+ {q:4,et:'Tempo 2 · 16 ore dall\'esordio'},
+ {et:'La causa',h:'La causa era sull\'ombelico: ernia ombelicale incarcerata',clip:['addome-ernia','addome-ernia-lin'],p:'Ansa nel sacco erniario ombelicale, non riducibile, con segni di sofferenza.'},
+ {q:5,et:'Tempo 3 · 17 ore dall\'esordio'},{q:6,et:'Tempo 3 · 17 ore dall\'esordio'},
+ {et:'Tempo 3 · 18 ore dall\'esordio',h:'Un\'ora dopo c\'è gas nella parete',p:'Pneumatosi intestinale: il gas resta nella parete, anche sul lato declive, e non si sposta con la peristalsi o il decubito. La trappola: il gas nel lume sale verso l\'alto e si muove con il contenuto.',v:2},
+ {q:7,et:'Tempo 3 · 18 ore dall\'esordio'},{q:8,et:'Tempo 3 · 18 ore dall\'esordio'},
+ {et:'Ancoraggio: la prima ipotesi filtra tutto ciò che arriva dopo',h:'Replay: era già scritto nel Tempo 1',box:[['78 anni','L\'età cambia le probabilità, prima ancora dei sintomi.'],['Dolore crampiforme','Era il sintomo principale, coperto dal vomito e dal contagio.'],['Solo due scariche','Poi più nulla: l\'intestino a valle si era svuotato.'],['Massa ombelicale non riducibile','Il dato mancante era il più importante.']],prima:true},
+ {k:'fine'}];
+const tbL=g=>(g&&g.summary&&g.summary.v==='b'&&g.summary)||{v:'b',i:0,fase:'',es:{}};
+const tbOre=L=>Object.values(L.es||{}).filter(x=>x.persa).length;
+/* DA DEFINIRE con la docente: la presentazione dice che le ore perse «decidono il finale» ma non descrive i finali */
+const tbFin=n=>n<=1?'Ansa salvata':n<=3?'Ansa a rischio':'Ansa persa';
+const tbPt=(r)=>{const x=TBQ[r.q];return!x||x.c==null?0:r.a===x.c?r.s:-r.s};
+const tbVoti=(R,n)=>{const o={};for(const r of R)if(r&&r.q===n&&!o[r.id]&&TBQ[n].o[r.a]!=null)o[r.id]=r;return Object.values(o)};
+function tbConta(R,n){const v=tbVoti(R,n),x=TBQ[n],cnt=x.o.map((_,i)=>v.filter(r=>r.a===i).length),ko=x.c==null?0:v.length-cnt[x.c];
+ return{cnt,n:v.length,sic:x.c==null?0:v.filter(r=>r.a!==x.c&&r.s===3).length,persa:x.c!=null&&ko*2>v.length}}
+function tbLb(R){const o={};for(const n in TBQ)for(const r of tbVoti(R,+n))o[r.id]=(o[r.id]||0)+tbPt(r);return Object.entries(o).map(([id,s])=>({id,s})).sort((a,b)=>b.s-a.s)}
+const tbOreHTML=L=>`<div class="tbo" role="img" aria-label="Ore di ansa perse: ${tbOre(L)} su 7">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=tbOre(L)?'ko':''}"></i>`).join('')}<b>${tbOre(L)}</b><small>ore di ansa perse</small></div>`;
+const tbLbHTML=(lb,me)=>lb&&lb.length?lb.map(r=>`<div class="lbrow${r.id===me?' me':''}" style="break-inside:avoid"><span>${1+lb.filter(x=>x.s>r.s).length}°</span><span>${esc(r.id)}${r.id===me?' · tu':''}</span><b>${r.s}</b></div>`).join(''):'<p class="mu">Nessun voto registrato.</p>';
+const tbMess='<div class="tbb"><div><b>Vomito e dolore in un anziano: cerca l\'occlusione</b><p>La gastroenterite si dichiara dopo, non prima.</p></div><div><b>Trovata l\'occlusione, cerca la causa</b><p>Segui le anse e guarda sempre gli orifizi erniari.</p></div><div><b>Un\'ansa ferma con liquido attorno non aspetta</b><p>Pneumatosi e gas portale sono segni tardivi: agisci prima di vederli.</p></div></div>';
+const tbFineHTML=L=>`<div class="tbf"><div><div class="kick">Il finale</div><h2>${tbFin(tbOre(L))}</h2>${tbOreHTML(L)}<p class="mu sm">Le ore perse sono una regola del gioco, non una stima clinica.</p><h3>Da portare in turno domani</h3>${tbMess}</div><div class="card"><h3>Classifica (ID anonimi)</h3><div class="tbl">${tbLbHTML(L.lb)}</div></div></div>`;
+/* pagina «Test»: le due strade a confronto */
+function testHome(){
+ app.innerHTML=`<div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · da validare</div><h1>«C'è un virus in giro»: due strade</h1></div></div></div>
+ <div class="tbs"><div class="card rings"><div class="kick">Strada A</div><h2>Ognuno al proprio ritmo</h2><p>Come gli altri casi: il partecipante attraversa i tre tempi da solo, cerca i punti con la sonda e risponde. Le soluzioni arrivano solo alla fine.</p>
+   <div class="row"><a class="btn pri" href="#presenta-caso-8">Apri il caso 8</a><a class="btn ghost" href="?locale=1&prova=1#caso-8">Prova come partecipante</a></div></div>
+  <div class="card rings"><div class="kick">Strada B</div><h2>La sala gioca insieme</h2><p>Il docente guida una domanda alla volta: ${TB_SEC} secondi, scommessa da 1 a 3, risposta subito. Se sbaglia la maggioranza, l'ansa perde un'ora.</p>
+   <div class="row"><a class="btn pri" href="#test-b">Apri la strada B</a><a class="btn ghost" href="?locale=1#test-b">Prova senza accesso</a></div></div></div>
+ <p class="mu sm">Nelle prove senza accesso i dati restano su questo dispositivo: apri il docente e il telefono in due schede dello stesso browser.</p>`;
+}
+/* ---- docente: regia della sala ---- */
+async function testB(){
+ if(needLogin())return;
+ const my=nav;let g,L,busy=false,np=0,nv=0,shown='';app.innerHTML='<p class="mu">Apertura del test…</p>';
+ try{g=await db.current(TB);g=!g||g.status==='ended'?await db.create(TB):await db.get(g.id);L=tbL(g)}catch(e){if(my!==nav)return;if(SB_ON&&!sb.ses())return teacherLogin();app.innerHTML=errBox(e);return}
+ if(my!==nav)return;
+ const url=(baseURL()||'')+'#test-b-gioca',sc=()=>TBS[L.i],resta=()=>L.fase==='aperta'?Math.ceil(TB_SEC-(Date.now()-L.t0)/1000):0;
+ const salva=async(n,x={})=>{await db.patch(g.id,{...x,summary:n});g={...g,...x};L=n};
+ const act=fn=>async()=>{if(busy)return;busy=true;app.querySelectorAll('.bar2 button').forEach(b=>b.disabled=true);try{await fn();sb.err=''}catch(e){sb.fail(e)}busy=false;if(my===nav)draw()};
+ const conta=async()=>{const R=await db.responses(g.id);return{...L.es,[sc().q]:tbConta(R,sc().q)}};
+ const chiudi=act(async()=>salva({...L,fase:'chiusa',es:await conta()}));
+ const vai=i=>act(async()=>{
+  /* il voto della domanda 1 non si svela: si riconta comunque prima di proseguire */
+  const es=sc().q&&L.fase==='chiusa'?await conta():L.es,n={...L,i,fase:TBS[i].q?'pronta':'',es},x={};
+  if(L.i===0){x.status='running';x.started_at=nowISO()}
+  if(TBS[i].k==='fine'){n.lb=tbLb(await db.responses(g.id));x.status='ended';x.ended_at=nowISO();x.partecipanti=np}
+  await salva(n,x)});
+ const barre=(x,e,sv)=>`<div class="tbh">${x.o.map((o,i)=>{const m=e?e.cnt[i]:0,ok=sv&&i===x.c;return `<div class="tbr${ok?' ok':''}"><i style="width:${e?pct(m,e.n):0}%"></i><em>${'ABCD'[i]}</em><span>${ok?'✓ ':''}${esc(o)}</span>${e?`<b>${pct(m,e.n)}%</b>`:''}</div>`}).join('')}</div>`;
+ const draw=()=>{
+  const s=sc(),x=s.q&&TBQ[s.q],e=x&&L.es[s.q],f=L.fase,sv=f==='svelata',av=`<button class="pri" id="av">${TBS[L.i+1]&&TBS[L.i+1].k==='fine'?'Vai al finale':'Avanti →'}</button>`;shown=L.i+f;
+  let corpo='',com='';
+  if(s.k==='regole'){corpo=`<div class="tbf"><div><h2>Ogni errore costa un'ora di ansa</h2><div class="tbb"><div><b>Vota</b><p>Otto domande, ${TB_SEC} secondi ciascuna, dal telefono.</p></div><div><b>Scommetti</b><p>Dichiara quanto sei sicuro, da 1 a 3. Se è giusta guadagni quei punti. Se è sbagliata, li perdi.</p></div><div class="ro"><b>Salva l'ansa</b><p>Quando la maggioranza della sala sbaglia, l'ansa perde un'ora. Le ore perse decidono il finale.</p></div></div><p class="mu sm">La domanda 1 non toglie ore e non dà punti. Le ore perse sono una regola del gioco, non una stima clinica.</p></div>
+    <button class="qrc" id="qrc" aria-label="Ingrandisci il QR code a tutto schermo"><div class="qr">${qrHTML(url)}</div><span>Scansiona con il tuo device mobile</span><span class="url">${esc(baseURL()?url:'')}</span></button></div>`;com='<button class="pri" id="av">Inizia</button>'}
+  else if(s.k==='fine'){corpo=tbFineHTML(L);com='<button id="nuova">Nuova partita</button>'}
+  else if(x){
+   const testa=`<h2>${s.q}. ${esc(x.t)}</h2>${barre(x,f==='chiusa'||sv?e:null,sv)}${sv||(f==='chiusa'&&x.c==null)?`<p class="tbn">${x.c!=null?`<b>Risposta ${'ABCD'[x.c]}.</b> `:''}${esc(x.n)}</p>`:''}${sv?`<p class="${e.persa?'tbk':'tbg'}">${!e.n?'Nessun voto: nessuna ora persa.':e.persa?'La maggioranza ha sbagliato: l\'ansa perde un\'ora.':'La maggioranza non ha sbagliato: nessuna ora persa.'}${e.sic?` Hanno sbagliato con sicurezza 3: ${e.sic}.`:''}</p>`:''}`;
+   corpo=x.clip?`<div class="tbf q"><div>${x.clip.map(k=>usScreen({clip:k},{t:'ADD',n:x.t,k:'int'},{})).join('')}</div><div>${testa}</div></div>`:testa;
+   com=f==='pronta'?`<button class="pri" id="apri">Apri il voto (${TB_SEC} s)</button>`:f==='aperta'?`${SB_ON?'':'<button class="ghost" id="sim">Simula 25 voti</button>'}<button class="pri" id="chiudi">Chiudi il voto</button>`:f==='chiusa'&&x.c!=null?'<button class="pri" id="svela">Mostra la risposta</button>':av}
+  else{
+   corpo=`<h2>${esc(s.h)}</h2>${s.tab?`<table class="tbt">${s.tab.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`:''}${s.clip?`<div class="usm wide2">${s.clip.map(k=>usScreen({clip:k},{t:'OMB',n:s.h,k:'int'},{})).join('')}</div>`:''}
+    ${s.v!=null?`<div class="tbf"><div><p class="tbp">${esc(s.p)}</p>${vitChips({parametri:TBP[s.v]},false)}</div>${monitorHTML({parametri:TBP[s.v]})}</div>`:s.p?`<p class="tbp">${esc(s.p)}</p>`:''}
+    ${s.box?`<div class="tbb due">${s.box.map(([a,b])=>`<div><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join('')}</div>`:''}${s.prima&&L.es[1]?`<h3 style="margin-top:16px">Domanda 1, la prima impressione della sala</h3>${barre(TBQ[1],L.es[1],false)}<p class="tbp">E tu, quando hai cambiato diagnosi?</p>`:''}`;com=av}
+  app.innerHTML=`<div class="pv tbw"><div class="pv-h"><div class="row" style="flex-wrap:nowrap">${BACK()}<a href="#" aria-label="Torna alla pagina iniziale">${LOGO}</a><div><div class="kick">Test · strada B${s.et?' · '+esc(s.et):''}</div><h1>C'è un virus in giro</h1></div></div>${L.i&&s.k!=='fine'?tbOreHTML(L):''}</div>
+  <div class="tbc">${corpo}</div>
+  <div class="bar2"><div class="row">${SB_ON?'':'<a class="btn ghost" href="?locale=1#test-b-gioca" target="_blank" rel="noopener">Apri un telefono di prova</a>'}${L.i&&s.k!=='fine'?'<button class="ghost" id="qrb">QR code</button>':''}</div>
+   <div class="mid">${x?`<div class="tile t" id="tt"><b id="tm">${f==='pronta'?TB_SEC:0}</b><small>secondi</small></div><div class="tile"><b id="nd">${nv}</b><small>voti</small></div>`:''}<div class="tile"><b id="np">${np}</b><small>partecipanti</small></div></div>
+   <div class="row">${com}</div><p class="sm" id="net" role="status" style="color:var(--ac2);margin:0"></p></div></div>`;
+  wireScreen(app);wireMonitor(app);
+  const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn};
+  on('qrc',()=>openQR(url));on('qrb',()=>openQR(url));on('av',vai(L.i+1));on('chiudi',chiudi);
+  on('apri',act(async()=>{nv=0;await salva({...L,fase:'aperta',t0:Date.now()})}));
+  on('svela',act(async()=>salva({...L,fase:'svelata',es:await conta()})));
+  on('nuova',act(async()=>{g=await db.create(TB);L=tbL(g);np=nv=0}));
+  on('sim',()=>{const n=sc().q,q0=TBQ[n],rs=ls.get('rs:'+g.id,[]),pl=ls.get('pl:'+g.id,[]);while(pl.filter(p=>p.startsWith('ZZ')).length<25)pl.push('ZZ-'+(1000+pl.length));
+   for(const id of pl.filter(p=>p.startsWith('ZZ')))if(!rs.some(r=>r.id===id&&r.q===n))rs.push({id,q:n,a:q0.c!=null&&Math.random()<.5?q0.c:Math.floor(Math.random()*q0.o.length),s:1+Math.floor(Math.random()*3)});
+   ls.set('rs:'+g.id,rs);ls.set('pl:'+g.id,pl);tick()});
+  upd();
+ };
+ const upd=()=>{const $=i=>document.getElementById(i),r=resta();if($('tm')&&L.fase==='aperta'){$('tm').textContent=Math.max(0,r);$('tt').classList.toggle('low',r<=5)}
+  if($('nd'))$('nd').textContent=nv;if($('np'))$('np').textContent=np;if($('net'))$('net').textContent=sb.err?'Collegamento non riuscito, riprovo…':'';
+  /* qualche secondo in più del conto: i telefoni vedono l'apertura con un piccolo ritardo */
+  if(L.fase==='aperta'&&r<=-TB_ATT&&!busy)chiudi()};
+ const tick=async()=>{if(busy||g.status==='ended')return;const gid=g.id;
+  try{const p=SB_ON?(await db.counts(gid)).players:ls.get('pl:'+gid,[]).length,q0=sc().q,v=q0&&L.fase!=='pronta'?tbVoti(await db.responses(gid),q0).length:0;if(my!==nav||g.id!==gid)return;np=p;if(sc().q===q0)nv=v;sb.err=''}
+  catch(e){sb.fail(e);if(SB_ON&&!sb.ses()&&my===nav)return route()}upd()};
+ draw();tick();poll=setInterval(tick,2000);poll2=setInterval(upd,300);
+}
+/* ---- telefono: vota la domanda aperta, poi guarda lo schermo ---- */
+function testBgioca(){
+ const my=nav;S=ls.get('draft:'+TB,null);G=null;let key='',err=0,sel=null,sic=null,busy=false;
+ app.innerHTML='<p class="mu">Collegamento al game…</p>';
+ const save=()=>ls.set('draft:'+TB,S),capo=`<div class="top"><span class="chip">Test · strada B</span><span class="mu sm">`,
+  box=(h,p,x='')=>`<div class="card rings" style="text-align:center;padding:28px 18px"><h1>${h}</h1><p class="mu">${p}</p>${x}</div>`;
+ const punti=()=>Object.entries(S.r).reduce((t,[q,r])=>t+(tbL(G).es[q]&&(+q<TBS[tbL(G).i].q||!TBS[tbL(G).i].q||tbL(G).fase==='svelata')?tbPt({...r,q:+q}):0),0);
+ const invia=n=>{if(S.r[n]||sel==null||sic==null)return;S.r[n]={a:sel,s:sic};save();db.submit(G,S.anon+'#'+n,{id:S.anon,q:n,a:sel,s:sic});key='';render()};
+ const render=()=>{
+  if(!G){key='';app.innerHTML=capo+'Anonimo</span></div>'+box('C\'è un virus in giro','Il game non è ancora aperto. Tieni aperta questa pagina.');return}
+  if(!S||S.gid!==G.id){S={id:TB,gid:G.id,anon:'',ok:false,r:{},v:{}};key=''}
+  const L=tbL(G),s=TBS[L.i]||TBS[0],k=[G.id,G.status,L.i,L.fase,S.ok,S.anon,s.q&&!!S.r[s.q]].join();if(k===key)return;key=k;sel=sic=null;
+  const top=capo+(S.ok?`ID <b data-anon style="color:var(--ink)">${esc(S.anon)}</b> · punti <b style="color:var(--ink)">${punti()}</b>`:'Anonimo')+'</span></div>';
+  if(!S.ok){
+   if(G.status==='ended'){app.innerHTML=top+box('Partita conclusa','Segui la discussione in aula.');return}
+   app.innerHTML=`${top}<div class="kick">Game simulator ecografico</div><h1>C'è un virus in giro</h1><div class="card rings"><p>Otto domande, ${TB_SEC} secondi ciascuna. Rispondi e scommetti quanto sei sicuro, da 1 a 3: se è giusta guadagni quei punti, se è sbagliata li perdi.</p>
+    <label class="cons"><input type="checkbox" id="acc"><span><b>Accetto di giocare.</b> Mi verrà assegnato un ID casuale e la partecipazione resterà anonima: non viene raccolto nessun dato personale. Al termine vedrò una classifica completamente anonima.</span></label>
+    <div class="cgo"><button class="pri" id="go" style="width:100%" disabled>Entra nel game</button></div></div>`;
+   const a=document.getElementById('acc'),b=document.getElementById('go');a.onchange=()=>{b.disabled=!a.checked};b.onclick=()=>{S.ok=true;S.anon=newAnon();save();db.join(G,S.anon);render();scrollTo(0,0)};return}
+  if(G.status==='ended'||s.k==='fine'){app.innerHTML=`${top}<div class="kick">Partita conclusa</div><h1>${tbFin(tbOre(L))}</h1>${tbOreHTML(L)}<div class="card" style="margin-top:12px"><h3>I tuoi punti: ${punti()}</h3><p class="mu sm">Risposte esatte: ${Object.entries(S.r).filter(([q,r])=>TBQ[q].c!=null&&r.a===TBQ[q].c).length} su 7</p></div><div class="card" style="margin-top:12px"><h3>Classifica (ID anonimi)</h3>${tbLbHTML(L.lb,S.anon)}</div>`;return}
+  if(L.i===0){app.innerHTML=top+box('Sei dentro','Il game parte quando il docente lo avvia. Tieni aperta questa pagina.',`<div class="idbig" data-anon>${esc(S.anon)}</div>`);return}
+  if(!s.q){app.innerHTML=top+box('Guarda lo schermo',esc(s.h));return}
+  const n=s.q,x=TBQ[n],r=S.r[n],mia=r?`<p>La tua risposta: <b>${'ABCD'[r.a]}. ${esc(x.o[r.a])}</b><br>Sicurezza: <b>${r.s}</b></p>`:'<p>Non hai votato.</p>';
+  if(L.fase==='pronta'){app.innerHTML=top+box(n+'. '+esc(x.t),'Preparati: il voto sta per aprirsi.');return}
+  if(L.fase==='svelata'){const p=r?tbPt({...r,q:n}):0;app.innerHTML=top+box(!r?'Non hai votato':p>0?`<span class="okc">✓ Esatta: +${p}</span>`:`<span class="koc">✗ Sbagliata: −${-p}</span>`,`Risposta ${'ABCD'[x.c]}: ${esc(x.o[x.c])}`,mia);return}
+  if(r||L.fase!=='aperta'){app.innerHTML=top+box(r?'Voto registrato':'Voto chiuso',r?'Guarda lo schermo: la risposta arriva tra poco.':'Guarda lo schermo.',mia);return}
+  if(!S.v[n]){S.v[n]=Date.now();save()}
+  app.innerHTML=`<div class="dxp">${top}<div class="tbtm"><i id="tbi"></i></div><h2>${n}. ${esc(x.t)}</h2><div class="opts">${x.o.map((o,i)=>`<label><input type="radio" name="a" value="${i}"><b>${'ABCD'[i]}</b> ${esc(o)}</label>`).join('')}</div>
+   <p style="margin:0"><b>Quanto sei sicuro?</b></p><div class="seg tre">${[1,2,3].map(i=>`<button data-s="${i}">${i}</button>`).join('')}</div>
+   <div class="dxbar"><button class="pri" id="inv" style="width:100%" disabled>Invia</button></div></div>`;
+  const bt=document.getElementById('inv'),ok=()=>{bt.disabled=sel==null||sic==null};
+  app.querySelectorAll('input[name=a]').forEach(i=>i.onchange=()=>{sel=+i.value;ok()});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sic=+b.dataset.s;app.querySelectorAll('[data-s]').forEach(y=>y.classList.toggle('sel',y===b));ok()});
+  bt.onclick=()=>invia(n);
+ };
+ /* conto sul telefono: parte da quando vede la domanda; a zero invia da solo ciò che è già scelto */
+ const conto=()=>{const e=document.getElementById('tbi');if(!e||!G)return;const n=TBS[tbL(G).i].q,r=TB_SEC-(Date.now()-S.v[n])/1000;e.style.width=clamp(r/TB_SEC*100,0,100)+'%';if(r<=0){if(sel!=null&&sic!=null)invia(n);else app.querySelectorAll('.opts input,.seg button,#inv').forEach(b=>b.disabled=true)}};
+ const tick=async()=>{if(busy)return;busy=true;sb.flush();
+  try{let g=G;if(!g||g.status==='ended'){const c=await db.current(TB);g=c&&(!G||c.id!==G.id)?await db.get(c.id):G}else g=await db.get(g.id);
+   if(my===nav){G=g;if(S&&S.ok)save();render()}}
+  catch(e){if(my===nav&&!G)app.innerHTML=box('Collegamento non riuscito','Controlla la rete: riprovo da solo tra qualche secondo.')}
+  busy=false};
+ tick();poll=setInterval(tick,SB_ON?2000:700);poll2=setInterval(conto,250);
 }
 /* ================= CASI SEGNALATI DAI DOCENTI (solo docenti) =================
    Il docente compila un modulo con tutto ciò che serve per un nuovo caso; Paolo e Claude lo sviluppano e lo rendono effettivo.
